@@ -323,7 +323,7 @@ button{cursor:pointer;font-family:var(--ff);font-size:15px;font-weight:600;borde
 .quad-cell .rem-chip{padding:6px 8px}
 @media(max-width:700px){
   .quad-grid{gap:6px}
-  .quad-cell{padding:7px;min-height:88px;border-radius:10px}
+  .quad-cell{padding:7px;min-height:72px;border-radius:10px}
   .quad-cell .rem-chip{padding:5px 6px}
   /* Half a phone's width is about 165px, and "importante, no urgente" wrapped
      over three lines of it before a single task showed. The emoji already
@@ -331,8 +331,9 @@ button{cursor:pointer;font-family:var(--ff);font-size:15px;font-weight:600;borde
      one word, and the half that tells you what to do — stays. */
   .quad-h .qname{display:none}
   .quad-do{margin-top:-2px}
-  /* Both rows the same height, or the cross is not a cross. */
-  .quad-grid{grid-auto-rows:1fr}
+  /* Each row is as tall as its fullest box, like on a computer. Forcing both rows to one
+     height (grid-auto-rows:1fr) made the whole cross as tall as its busiest box, leaving a
+     lot of empty space under the boxes that had little in them. */
 }
 
 /* ── HISTORY ROW ── */
