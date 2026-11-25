@@ -6265,6 +6265,12 @@ function renderPlanner(){
         const ttl=sp('sm f1 flag-ttl',GOAL_ICON[goal.kind]+' '+goal.title);
         if(goal.doneOn){ttl.classList.add('dim');ttl.style.textDecoration='line-through';}
         row.appendChild(ttl);
+        /* What it pays, beside it: done, what it earned; open, what it is worth today (the same
+           number the goals window shows, and it drops a point a day as the deadline nears). */
+        const worth=goal.doneOn?goalPoints(goal):GOAL_BASE[goal.kind]*goalDaysLeft(goal,todayKey());
+        const pay=sp('xs mo w6 '+(goal.doneOn?'cg':'ac'),'+'+worth.toLocaleString());
+        pay.title=t('goal-worth');pay.style.whiteSpace='nowrap';
+        row.appendChild(pay);
         row.appendChild(steps(list));
       });
       /* Nothing to close on these, so no check: pressing the words names the goal. */
