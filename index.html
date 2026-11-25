@@ -10919,7 +10919,9 @@ function renderApp(){
   const tabs=dv('row gap6 mt4 mb4 tabbar');
   /* Score is today: what you log and what it earns. Stats is looking back: where
      the time went and everything added up. */
-  [['plan',`📋 ${t('tab-plan')}`,st.total?`${st.done}/${st.total}`:''],
+  /* The badge is what is left to do (a day with 30 pending says 30), not done/total: the
+     tab is where you go to act, and "5/35" made you subtract. All done reads ✓. */
+  [['plan',`📋 ${t('tab-plan')}`,st.total?(st.total-st.done>0?String(st.total-st.done):'✓'):''],
    ['score',`🏆 ${t('tab-score')}`,''],
    ['stats',`📊 ${t('tab-stats')}`,'']].forEach(([id,label,badge])=>{
     const active=STATE.tab===id;
