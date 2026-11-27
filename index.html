@@ -5037,8 +5037,12 @@ function pomoRemaining(p){return Math.max(0,pomoPhaseLen(p)-pomoElapsed(p));}
    takes to walk through them all. */
 /* How many focus legs a catch-up would bank, worked out on a copy so nothing
    is touched: the same walk the loop below does, cap and all. */
+/* Is a work clock going (the free stopwatch or a task's)? While one is, the pomodoro keeps
+   chaining focus and break by itself, the same as with auto-run on: the work did not stop, so
+   neither should the count. Same cap on how long it may go unwatched. */
+function workClockOn(){return !!(STATE.pomo&&(swState().running||tmList().some(m=>m.running)));}
 function catchUpFocusLegs(p,backlog,legStart){
-  let phase=p.phase,done=p.doneInCycle,run=true,autoRun=!!p.autoRun,caught=0,focus=0;
+  let phase=p.phase,done=p.doneInCycle,run=true,autoRun=!!p.autoRun||workClockOn(),caught=0,focus=0;
   const capH=p.autoRunCapHours??2,since=p.autoRunSince||legStart;
   const len=ph=>(ph==='focus'?Math.max(1,p.focus):ph==='long'?Math.max(1,p.longBrk):Math.max(1,p.brk))*60;
   while(caught<6*3600&&backlog>=len(phase)){
@@ -5071,8 +5075,8 @@ function catchUpPomodoro(){
       const mins=n*Math.max(1,p.focus);
       _catchAsking=true;
       const ok=confirm(STATE.lang==='es'
-        ?`Mientras no estabas, el pomodoro automático 🔁 terminó ${n} pomodoros (${fmtDur(mins)} de enfoque). ¿Los sumo a hoy?\n\nAceptar = sumarlos · Cancelar = descartarlos`
-        :`While you were away, auto-run 🔁 finished ${n} pomodoros (${fmtDur(mins)} of focus). Add them to today?\n\nOK = add · Cancel = discard`);
+        ?`Mientras no estabas, el pomodoro siguió solo (🔁 o cronómetro) y terminó ${n} pomodoros (${fmtDur(mins)} de enfoque). ¿Los sumo a hoy?\n\nAceptar = sumarlos · Cancelar = descartarlos`
+        :`While you were away, the pomodoro carried on by itself (🔁 or stopwatch) and finished ${n} pomodoros (${fmtDur(mins)} of focus). Add them to today?\n\nOK = add · Cancel = discard`);
       _catchAsking=false;
       if(!ok){
         p.running=false;p.startedAt=0;p.elapsed=0;p.phase='focus';p.legAuto=false;
@@ -5129,7 +5133,7 @@ function pomoStart(){
   // Pressing Start is someone being there: the cap counts from here, not from
   // whenever 🔁 was switched on — which may be hours back, and used to make the
   // timer stop itself well short of the stretch it was set to allow.
-  if(p.autoRun)p.autoRunSince=CLOCK.now();
+  p.autoRunSince=CLOCK.now();   // also counts for a stopwatch-driven chain, not only for 🔁
   p.legAuto=false;   // someone pressed Start: this leg was watched
   p.running=true;p.startedAt=CLOCK.now();savePomo();
 }
@@ -5182,12 +5186,12 @@ function pomoFinishPhase(auto,atMs){
      watched. Turns the toggle itself off rather than just pausing, so
      coming back to it is a decision, not a press it happens to already be
      armed for. */
-  if(p.autoRun&&!p.autoRunSince)p.autoRunSince=CLOCK.now(); // safety net for a state saved before this existed
+  const chain=!!p.autoRun||workClockOn();
+  if(chain&&!p.autoRunSince)p.autoRunSince=CLOCK.now(); // safety net for a state saved before this existed
   const capH=p.autoRunCapHours??2;
-  if(p.autoRun&&capH>0&&((atMs||CLOCK.now())-p.autoRunSince)>=capH*3600000){
-    p.autoRun=false;
-  }
-  p.running=!!p.autoRun;
+  const capped=chain&&capH>0&&((atMs||CLOCK.now())-p.autoRunSince)>=capH*3600000;
+  if(capped)p.autoRun=false;
+  p.running=chain&&!capped;
   // A leg that auto-run carried on alone is flagged, so its pomodoro still pays
   // points but does not feed the pomodoro run. (The wall-clock cap above is what
   // stops an unwatched timer.)
