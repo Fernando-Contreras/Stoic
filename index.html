@@ -2373,7 +2373,7 @@ en:{
   'tpl-weekly-left':'{n} weekly goals left to complete.','tpl-weekly-left-1':'1 weekly goal left to complete.',
   'tpl-weekly-done':"You've completed all your weekly goals.",
   'tpl-weekly-plan':'Plan for doing so:',
-  'tpl-worked':'What worked today (looking at the summary):','tpl-failed':'What did not work, and why:','tpl-dream':'I dreamed (optional):','sum-btn':'Copy the summary of this day','sum-title':'Day summary','sum-copy':'Copy','sum-copied':'Copied ✓','sum-copy-fail':'Could not copy: select it by hand',
+  'tpl-worked':'What worked today:','tpl-failed':'What did not work, and why:','tpl-dream':'I dreamed (optional):','sum-btn':'Copy the summary of this day','sum-title':'Day summary','sum-copy':'Copy','sum-copied':'Copied ✓','sum-copy-fail':'Could not copy: select it by hand',
   'tpl-feel':'I feel / why:','tpl-feel-why':'Why?:',
   'tpl-cool':'Something cool I did:','tpl-improve':'Something I change tomorrow:',
   'tpl-summary':'Day summary (free):',
@@ -2756,7 +2756,7 @@ es:{
   'tpl-weekly-left':'Quedan {n} metas semanales por completar.','tpl-weekly-left-1':'Queda 1 meta semanal por completar.',
   'tpl-weekly-done':'Ya completaste todas tus metas semanales.',
   'tpl-weekly-plan':'Plan para lograrlo:',
-  'tpl-worked':'Qué funcionó hoy (viendo el resumen):','tpl-failed':'Qué no funcionó y por qué:','tpl-dream':'Soñé (opcional):','sum-btn':'Copiar el resumen del día','sum-title':'Resumen del día','sum-copy':'Copiar','sum-copied':'Copiado ✓','sum-copy-fail':'No se pudo copiar: selecciónalo a mano',
+  'tpl-worked':'Qué funcionó hoy:','tpl-failed':'Qué no funcionó y por qué:','tpl-dream':'Soñé (opcional):','sum-btn':'Copiar el resumen del día','sum-title':'Resumen del día','sum-copy':'Copiar','sum-copied':'Copiado ✓','sum-copy-fail':'No se pudo copiar: selecciónalo a mano',
   'tpl-feel':'Me siento / por qué:','tpl-feel-why':'¿Por qué?:',
   'tpl-cool':'Algo chido que hice:','tpl-improve':'Algo que cambio mañana:',
   'tpl-summary':'Resumen del día (libre):',
@@ -14822,7 +14822,8 @@ function diaryHeadings(){
     .map(k=>t(k))
     // Wording these two headings once had. Notes already written keep their
     // gold instead of quietly going plain the day the template changes.
-    .concat(['1 cosa chida que hice:','1 cosa que puedo mejorar:',
+    .concat(['Qué funcionó hoy (viendo el resumen):','What worked today (looking at the summary):',
+             '1 cosa chida que hice:','1 cosa que puedo mejorar:',
              '1 cool thing I did:','1 thing I can improve:',
              '¿Por qué estos resultados?:','Why these results?:',
              '¿Por qué me fue así hoy?:','Why did today go like this?:',
