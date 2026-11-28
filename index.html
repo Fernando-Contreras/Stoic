@@ -13152,22 +13152,23 @@ const BAL_MAX_DEG=16,BAL_FULL_DAYS=7;
 function balanceData(sc){
   const KEYS=['base','mB','fB','pom','wrk','slp','col','goals','pen','latePen'];
   const by={gap:0};KEYS.forEach(k=>by[k]=0);
-  let pos=0,neg=0;const goodDays=[];
+  let pos=0,neg=0;const goodDays=[],rew={};
+  const addRew=pb=>Object.keys(pb||{}).forEach(id=>{rew[id]=(rew[id]||0)+pb[id];});
   const add=(k,v)=>{if(!v)return;by[k]+=v;if(v>0)pos+=v;else neg-=v;};
   [...histMap().values()].filter(d=>d.date!==todayKey()).forEach(d=>{
     const p=CALC.liveParts(d,STATE.history);
     if(p.gap!==undefined){add('gap',p.gap);return;}
-    KEYS.forEach(k=>add(k,p[k]||0));
+    KEYS.forEach(k=>add(k,p[k]||0));addRew(p.penBy);
     const v=CALC.liveScore(d,STATE.history);if(v>0)goodDays.push(v);
   });
-  KEYS.forEach(k=>add(k,sc[k]||0));
+  KEYS.forEach(k=>add(k,sc[k]||0));addRew(sc.penBy);
   // A good day of yours: the middle one of your recent days that ended above zero.
   const recent=goodDays.slice(0,90).sort((a,b)=>a-b);
   const day=Math.max(100,recent.length?recent[Math.floor(recent.length/2)]:500);
   const diff=pos-neg;
   const state=Math.abs(diff)<day?'level':diff<0?'owe':'spare';
   const deg=Math.max(-1,Math.min(1,diff/(day*BAL_FULL_DAYS)))*BAL_MAX_DEG;
-  return{pos,neg,diff,day,state,deg,by};
+  return{pos,neg,diff,day,state,deg,by,rew};
 }
 /* ── The sweets on the scale ───────────────────────────────────────────────
    Each pan holds a heap of pieces in slots: five at the bottom, then four, three, two. A press
@@ -13176,7 +13177,7 @@ function balanceData(sc){
    settles into a free place. The pieces are only those: none appears out of nowhere.
    Kept outside the card, which is rebuilt whenever the app redraws. */
 const BAL_ROWS=[5,4,3,2],BAL_REST_MS=8000;
-const BAL_SLOTS=BAL_ROWS.flatMap((w,row)=>Array.from({length:w},(_,i)=>({row,x:(i-(w-1)/2)*12,y:43-row*10})));
+const BAL_SLOTS=BAL_ROWS.flatMap((w,row)=>Array.from({length:w},(_,i)=>({row,x:(i-(w-1)/2)*12,y:43-row*8})));
 const BAL={n:{},pan:{},out:new Set(),backT:0,view:null};
 const balStill=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function balSweep(){
@@ -13233,7 +13234,7 @@ function balReturn(){
       let at=occ.findIndex(c=>!c);if(at<0)at=occ.length-1;
       const seat={id:o.id,fly:true};occ[at]=seat;
       clearInterval(o.timer);
-      const x0=o.x,y0=o.y,r0=o.rot,t0=Date.now(),lasts=1300+Math.random()*700,sway=(Math.random()<.5?-1:1)*(25+Math.random()*45);
+      const x0=o.x,y0=o.y,r0=o.rot,t0=Date.now(),lasts=1600,sway=(Math.random()<.5?-1:1)*(25+Math.random()*45);
       o.timer=setInterval(()=>{
         const k=Math.min(1,(Date.now()-t0)/lasts),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
         const v=BAL.view,slot=occ.indexOf(seat);
@@ -13246,7 +13247,7 @@ function balReturn(){
         o.put(1+(to.size/o.size-1)*e);
         if(k>=1){clearInterval(o.timer);o.el.remove();BAL.out.delete(o);seat.fly=false;v.place();}
       },16);
-    },i*140);
+    },i*170);
   });
 }
 function renderBalance(sc){
@@ -13272,7 +13273,7 @@ function renderBalance(sc){
   });
   // Each piece has its own crookedness and size, from a fixed seed, wherever it ends up.
   const looks=seed=>{let z=seed;const r=()=>(z=(z*9301+49297)%233280)/233280;
-    return BAL_SLOTS.map(()=>({jx:(r()-.5)*9,jy:(r()-.5)*7,rot:Math.round((r()-.5)*90),size:Math.round(11+r()*5)}));};
+    return BAL_SLOTS.map(()=>({jx:(r()-.5)*9,jy:(r()-.5)*3,rot:Math.round((r()-.5)*90),size:Math.round(11+r()*5)}));};
   const look={'🎁':looks(7),'🏛️':looks(23)};
   const panShape=(label,value)=>
     `<path d="M0 0L-34 46M0 0L34 46" stroke="var(--t3)" stroke-width="1.5" fill="none"/>`+
@@ -13335,10 +13336,12 @@ function renderBalance(sc){
       swingTo(b.deg+14*Math.exp(-2.2*s)*Math.sin(9*s));
     },16);
   };
-  // Pressed, what each side is made of.
-  const side=(cls,rows)=>{const c=dv(cls);c.style.display=STATE.balanceOpen?'':'none';rows.filter(r=>r[1]).forEach(([lbl,v])=>{
+  // What each side is made of, always in view. The rewards go one by one, dearest first.
+  const side=(cls,rows)=>{const c=dv(cls);rows.filter(r=>r[1]).forEach(([lbl,v])=>{
     const row=dv('rowb gap8');row.appendChild(sp('xs dimmer',lbl));row.appendChild(sp('xs mo',n(Math.abs(v))));c.appendChild(row);});return c;};
-  const lists=[side('bal-l',[[t('bal-left'),b.by.pen],[t('bal-late'),b.by.latePen],[t('bal-gap'),b.by.gap]]),
+  const rewRows=Object.keys(b.rew).filter(id=>b.rew[id]<0).sort((x,y)=>b.rew[x]-b.rew[y])
+    .map(id=>{const r=rewardById(id);return[r?rewardLabel(r):t('bal-left'),b.rew[id]];});
+  const lists=[side('bal-l',[...rewRows,[t('bal-late'),b.by.latePen],[t('bal-gap'),b.by.gap]]),
     side('bal-r',[[t('daily-tasks'),b.by.base],[t('pom-lbl'),b.by.pom],[t('work-lbl'),b.by.wrk],[t('sleep-lbl'),b.by.slp],
     [t('color-lbl'),b.by.col],[t('morning-lbl'),b.by.mB],[t('flags-lbl'),b.by.fB],[t('src-goals'),b.by.goals]])];
   lists.forEach(l=>wrap.appendChild(l));
@@ -13346,7 +13349,6 @@ function renderBalance(sc){
   const gap=b.state==='owe'?Math.floor(-b.diff-b.day)+1:b.diff;
   box.appendChild(dv('xs dimmer mt4',t('bal-hint-'+b.state).replace('{n}',n(gap))));
   box.onclick=()=>{
-    STATE.balanceOpen=!STATE.balanceOpen;lists.forEach(l=>l.style.display=STATE.balanceOpen?'':'none');
     rock();
     if(balStill())return;
     ICONS.forEach(icon=>{
