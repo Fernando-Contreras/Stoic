@@ -13176,9 +13176,17 @@ function renderBalance(sc){
   // The beam turns about the middle; each pan hangs straight down from its end.
   const cx=170,cy=34,arm=108;
   const n=v=>Math.round(v).toLocaleString();
-  const pan=(x,y,label,value)=>
+  /* The pans are loaded: gifts on one, columns on the other. The heavier side's pile grows with
+     the size of the numbers (about 3 at a thousand points, 10 at a million) and the other holds its
+     share of that, so a new account has a few and a long one a heap. */
+  const big=Math.max(b.pos,b.neg),most=big>0?Math.max(1,Math.min(10,Math.round(Math.log10(big)*2.3-4))):0;
+  const count=v=>v>0?Math.max(1,Math.round(most*v/big)):0;
+  const pile=(x,y,icon,k)=>{let out='',left=k;[5,3,2].forEach((fit,row)=>{const m=Math.min(fit,left);left-=m;
+    for(let i=0;i<m;i++)out+=`<text x="${x+(i-(m-1)/2)*13}" y="${y+43-row*13}" text-anchor="middle" style="font-size:12px">${icon}</text>`;});return out;};
+  const pan=(x,y,label,value,icon,k)=>
     `<path d="M${x} ${y}L${x-34} ${y+46}M${x} ${y}L${x+34} ${y+46}" stroke="var(--t3)" stroke-width="1.5" fill="none"/>`+
     `<path d="M${x-40} ${y+46}Q${x} ${y+68} ${x+40} ${y+46}Z" style="fill:${color}" opacity=".85"/>`+
+    pile(x,y,icon,k)+
     `<text x="${x}" y="${y+80}" text-anchor="middle" style="fill:var(--t2);font-size:13px">${label}</text>`+
     `<text x="${x}" y="${y+97}" text-anchor="middle" style="fill:var(--t1);font-size:14px;font-weight:700">${value}</text>`;
   const art=dv('bal-a');
@@ -13189,8 +13197,8 @@ function renderBalance(sc){
       `<path d="M${cx} ${cy}V150M${cx-34} 152H${cx+34}" stroke="var(--t3)" stroke-width="4" stroke-linecap="round" fill="none"/>`+
       `<path d="M${cx-dx} ${cy-dy}L${cx+dx} ${cy+dy}" style="stroke:${color}" stroke-width="5" stroke-linecap="round"/>`+
       `<circle cx="${cx}" cy="${cy}" r="7" style="fill:${color}"/>`+
-      pan(cx-dx,cy-dy,'🎁 '+t('bal-left'),n(b.neg))+
-      pan(cx+dx,cy+dy,'🏛️ '+t('bal-right'),n(b.pos))+
+      pan(cx-dx,cy-dy,t('bal-left'),n(b.neg),'🎁',count(b.neg))+
+      pan(cx+dx,cy+dy,t('bal-right'),n(b.pos),'🏛️',count(b.pos))+
       `</svg>`;
   };
   draw(b.deg);
