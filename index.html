@@ -13177,8 +13177,7 @@ function renderBalance(sc){
   box.appendChild(dv('xs dimmer up ls',t('bal-title')));
   const say=dv('md w8',t('bal-'+b.state));say.style.color=color;box.appendChild(say);
   // The beam turns about the middle; each pan hangs straight down from its end.
-  const rad=b.deg*Math.PI/180,cx=170,cy=34,arm=108;
-  const dx=Math.cos(rad)*arm,dy=Math.sin(rad)*arm;
+  const cx=170,cy=34,arm=108;
   const n=v=>Math.round(v).toLocaleString();
   const pan=(x,y,label,value)=>
     `<path d="M${x} ${y}L${x-34} ${y+46}M${x} ${y}L${x+34} ${y+46}" stroke="var(--t3)" stroke-width="1.5" fill="none"/>`+
@@ -13186,14 +13185,32 @@ function renderBalance(sc){
     `<text x="${x}" y="${y+80}" text-anchor="middle" style="fill:var(--t2);font-size:13px">${label}</text>`+
     `<text x="${x}" y="${y+97}" text-anchor="middle" style="fill:var(--t1);font-size:14px;font-weight:700">${value}</text>`;
   const art=dv('');
-  art.innerHTML=`<svg viewBox="0 0 340 170" style="width:100%;max-width:420px;display:block;margin:4px auto 0" role="img" aria-label="${t('bal-'+b.state)}">`+
-    `<path d="M${cx} ${cy}V150M${cx-34} 152H${cx+34}" stroke="var(--t3)" stroke-width="4" stroke-linecap="round" fill="none"/>`+
-    `<path d="M${cx-dx} ${cy-dy}L${cx+dx} ${cy+dy}" style="stroke:${color}" stroke-width="5" stroke-linecap="round"/>`+
-    `<circle cx="${cx}" cy="${cy}" r="7" style="fill:${color}"/>`+
-    pan(cx-dx,cy-dy,'🎁 '+t('bal-left'),n(b.neg))+
-    pan(cx+dx,cy+dy,'🏛️ '+t('bal-right'),n(b.pos))+
-    `</svg>`;
+  const draw=deg=>{
+    const rad=deg*Math.PI/180,dx=Math.cos(rad)*arm,dy=Math.sin(rad)*arm;
+    // Taller than the resting picture needs, so a pan at the top or bottom of a swing is not cut.
+    art.innerHTML=`<svg viewBox="0 -8 340 184" style="width:100%;max-width:420px;display:block;margin:4px auto 0;overflow:visible" role="img" aria-label="${t('bal-'+b.state)}">`+
+      `<path d="M${cx} ${cy}V150M${cx-34} 152H${cx+34}" stroke="var(--t3)" stroke-width="4" stroke-linecap="round" fill="none"/>`+
+      `<path d="M${cx-dx} ${cy-dy}L${cx+dx} ${cy+dy}" style="stroke:${color}" stroke-width="5" stroke-linecap="round"/>`+
+      `<circle cx="${cx}" cy="${cy}" r="7" style="fill:${color}"/>`+
+      pan(cx-dx,cy-dy,'🎁 '+t('bal-left'),n(b.neg))+
+      pan(cx+dx,cy+dy,'🏛️ '+t('bal-right'),n(b.pos))+
+      `</svg>`;
+  };
+  draw(b.deg);
   box.appendChild(art);
+  /* Pressed, it rocks like a real scale, each swing smaller than the one before, and settles back
+     where it belongs. Timers rather than frames, so it still ends right in a tab not being drawn. */
+  let swing=0;
+  const rock=()=>{
+    clearInterval(swing);
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){draw(b.deg);return;}
+    const t0=Date.now(),LASTS=1800;
+    swing=setInterval(()=>{
+      const s=(Date.now()-t0)/1000;
+      if(s*1000>=LASTS||!box.isConnected){clearInterval(swing);draw(b.deg);return;}
+      draw(b.deg+14*Math.exp(-2.2*s)*Math.sin(9*s));
+    },16);
+  };
   // Pressed, what each side is made of.
   const list=dv('g2 mt8');list.style.cssText+=';column-gap:28px;text-align:left;align-items:start';list.style.display=STATE.balanceOpen?'':'none';
   const side=(rows)=>{const c=dv('');rows.filter(r=>r[1]).forEach(([lbl,v])=>{
@@ -13203,7 +13220,7 @@ function renderBalance(sc){
     [t('color-lbl'),b.by.col],[t('morning-lbl'),b.by.mB],[t('flags-lbl'),b.by.fB],[t('src-goals'),b.by.goals]]));
   box.appendChild(list);
   box.appendChild(dv('xs dimmer mt4',t('bal-hint').replace('{n}',n(b.day))));
-  box.onclick=()=>{STATE.balanceOpen=!STATE.balanceOpen;list.style.display=STATE.balanceOpen?'':'none';};
+  box.onclick=()=>{STATE.balanceOpen=!STATE.balanceOpen;list.style.display=STATE.balanceOpen?'':'none';rock();};
   return box;
 }
 function renderStats(total,sc){
