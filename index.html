@@ -13341,9 +13341,9 @@ function renderBalance(sc){
     const row=dv('rowb gap8');row.appendChild(sp('xs dimmer',lbl));row.appendChild(sp('xs mo',n(Math.abs(v))));c.appendChild(row);});return c;};
   const rewRows=Object.keys(b.rew).filter(id=>b.rew[id]<0).sort((x,y)=>b.rew[x]-b.rew[y])
     .map(id=>{const r=rewardById(id);return[r?rewardLabel(r):t('bal-left'),b.rew[id]];});
-  const lists=[side('bal-l',[...rewRows,[t('bal-late'),b.by.latePen],[t('bal-gap'),b.by.gap]]),
-    side('bal-r',[[t('daily-tasks'),b.by.base],[t('pom-lbl'),b.by.pom],[t('work-lbl'),b.by.wrk],[t('sleep-lbl'),b.by.slp],
-    [t('color-lbl'),b.by.col],[t('morning-lbl'),b.by.mB],[t('flags-lbl'),b.by.fB],[t('src-goals'),b.by.goals]])];
+  const lists=[side('bal-l',[...rewRows,['🌙 '+t('bal-late'),b.by.latePen],['🕳️ '+t('bal-gap'),b.by.gap]]),
+    side('bal-r',[['✅ '+t('daily-tasks'),b.by.base],['🍅 '+t('pom-lbl'),b.by.pom],['💼 '+t('work-lbl'),b.by.wrk],['😴 '+t('sleep-lbl'),b.by.slp],
+    ['🎨 '+t('color-lbl'),b.by.col],['🌅 '+t('morning-lbl'),b.by.mB],['🏁 '+t('flags-lbl'),b.by.fB],['🏆 '+t('src-goals'),b.by.goals]])];
   lists.forEach(l=>wrap.appendChild(l));
   // Owing: what is still missing to reach the level band. To spare: all that is over zero.
   const gap=b.state==='owe'?Math.floor(-b.diff-b.day)+1:b.diff;
