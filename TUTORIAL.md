@@ -2,14 +2,14 @@
 
 Para que Juan y Claude hablen de lo mismo: qué parte es, cuándo sale, qué dice y cómo avanza.
 Los textos son los de español (los de inglés viven junto a ellos en `index.html`, `T.en` / `T.es`).
-El 🎓 de arriba abre la lista de partes (✅ vista / ⚪ pendiente) y deja repetir cada una.
+Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y 🎓. El 🎓 abre la lista de partes (✅ vista / ⚪ pendiente) y deja repetir cada una.
 
 **Cómo avanza un paso:** `Siguiente` = botón Siguiente · `hacer` = lo avanza una acción real (se prende el resaltado) ·
 `tocar` = hay que presionar justo lo resaltado · `formulario` = vive dentro del formulario de nueva tarea (Atrás recorre solo esos pasos).
 
 **Reglas que conviene recordar**
 - Parte 1 se lanza sola con una cuenta nueva o invitado. Al terminar (o al saltarla) queda todo abierto y se prenden los tours.
-- Los tours salen la primera vez que se toca cada lugar. Saltar un tour lo cuenta como visto. Se pueden apagar desde el 🎓.
+- Los tours salen la primera vez que se toca cada lugar. Saltar un tour lo cuenta como visto. Se pueden apagar desde el 🎓 (dentro de 🏛️ Stoic).
 - La primera tarea (💧💧💧 / nota «Tomar agua») se repite cada 8 h: al detener su ⏱ se marca hecha sola. Por eso `colour` cambia de texto (alt) y `tick` se salta.
 - La 🏁 de la parte 1 queda a ~5 h: `vHide` la muestra escondida; en la noche (si nada está lo bastante lejos) usa el texto alterno.
 - Las partes 2 y 3 largas siguen en el código (`TUT_STAGES[2]`, `[3]`) solo como fuente de los pasos de los tours.
@@ -45,8 +45,8 @@ El 🎓 de arriba abre la lista de partes (✅ vista / ⚪ pendiente) y deja rep
 | `tick2` | hacer | Ahora marca tu 🏁 meta del día. |
 | `end` | Siguiente | Tu color depende de cuánto termines: 🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100%. Mejor color, más puntos. Terminar todas tus 🏁 sube un color. Meta: salir del rojo. |
 | `untick` | hacer | ¿Marcaste una por error? Se desmarca igual. Desmarca tu 🏁 para ligarla después a una meta. |
-| `prefs` | Siguiente | Aquí arriba: modo claro u oscuro, idioma y 🎓 con las partes del tutorial. |
-| `next1` | Siguiente | Eso es lo esencial ✅ ⏎ Todo Stoic está abierto: juega. Cuando toques algo nuevo, te lo explico. El 🎓 lista las partes del tutorial. |
+| `prefs` | Siguiente | Toca 🏛️ Stoic para ver las reglas, cambiar el color o el idioma, y abrir el 🎓 tutorial. |
+| `next1` | Siguiente | Eso es lo esencial ✅ ⏎ Todo Stoic está abierto: juega. Cuando toques algo nuevo, te lo explico. |
 
 ## Tours
 
@@ -55,7 +55,7 @@ El 🎓 de arriba abre la lista de partes (✅ vista / ⚪ pendiente) y deja rep
 | Puntaje `score` | Al abrir Puntaje | points, streak, sleep, work, rewards, rewards2, rewGear, rewIn |
 | Pomodoro `pomo` | Al tocar algo dentro de la tarjeta del Pomodoro | pomoNote |
 | Cronómetro `sw` | Al tocar algo dentro de la tarjeta del Cronómetro | swGo, swStop, swAdd, swPick |
-| Estadísticas `stats` | Al abrir Estadísticas | stats, statsIn, tlCard, tlRow, tlEntry |
+| Estadísticas `stats` | Al abrir Estadísticas | balance, stats, tlCard, tlRow, tlEntry, statsIn |
 | Metas `goals` | Al abrir tus Metas | goalAdd, goalGo, stepPlus, stepType, stepGo, goalBack, goalLink, goalPick, goalDone, goalHow |
 | Diario `diary` | Al abrir la nota de un día | diary, dTitle, dTpl, dSaved, dHist, dHistIn |
 | Tu semana `week` | Al abrir 📊 Tu semana | weekIn |
@@ -66,6 +66,9 @@ El 🎓 de arriba abre la lista de partes (✅ vista / ⚪ pendiente) y deja rep
 | Elegir varias `select` | Al activar ☑ | selIn |
 
 Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `index.html`.
+
+## Reglas (pop-up de 🏛️ Stoic)
+- Viven en `renderRules` en `index.html`. Cada cambio de puntos, restas, pomodoro o balanza se actualiza ahí: corto, simple y para dummies.
 
 ## Pendiente / por revisar juntos
 - Probar todo en celular (burbuja, ventanas, scroll).

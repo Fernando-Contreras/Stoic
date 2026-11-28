@@ -1082,7 +1082,7 @@ const TUT_STAGES={
     {id:'end',     tab:'plan', target:'[data-tut="day-card"]', text:'tut1-end', manual:true},
     // That 🏁 is the step the second part links to a goal, and a step has to be open.
     {id:'untick',  tab:'plan', target:c=>c.flagEl(),        text:'tut1-untick', latch:true, done:c=>c.flagOpen()},
-    {id:'prefs',   tab:'plan', target:'[data-tut="hdr-acts"]', text:'tut1-prefs', manual:true, free:true, enter:()=>tutHintSeen()},
+    {id:'prefs',   tab:'plan', target:'[data-tut="title-btn"]', text:'tut1-prefs', manual:true, free:true, enter:()=>tutHintSeen()},
     // The end of the first part: no question. The app is theirs; the next part waits behind the 🎓.
     {id:'next1',   manual:true, btn:'tut-finish', endsLater:true, text:'tut1-next'}
   ],
@@ -1149,6 +1149,7 @@ const TUT_STAGES={
     {id:'dHist',   tab:'score', target:'[data-tut="hist-edit"]', press:true, text:'tut3-dhist', enter:tutHistDay},
     {id:'dHistIn', target:'[data-tut="hist-panel"]', win:'histDay', open:tutYesterday, text:'tut3-dhistin', manual:true, free:true, after:tutClose('histDay')},
     {id:'toStats', target:'[data-tut="tab-stats"]',         text:'tut3-tostats', latch:true, done:()=>STATE.tab==='stats'},
+    {id:'balance', tab:'stats', target:'[data-tut="balance"]',    text:'tut3-balance', manual:true, free:true},
     {id:'stats',   tab:'stats', target:'[data-tut="stats-all"]',  text:'tut3-stats', manual:true},
     {id:'statsIn', tab:'stats', target:'[data-tut="stats-panel"]', text:'tut3-statsin', manual:true},
     {id:'week',    tab:'plan',  target:'[data-tut="week-btn"]',   text:'tut3-wk',    temp:true, latch:true, done:()=>STATE.showWeek},
@@ -1213,7 +1214,7 @@ const TOURS={
   pomo:{custom:[{id:'pomoNote',tab:'plan',target:'[data-tut="pomo-card"]',manual:true,free:true,text:'tour-pomo-note'}],
         when:()=>!!TUT.poked.pomo},
   sw:{ids:['swGo','swStop','swAdd','swPick'],when:()=>!!TUT.poked.sw},
-  stats:{ids:['stats','statsIn','tlCard','tlRow','tlEntry'],when:()=>STATE.tab==='stats'},
+  stats:{ids:['balance','stats','tlCard','tlRow','tlEntry','statsIn'],when:()=>STATE.tab==='stats'},
   goals:{ids:['goalAdd','goalGo','stepPlus','stepType','stepGo','goalBack','goalLink','goalPick','goalDone','goalHow'],when:()=>!!STATE.showGoals},
   diary:{ids:['diary','dTitle','dTpl','dSaved','dHist','dHistIn'],when:()=>STATE.tab==='score'&&!!STATE.calSel},
   week:{ids:['weekIn'],when:()=>!!STATE.showWeek},
@@ -1369,9 +1370,9 @@ function tutCloseAll(){
 function tutHintLeft(){try{return !localStorage.getItem('st_tut_hint');}catch(e){return false;}}
 function tutHintSeen(){try{localStorage.setItem('st_tut_hint','1');}catch(e){}}
 function tutSay(msg){
-  if(!tutHintLeft()||document.querySelector('.ovl')||!document.querySelector('[data-tut="tut-btn"]')){tutToast(msg);return;}
+  if(!tutHintLeft()||document.querySelector('.ovl')||!document.querySelector('[data-tut="title-btn"]')){tutToast(msg);return;}
   tutHintSeen();
-  const hint={id:'hint',target:'[data-tut="tut-btn"]',look:true,msg};
+  const hint={id:'hint',target:'[data-tut="title-btn"]',look:true,msg};
   if(TUT.run){Object.assign(TUT.run,{hint,shown:'',scrollTries:0,scrollNext:0});tutTick();return;}
   TUT.run={stages:[],steps:[],replay:true,hintOnly:true,ack:{},known:new Set(),hint,shown:'',scrollTries:0,scrollNext:0};
   tutLayer();
@@ -2439,9 +2440,9 @@ en:{
   'daily-tracker':'daily habit tracker · by JuanFer',
   'tab-plan':'Plan','tab-score':'Score','tab-stats':'Stats','made-by':'Stoic · Made by JuanFer',
   'rem-title':'Reminders','rem-new':'New reminder','rem-what':'What needs doing?',
-  'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-part':'Part {n} of {of}','tut-skip-q':'What would you like?','tut-skip-part':'Skip this part','tut-skip-all':'I already know Stoic: show everything','tut-back':'Back to the tutorial','tut-skipped':'Everything is open. The 🎓 up top repeats the tutorial.','tut-replay':'Tutorial','tut-replay-note':'This is a replay: Next moves on without creating anything.','tut-done-replay':'Done. The 🎓 up top repeats it.','tut-done-real':'Done. The 🎓 up top repeats it.','tut-paused':'Paused. The 🎓 up top brings you back here.','tut-prev':'← Back','tut-got-it':'Got it',
-  'tut-later':'Tomorrow','tut-go-on':'Go on','tut-later-toast':'Until tomorrow. Can\'t wait? Tap the 🎓 up top.','tut-wait':'There is more in Stoic: tomorrow, or now.','tut-wait-all':'Show everything',
-  'tut-p1':'The essentials','tutm-title':'Tutorial','tutm-sub':'The parts of the tutorial and which ones you have seen. Tap one to see it again.','tutm-see':'See','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-score':'When you open Score','tutm-pomo':'When you touch the Pomodoro','tutm-sw':'When you touch the Stopwatch','tutm-stats':'When you open Stats','tutm-goals':'When you open your Goals','tutm-diary':'When you open a day note','tutm-week':'When you open 📊 Your week','tutm-quad':'When you pick quadrants ✜','tutm-form':'When you open the ＋ form (after the first part)','tutm-cal':'When you open the 📅 day calendar','tutm-tags':'When you touch a tag','tutm-select':'When you turn on ☑ select','tutm-busy':'Finish or pause the tutorial that is open first.','tutm-is-on':'Tours open by themselves the first time you touch each place.','tutm-is-off':'Tours are off: they only play from here.','tutm-turn-on':'Turn on tours','tutm-turn-off':'Turn off tours','tut1-ex1n':'Drink water','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Go for a run','tut1-rep':'This task repeats every 8 hours: it comes back by itself. Press Next.','tour-quad-1':'Four boxes: do it now, schedule it, delegate it, postpone it. Tasks land by their quadrant. Press Next.','tour-quad-2':'Make a task with a quadrant. Tap ＋.','tour-quad-3':'Your task is in its box. ✏️ changes its quadrant any time. Try the other buttons.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
+  'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-part':'Part {n} of {of}','tut-skip-q':'What would you like?','tut-skip-part':'Skip this part','tut-skip-all':'I already know Stoic: show everything','tut-back':'Back to the tutorial','tut-skipped':'Everything is open. The tutorial is under 🏛️ Stoic.','tut-replay':'Tutorial','tut-replay-note':'This is a replay: Next moves on without creating anything.','tut-done-replay':'Done. Replay it under 🏛️ Stoic.','tut-done-real':'Done. Replay it under 🏛️ Stoic.','tut-paused':'Paused. Come back from 🏛️ Stoic.','tut-prev':'← Back','tut-got-it':'Got it',
+  'tut-later':'Tomorrow','tut-go-on':'Go on','tut-later-toast':'Until tomorrow. Cannot wait? Tap 🏛️ Stoic, then 🎓.','tut-wait':'There is more in Stoic: tomorrow, or now.','tut-wait-all':'Show everything',
+  'tut-p1':'The essentials','tut3-balance':'Your scale: what adds against what takes away. Tap it.','tutm-title':'Tutorial','tutm-sub':'The parts of the tutorial and which ones you have seen. Tap one to see it again.','tutm-see':'See','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-score':'When you open Score','tutm-pomo':'When you touch the Pomodoro','tutm-sw':'When you touch the Stopwatch','tutm-stats':'When you open Stats','tutm-goals':'When you open your Goals','tutm-diary':'When you open a day note','tutm-week':'When you open 📊 Your week','tutm-quad':'When you pick quadrants ✜','tutm-form':'When you open the ＋ form (after the first part)','tutm-cal':'When you open the 📅 day calendar','tutm-tags':'When you touch a tag','tutm-select':'When you turn on ☑ select','tutm-busy':'Finish or pause the tutorial that is open first.','tutm-is-on':'Tours open by themselves the first time you touch each place.','tutm-is-off':'Tours are off: they only play from here.','tutm-turn-on':'Turn on tours','tutm-turn-off':'Turn off tours','tut1-ex1n':'Drink water','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Go for a run','tut1-rep':'This task repeats every 8 hours: it comes back by itself. Press Next.','tour-quad-1':'Four boxes: do it now, schedule it, delegate it, postpone it. Tasks land by their quadrant. Press Next.','tour-quad-2':'Make a task with a quadrant. Tap ＋.','tour-quad-3':'Your task is in its box. ✏️ changes its quadrant any time. Try the other buttons.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
   'tut1-hi':'Welcome to Stoic 🏛️\nGet more done and watch your stats grow.\nYour day is a list of tasks and a colour.\nI will explain it step by step.',
   'tut1-howto':'In a hurry?\n⏸ Pause: use the app, continue later.\nSkip: jump this.\n← Back: read again.',
   'tut1-plus':'Let us make your list. Tap ＋.',
@@ -2459,7 +2460,7 @@ en:{
   'tut1-vsort':'Here you change the order. Tap 📅↓: newest first.',
   'tut1-vsort2':'Your list changed order. It stays that way; your points do not change.',
   'tut1-vhide':'Your 🏁 has a time far off, so it is hidden. Timed tasks show up a few hours before (you choose how many here).',
-  'tut1-prefs':'Up here: light or dark mode, language, and 🎓 for the tutorial parts.',
+  'tut1-prefs':'Tap 🏛️ Stoic for the rules, light or dark, language and the 🎓 tutorial.',
   'tut1-flagged':'Goals to annihilate: the long goals (week, quarter or year) your 🏁 points to. You have none yet, hence the ⚠️. You will add them later.',
   'tut1-colour':'This is your day. Red means nothing done. Aim: get out of the red.',
   'tut1-tick':'Mark this task as done.',
@@ -2468,10 +2469,10 @@ en:{
   'tut1-untick':'Ticked one by mistake? Untick it the same way. Untick your 🏁 to link it to a goal later.',
   'tut1-vplay':'Play with these buttons for a while: they only change how you see your list. Press Next when you are done.',
   'tut1-end':'Your colour depends on how much you finish:\n🔴 under 50%\n🟡 50%\n🟢 85%\n🟣 100%\nBetter colour, more points. Finishing all your 🏁 goes up a colour. Aim: get out of the red.',
-  'tut1-next':'That is the essentials ✅\nAll of Stoic is open: play. When you touch something new, I will explain it. 🎓 lists the tutorial parts.',
-  'tut-p1-end-toast':'Everything is open. Touch something new and I will explain it. 🎓 lists the parts.',
+  'tut1-next':'That is the essentials ✅\nAll of Stoic is open: play. When you touch something new, I will explain it.',
+  'tut-p1-end-toast':'Everything is open. Touch something new and I will explain it.',
   'tut-tours-skip':'No more tours','tut-tour':'Tour','tour-score':'Score','tour-pomo':'Pomodoro','tour-sw':'Stopwatch','tour-stats':'Statistics','tour-goals':'Goals','tour-diary':'Diary','tour-week':'Your week','tour-quad':'Quadrants','tour-form':'The full form','tour-cal':'Day calendar','tour-tags':'Tags','tour-select':'Select several',
-  'tour-pomo-note':'Pomodoro: 25 minutes of focus, then a break. Each one adds points. Down here you change how long each lasts.','tut-tours-off':'No more tours. The 🎓 up top still lists them.',
+  'tour-pomo-note':'Pomodoro: 25 minutes of focus, then a break. Each adds points. With a stopwatch running, it carries on by itself.','tut-tours-off':'No more tours. They stay under 🏛️ Stoic.',
   'tut2-hi':'Part 2 🕯️\nHere: points, sleep and work, rewards, timers and long goals.',
   'tut2-tab':'Open Score.',
   'tut2-points':'Your points. Everything you do adds up here.',
@@ -2512,7 +2513,7 @@ en:{
   'tut3-dtpl':'This template is optional: answer what you like, or delete it.',
   'tut3-dsaved':'It saves when you tap outside. Tap it to edit.',
   'tut3-stats':'All you have earned, in one number.','tut3-tostats':'Looking back has its own tab. Tap 📊 Stats.',
-  'tut3-statsin':'Medals, records and streaks. They fill up as your days go by.',
+  'tut3-statsin':'Records, charts and runs. They fill up over the days.',
   'tut3-wk':'📊 compares your weeks. Tap it.',
   'tut3-wkin':'Your week against the one before. The arrows show what went up or down. Up top you switch weeks.',
   'tut3-day':'📅 is the day calendar. Tap it.',
@@ -2822,9 +2823,9 @@ es:{
   'daily-tracker':'rastreador diario · por JuanFer',
   'tab-plan':'Plan','tab-score':'Puntaje','tab-stats':'Estadísticas','made-by':'Stoic · Hecho por JuanFer',
   'rem-title':'Recordatorios','rem-new':'Nuevo recordatorio','rem-what':'¿Qué hay que hacer?',
-  'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-part':'Parte {n} de {of}','tut-skip-q':'¿Qué prefieres?','tut-skip-part':'Saltar esta parte','tut-skip-all':'Ya sé usar Stoic: mostrar todo','tut-back':'Volver al tutorial','tut-skipped':'Ya está todo abierto. El 🎓 de arriba repite el tutorial.','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: Siguiente avanza sin crear nada.','tut-done-replay':'Listo. El 🎓 de arriba lo repite.','tut-done-real':'Listo. El 🎓 de arriba lo repite.','tut-paused':'En pausa. El 🎓 de arriba te regresa aquí.','tut-prev':'← Atrás','tut-got-it':'Entendido',
-  'tut-later':'Mañana','tut-go-on':'Seguir','tut-later-toast':'Hasta mañana. ¿No aguantas? Toca el 🎓 de arriba.','tut-wait':'Hay más en Stoic: mañana, o ahorita.','tut-wait-all':'Mostrar todo',
-  'tut-p1':'Lo esencial','tutm-title':'Tutorial','tutm-sub':'Las partes del tutorial y cuáles ya viste. Toca una para verla otra vez.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-score':'Al abrir Puntaje','tutm-pomo':'Al tocar el Pomodoro','tutm-sw':'Al tocar el Cronómetro','tutm-stats':'Al abrir Estadísticas','tutm-goals':'Al abrir tus Metas','tutm-diary':'Al abrir la nota de un día','tutm-week':'Al abrir 📊 Tu semana','tutm-quad':'Al elegir cuadrantes ✜','tutm-form':'Al abrir el formulario ＋ (después de la primera parte)','tutm-cal':'Al abrir el 📅 calendario del día','tutm-tags':'Al tocar una etiqueta','tutm-select':'Al activar ☑ elegir varias','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tutm-is-on':'Los tours salen solos la primera vez que tocas cada lugar.','tutm-is-off':'Los tours están apagados: solo salen desde aquí.','tutm-turn-on':'Prender tours','tutm-turn-off':'Apagar tours','tut1-ex1n':'Tomar agua','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Salir a correr','tut1-rep':'Esta tarea se repite cada 8 horas: vuelve sola. Dale Siguiente.','tour-quad-1':'Cuatro cajas: hazla ya, agéndala, delégala o postérgala. Tus tareas caen según su cuadrante. Dale Siguiente.','tour-quad-2':'Crea una tarea con cuadrante. Toca ＋.','tour-quad-3':'Tu tarea ya está en su caja. ✏️ le cambia el cuadrante cuando quieras. Prueba los demás botones.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
+  'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-part':'Parte {n} de {of}','tut-skip-q':'¿Qué prefieres?','tut-skip-part':'Saltar esta parte','tut-skip-all':'Ya sé usar Stoic: mostrar todo','tut-back':'Volver al tutorial','tut-skipped':'Ya está todo abierto. El tutorial está en 🏛️ Stoic.','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: Siguiente avanza sin crear nada.','tut-done-replay':'Listo. Puedes repetirlo en 🏛️ Stoic.','tut-done-real':'Listo. Puedes repetirlo en 🏛️ Stoic.','tut-paused':'En pausa. Vuelve desde 🏛️ Stoic.','tut-prev':'← Atrás','tut-got-it':'Entendido',
+  'tut-later':'Mañana','tut-go-on':'Seguir','tut-later-toast':'Hasta mañana. ¿No aguantas? Toca 🏛️ Stoic y 🎓.','tut-wait':'Hay más en Stoic: mañana, o ahorita.','tut-wait-all':'Mostrar todo',
+  'tut-p1':'Lo esencial','tut3-balance':'Tu balanza: lo que suma contra lo que resta. Tócala.','tutm-title':'Tutorial','tutm-sub':'Las partes del tutorial y cuáles ya viste. Toca una para verla otra vez.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-score':'Al abrir Puntaje','tutm-pomo':'Al tocar el Pomodoro','tutm-sw':'Al tocar el Cronómetro','tutm-stats':'Al abrir Estadísticas','tutm-goals':'Al abrir tus Metas','tutm-diary':'Al abrir la nota de un día','tutm-week':'Al abrir 📊 Tu semana','tutm-quad':'Al elegir cuadrantes ✜','tutm-form':'Al abrir el formulario ＋ (después de la primera parte)','tutm-cal':'Al abrir el 📅 calendario del día','tutm-tags':'Al tocar una etiqueta','tutm-select':'Al activar ☑ elegir varias','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tutm-is-on':'Los tours salen solos la primera vez que tocas cada lugar.','tutm-is-off':'Los tours están apagados: solo salen desde aquí.','tutm-turn-on':'Prender tours','tutm-turn-off':'Apagar tours','tut1-ex1n':'Tomar agua','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Salir a correr','tut1-rep':'Esta tarea se repite cada 8 horas: vuelve sola. Dale Siguiente.','tour-quad-1':'Cuatro cajas: hazla ya, agéndala, delégala o postérgala. Tus tareas caen según su cuadrante. Dale Siguiente.','tour-quad-2':'Crea una tarea con cuadrante. Toca ＋.','tour-quad-3':'Tu tarea ya está en su caja. ✏️ le cambia el cuadrante cuando quieras. Prueba los demás botones.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
   'tut1-hi':'Te damos la bienvenida a Stoic 🏛️\nAquí rindes más y ves tus estadísticas crecer.\nTu día es una lista de tareas y un color.\nTe lo explico paso a paso.',
   'tut1-howto':'¿Con prisa?\n⏸ Pausar: usa la app y sigue después.\nSaltar: brinca esto.\n← Atrás: vuelve a leer.',
   'tut1-plus':'Hagamos tu lista. Toca ＋.',
@@ -2842,7 +2843,7 @@ es:{
   'tut1-vsort':'Aquí cambias el orden. Toca 📅↓: lo más nuevo primero.',
   'tut1-vsort2':'Tu lista cambió de orden. Se queda así y tus puntos no cambian.',
   'tut1-vhide':'Tu 🏁 tiene hora y falta mucho, así que no se ve. Las tareas con hora aparecen unas horas antes (aquí eliges cuántas).',
-  'tut1-prefs':'Aquí arriba: modo claro u oscuro, idioma y 🎓 con las partes del tutorial.',
+  'tut1-prefs':'Toca 🏛️ Stoic para ver las reglas, cambiar el color o el idioma, y abrir el 🎓 tutorial.',
   'tut1-flagged':'Metas por exterminar: las metas largas (semana, trimestre o año) a las que apunta tu 🏁. Aún no tienes, por eso sale ⚠️. Las crearás después.',
   'tut1-colour':'Este es tu día. En rojo no has hecho nada. Meta: salir del rojo.',
   'tut1-tick':'Marca esta tarea como hecha.',
@@ -2851,10 +2852,10 @@ es:{
   'tut1-untick':'¿Marcaste una por error? Se desmarca igual. Desmarca tu 🏁 para ligarla después a una meta.',
   'tut1-vplay':'Juega un rato con estos botones: solo cambian cómo ves tu lista. Cuando acabes, dale Siguiente.',
   'tut1-end':'Tu color depende de cuánto termines:\n🔴 menos de 50%\n🟡 50%\n🟢 85%\n🟣 100%\nMejor color, más puntos. Terminar todas tus 🏁 sube un color. Meta: salir del rojo.',
-  'tut1-next':'Eso es lo esencial ✅\nTodo Stoic está abierto: juega. Cuando toques algo nuevo, te lo explico. El 🎓 lista las partes del tutorial.',
-  'tut-p1-end-toast':'Todo abierto. Toca algo nuevo y te lo explico. El 🎓 lista las partes.',
+  'tut1-next':'Eso es lo esencial ✅\nTodo Stoic está abierto: juega. Cuando toques algo nuevo, te lo explico.',
+  'tut-p1-end-toast':'Todo abierto. Toca algo nuevo y te lo explico.',
   'tut-tours-skip':'Sin más tours','tut-tour':'Tour','tour-score':'Puntaje','tour-pomo':'Pomodoro','tour-sw':'Cronómetro','tour-stats':'Estadísticas','tour-goals':'Metas','tour-diary':'Diario','tour-week':'Tu semana','tour-quad':'Cuadrantes','tour-form':'El formulario completo','tour-cal':'Calendario del día','tour-tags':'Etiquetas','tour-select':'Elegir varias',
-  'tour-pomo-note':'Pomodoro: 25 minutos de enfoque y un descanso. Cada uno suma puntos. Aquí abajo cambias cuánto dura cada uno.','tut-tours-off':'Sin más tours. El 🎓 de arriba aún los lista.',
+  'tour-pomo-note':'Pomodoro: 25 minutos de enfoque y un descanso. Cada uno suma puntos. Con un cronómetro prendido, sigue solo.','tut-tours-off':'Sin más tours. Siguen en 🏛️ Stoic.',
   'tut2-hi':'Parte 2 🕯️\nAquí: puntos, sueño y trabajo, recompensas, cronómetros y metas largas.',
   'tut2-tab':'Abre Puntaje.',
   'tut2-points':'Tus puntos. Todo lo que haces suma aquí.',
@@ -2895,7 +2896,7 @@ es:{
   'tut3-dtpl':'Esta plantilla es opcional: contesta lo que quieras, o bórrala.',
   'tut3-dsaved':'Se guarda al tocar afuera. Tócala para editarla.',
   'tut3-stats':'Todo lo que has ganado, en un número.','tut3-tostats':'Ver cómo vas tiene su propia pestaña. Toca 📊 Estadísticas.',
-  'tut3-statsin':'Medallas, récords y rachas. Se llenan con los días.',
+  'tut3-statsin':'Récords, gráficas y rachas. Se llenan con los días.',
   'tut3-wk':'📊 compara tus semanas. Tócalo.',
   'tut3-wkin':'Tu semana contra la anterior. Las flechas dicen qué subió o bajó. Arriba cambias de semana.',
   'tut3-day':'📅 es el calendario del día. Tócalo.',
@@ -10908,19 +10909,9 @@ function renderApp(){
     sind.querySelector('.sdot').style.background=held?'var(--cy)':'var(--cr)';
   }
   hdr.appendChild(sind);
-  const acts=dv('row gap8 mt10');acts.style.cssText='justify-content:center;width:fit-content;margin-left:auto;margin-right:auto';acts.dataset.tut='hdr-acts';
-  const themeBtn=bt('btn-ghost btn-sm',STATE.theme==='light'?t('dark'):t('light'),toggleTheme);
-  acts.appendChild(themeBtn);
-  // The difficulty switch that used to live here is gone along with the
-  // three modes it switched between — see the note above CURVE_K.
-  acts.appendChild(bt('btn-ghost btn-sm',t('lang-btn'),toggleLang));
-  // Always there: back to a paused tutorial, or the tutorial again.
-  if(ONBOARDING_PUBLIC||debugAllowed()){
-    const tb=bt('btn-ghost btn-sm','🎓',tutReplay);
-    tb.title=t('tut-replay');tb.dataset.tut='tut-btn';
-    acts.appendChild(tb);
-  }
-  hdr.appendChild(acts);wrap.appendChild(hdr);
+  // Light/dark, language and the tutorial live in the title's window (see renderRules).
+  hdr.querySelector('#stoic-title').dataset.tut='title-btn';
+  wrap.appendChild(hdr);
   /* Someone going on as a guest was told once, on the way in, that nothing is
      kept but in this browser. It is said again here, quietly, with the way out —
      because the day it matters is the day the history gets cleared. */
@@ -14058,6 +14049,16 @@ function renderRules(onClose){
   hd.appendChild(sp('ctit',t('rules-title')));
   hd.appendChild(bt('btn-icon','✕',onClose));
   wrap.appendChild(hd);
+  const acts=dv('row gap8 mb12');acts.style.flexWrap='wrap';acts.dataset.tut='hdr-acts';
+  acts.appendChild(bt('btn-ghost btn-sm',STATE.theme==='light'?t('dark'):t('light'),toggleTheme));
+  acts.appendChild(bt('btn-ghost btn-sm',t('lang-btn'),toggleLang));
+  // Back to a paused tutorial, or the list of its parts.
+  if(ONBOARDING_PUBLIC||debugAllowed()){
+    const tb=bt('btn-ghost btn-sm','🎓 '+t('tut-replay'),()=>{STATE.showRules=false;render();tutReplay();});
+    tb.dataset.tut='tut-btn';
+    acts.appendChild(tb);
+  }
+  wrap.appendChild(acts);
   /* Every reward is fixed-cost and never forgiven by a colour any more — see
      the note above CURVE_K — so the per-colour and per-reward machinery that
      used to sit here (asking each reward what forgives it, building a line
@@ -14068,113 +14069,33 @@ function renderRules(onClose){
   /* Only the numbers. How the app works is the tutorial's job now, so what stays
      here is what a person comes back to check. The numbers come from the
      constants, so this cannot drift from what the code charges. */
-  body.innerHTML=STATE.lang==='es'?`<div class="s16 dim">
-  <div>
-    <div class="md up ls dimmer w7 mb10">🎯 La idea</div>
-    <div class="s6">
-      <div>Lo que haces suma. Tus gustos restan. Lo que sostienes vale cada vez más.</div>
-    </div>
-  </div>
-  <hr class="dv">
-  <div>
-    <div class="md up ls dimmer w7 mb10">🎨 Tu color</div>
-    <div class="s6">
-      <div><span class="cp w6">🟣 100%</span> · <span class="cg w6">🟢 85%</span> · <span class="cy w6">🟡 50%</span> · <span class="cr w6">🔴 menos</span></div>
-      <div>Termina todas tus 🏁 y subes un color.</div>
-    </div>
-  </div>
-  <hr class="dv">
-  <div>
-    <div class="md up ls ac w7 mb10">💰 Puntos</div>
-    <div class="s6">
-      <div>✅ Tarea <span class="ac w6">+${TASK_PTS}</span> · 🌅 Rutina <span class="ac w6">+25</span> · 🏅 Metas <span class="ac w6">+100</span> (hasta <span class="ac w6">+${FLAG_EXTRA_MAX}</span> extra si las terminas antes de las 10:30; luego baja 1 por minuto) · 🍅 Pomodoro <span class="ac w6">+${POM_PTS}</span> · 💼 Trabajo y 😴 Sueño <span class="ac w6">+1</span>/min</div>
-      <div>🎨 <span class="cy">🟡 +10</span> · <span class="cg">🟢 +30</span> · <span class="cp">🟣 +60</span>, se acumulan.</div>
-      <div>Tu racha los multiplica: 9 días <span class="ac w6">×${multAt(9)}</span> · 100 días <span class="ac w6">×${multAt(100)}</span> · 400 días <span class="ac w6">×${multAt(400)}</span></div>
-      <div>🍅 La racha de pomodoros solo avanza con el cronómetro de la app: no con los que pones a mano ni con los que corren solos (🔁).</div>
-    </div>
-  </div>
-  <hr class="dv">
-  <div>
-    <div class="md up ls dimmer w7 mb10">🏆 Metas largas</div>
-    <div class="s6">
-      <div>Pagan <span class="ac w6">1,000 por cada día que te sobre</span>. Si se pasa la fecha, solo lo mínimo.</div>
-    </div>
-  </div>
-  <hr class="dv">
-  <div>
-    <div class="md up ls ng w7 mb10">🤤 Recompensas</div>
-    <div class="s6">
-      <div>${rewards().map(r=>`<span class="ng w6">${escapeHtml(rewardLabel(r))}</span> ${r.byMinutes?`−${PEN_RATE}/min`:'−'+rewardCost(r).toLocaleString()}`).join(' · ')}</div>
-      <div>Entre más seguido caes, más caras: hasta <span class="ng w6">×${PEN_CAP}</span>. Desvelarte también cuesta.</div>
-      <div>Tiempo libre de redes: lo que ganan tus pomodoros, con techo por tu mejor color de hoy: <span class="cr">🔴</span> 30 · <span class="cy">🟡</span> 60 · <span class="cg">🟢</span> 90 · <span class="cp">🟣</span> 120 min. Lo que pases se cobra con tu racha.</div>
-    </div>
-  </div>
-  <hr class="dv">
-  <div>
-    <div class="md up ls dimmer w7 mb10">🔥 Rachas</div>
-    <div class="s6">
-      <div>Se rompen si dejas de hacerlo o te saltas un día.</div>
-      <div>Un día 🔴 solo rompe la de días sin rojo.</div>
-      <div>Un buen día te cobra una recompensa a precio base: <span class="cy">🟡</span> ligera · <span class="cg">🟢</span> media · <span class="cp">🟣</span> grande.</div>
-      <div>Día sin registrar: <span class="cr w6">−1,000</span> y rojo.</div>
-    </div>
-  </div>
-  <hr class="dv">
-  <div class="xs dimmer ctr">Stoic · Hecho por JuanFer</div>
-</div>`:`<div class="s16 dim">
-  <div>
-    <div class="md up ls dimmer w7 mb10">🎯 The idea</div>
-    <div class="s6">
-      <div>What you do adds up. Your treats take away. What you keep up is worth more each time.</div>
-    </div>
-  </div>
-  <hr class="dv">
-  <div>
-    <div class="md up ls dimmer w7 mb10">🎨 Your colour</div>
-    <div class="s6">
-      <div><span class="cp w6">🟣 100%</span> · <span class="cg w6">🟢 85%</span> · <span class="cy w6">🟡 50%</span> · <span class="cr w6">🔴 less</span></div>
-      <div>Finish all your 🏁 and you go up one colour.</div>
-    </div>
-  </div>
-  <hr class="dv">
-  <div>
-    <div class="md up ls ac w7 mb10">💰 Points</div>
-    <div class="s6">
-      <div>✅ Task <span class="ac w6">+${TASK_PTS}</span> · 🌅 Morning <span class="ac w6">+25</span> · 🏅 Goals <span class="ac w6">+100</span> (up to <span class="ac w6">+${FLAG_EXTRA_MAX}</span> extra if you finish before 10:30; then 1 less per minute) · 🍅 Pomodoro <span class="ac w6">+${POM_PTS}</span> · 💼 Work and 😴 Sleep <span class="ac w6">+1</span>/min</div>
-      <div>🎨 <span class="cy">🟡 +10</span> · <span class="cg">🟢 +30</span> · <span class="cp">🟣 +60</span>, they stack.</div>
-      <div>Your run multiplies them: 9 days <span class="ac w6">×${multAt(9)}</span> · 100 days <span class="ac w6">×${multAt(100)}</span> · 400 days <span class="ac w6">×${multAt(400)}</span></div>
-      <div>🍅 The pomodoro run only moves with the app's timer: not with hand-typed pomodoros, nor ones that ran by themselves (🔁).</div>
-    </div>
-  </div>
-  <hr class="dv">
-  <div>
-    <div class="md up ls dimmer w7 mb10">🏆 Long goals</div>
-    <div class="s6">
-      <div>They pay <span class="ac w6">1,000 for every day left over</span>. Miss the date and they pay the minimum.</div>
-    </div>
-  </div>
-  <hr class="dv">
-  <div>
-    <div class="md up ls ng w7 mb10">🤤 Rewards</div>
-    <div class="s6">
-      <div>${rewards().map(r=>`<span class="ng w6">${escapeHtml(rewardLabel(r))}</span> ${r.byMinutes?`−${PEN_RATE}/min`:'−'+rewardCost(r).toLocaleString()}`).join(' · ')}</div>
-      <div>The more often you give in, the dearer: up to <span class="ng w6">×${PEN_CAP}</span>. Staying up late costs too.</div>
-      <div>Free social-media time: what your pomodoros earn, capped by your best colour today: <span class="cr">🔴</span> 30 · <span class="cy">🟡</span> 60 · <span class="cg">🟢</span> 90 · <span class="cp">🟣</span> 120 min. What goes past it is charged by your run.</div>
-    </div>
-  </div>
-  <hr class="dv">
-  <div>
-    <div class="md up ls dimmer w7 mb10">🔥 Runs</div>
-    <div class="s6">
-      <div>They end if you stop doing it or skip a day.</div>
-      <div>A 🔴 day only ends the non-red one.</div>
-      <div>A good day charges a reward at base price: <span class="cy">🟡</span> light · <span class="cg">🟢</span> medium · <span class="cp">🟣</span> large.</div>
-      <div>A day not logged: <span class="cr w6">−1,000</span> and red.</div>
-    </div>
-  </div>
-  <hr class="dv">
-  <div class="xs dimmer ctr">Stoic · Made by JuanFer</div>
-</div>`;
+  const es=STATE.lang==='es';
+  const rw=rewards().map(r=>`<span class="ng w6">${escapeHtml(rewardLabel(r))}</span> ${r.byMinutes?`−${PEN_RATE}/min`:'−'+rewardCost(r).toLocaleString()}`).join(' · ');
+  const n=v=>`<span class="ac w6">${v}</span>`;
+  const sections=es?[
+    ['🎯 La idea','',['Lo que haces suma. Tus gustos restan.','Los puntos son para gastar: busca el equilibrio.']],
+    ['💰 Sumas','ac',[`✅ Tarea ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Trabajo y 😴 sueño ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,
+      `🏁 Todas las metas del día ${n('+100')} (antes de las 10:30, hasta ${n('+'+FLAG_EXTRA_MAX)} más)`,`🏆 Meta larga ${n('+1,000')} por cada día que te sobre`]],
+    ['🎨 Tu color','',['<span class="cr w6">🔴 menos de 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> de tus tareas','Termina todas tus 🏁: subes un color.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+30')} · 🟣 ${n('+60')}`]],
+    ['🔥 Rachas','',['Días seguidos haciendo algo. Multiplican tus puntos.',`9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))} · 400 días ${n('×'+multAt(400))}`,'Se rompen si un día no lo haces.']],
+    ['🤤 Restas','ng',[rw,`Mientras más seguido, más caro (hasta ${n('×'+PEN_CAP)}).`,'Desvelarte resta.',`Día sin registrar: <span class="cr w6">−1,000</span>.`,'Un buen día cobra a precio normal: 🟡 lo ligero · 🟢 lo medio · 🟣 lo grande.']],
+    ['🌐 Redes gratis','',['Tus pomodoros te dan minutos.','Máximo según tu mejor color: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Lo que pases, resta.']],
+    ['🍅 Pomodoro','',['Con un cronómetro prendido, o con 🔁, sigue solo.','Los que arrancan solos suman puntos, pero no suben su racha.','Los que pones a mano tampoco.']],
+    ['⚖️ Balanza','',['En Estadísticas: lo que suma contra lo que resta.','Pesa más Recompensas: a producir. Pesa más Disciplina: date un gusto.']]
+  ]:[
+    ['🎯 The idea','',['What you do adds up. Your treats take away.','Points are for spending: aim for balance.']],
+    ['💰 You earn','ac',[`✅ Task ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Work and 😴 sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,
+      `🏁 All goals of the day ${n('+100')} (before 10:30, up to ${n('+'+FLAG_EXTRA_MAX)} more)`,`🏆 Long goal ${n('+1,000')} for each day left over`]],
+    ['🎨 Your colour','',['<span class="cr w6">🔴 under 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> of your tasks','Finish all your 🏁: up one colour.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+30')} · 🟣 ${n('+60')}`]],
+    ['🔥 Runs','',['Days in a row doing something. They multiply your points.',`9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))} · 400 days ${n('×'+multAt(400))}`,'Skip a day and the run ends.']],
+    ['🤤 You lose','ng',[rw,`The more often, the dearer (up to ${n('×'+PEN_CAP)}).`,'Staying up late costs.',`A day not logged: <span class="cr w6">−1,000</span>.`,'A good day charges normal price: 🟡 light · 🟢 medium · 🟣 big.']],
+    ['🌐 Free social media','',['Your pomodoros give you minutes.','Cap by your best colour: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Anything past it costs.']],
+    ['🍅 Pomodoro','',['With a stopwatch running, or 🔁, it carries on by itself.','Ones that start by themselves earn points but do not raise their run.','Neither do hand-typed ones.']],
+    ['⚖️ Scale','',['In Stats: what adds against what takes away.','Rewards heavier: get to work. Discipline heavier: treat yourself.']]
+  ];
+  body.innerHTML='<div class="s16 dim">'+sections.map(([title,cls,lines])=>
+    `<div><div class="md up ls ${cls||'dimmer'} w7 mb10">${title}</div><div class="s6">${lines.map(l=>`<div>${l}</div>`).join('')}</div></div>`).join('<hr class="dv">')+
+    `<hr class="dv"><div class="xs dimmer ctr">Stoic · ${es?'Hecho por':'Made by'} JuanFer</div></div>`;
   wrap.appendChild(body);return wrap;
 }
 
