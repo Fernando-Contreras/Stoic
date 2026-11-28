@@ -2387,7 +2387,7 @@ en:{
   'ch-title':'Charts','ch-table':'Table','ch-chart':'Chart',
   'disc-red':'Red day: everything pays base','disc-light':'Light rewards at base price',
   'disc-med':'Light and medium at base price','disc-all':'Any reward at base price',
-  'stats-title':'🏆 Points and streaks','bal-title':'Balance','bal-level':'In balance','bal-owe':'Time to produce','bal-spare':'Treat yourself','bal-left':'Rewards','bal-right':'Discipline','bal-late':'Late nights','bal-gap':'Days not logged','bal-hint':'Less than {n} points apart = in balance. Tap to see where they come from.',
+  'stats-title':'🏆 Points and streaks','bal-title':'Balance','bal-level':'In balance','bal-owe':'Time to produce','bal-spare':'Treat yourself','bal-left':'Rewards','bal-right':'Discipline','bal-late':'Late nights','bal-gap':'Days not logged','bal-hint-level':'You are in balance.','bal-hint-owe':'You need {n} points to be in balance.','bal-hint-spare':'You have {n} points to spare. Treat yourself.',
   'best-day':'Best day','worst-day':'Worst day','all-avg':'All-time avg','last7-avg':'Last 7 avg',
   'total-poms':'Pomodoros','work-total':'Work total','sleep-total':'Sleep total','clean-streak':'Clean streak',
   'purple-days':'Purple days','best-streak':'Best streak',
@@ -2770,7 +2770,7 @@ es:{
   'ch-title':'Gráficos','ch-table':'Tabla','ch-chart':'Gráfico',
   'disc-red':'Día rojo: todo paga a precio base','disc-light':'Recompensas ligeras a precio base',
   'disc-med':'Ligeras y medias a precio base','disc-all':'Cualquier recompensa a precio base',
-  'stats-title':'🏆 Puntos y rachas','bal-title':'Balanza','bal-level':'En equilibrio','bal-owe':'Toca producir','bal-spare':'Date un gusto','bal-left':'Recompensas','bal-right':'Disciplina','bal-late':'Desvelos','bal-gap':'Días sin registrar','bal-hint':'Menos de {n} puntos de diferencia = en equilibrio. Toca para ver de dónde salen.',
+  'stats-title':'🏆 Puntos y rachas','bal-title':'Balanza','bal-level':'En equilibrio','bal-owe':'Toca producir','bal-spare':'Date un gusto','bal-left':'Recompensas','bal-right':'Disciplina','bal-late':'Desvelos','bal-gap':'Días sin registrar','bal-hint-level':'Estás en equilibrio.','bal-hint-owe':'Te faltan {n} puntos para el equilibrio.','bal-hint-spare':'Te sobran {n} puntos. Date un gusto.',
   'best-day':'Mejor día','worst-day':'Peor día','all-avg':'Promedio total','last7-avg':'Últimos 7 días',
   'total-poms':'Pomodoros','work-total':'Trabajo total','sleep-total':'Sueño total','clean-streak':'Racha limpia',
   'purple-days':'Días morados','best-streak':'Mejor racha',
@@ -13215,7 +13215,9 @@ function renderBalance(sc){
     side('bal-r',[[t('daily-tasks'),b.by.base],[t('pom-lbl'),b.by.pom],[t('work-lbl'),b.by.wrk],[t('sleep-lbl'),b.by.slp],
     [t('color-lbl'),b.by.col],[t('morning-lbl'),b.by.mB],[t('flags-lbl'),b.by.fB],[t('src-goals'),b.by.goals]])];
   lists.forEach(l=>wrap.appendChild(l));
-  box.appendChild(dv('xs dimmer mt4',t('bal-hint').replace('{n}',n(b.day))));
+  // Owing: what is still missing to reach the level band. To spare: all that is over zero.
+  const gap=b.state==='owe'?Math.floor(-b.diff-b.day)+1:b.diff;
+  box.appendChild(dv('xs dimmer mt4',t('bal-hint-'+b.state).replace('{n}',n(gap))));
   box.onclick=()=>{STATE.balanceOpen=!STATE.balanceOpen;lists.forEach(l=>l.style.display=STATE.balanceOpen?'':'none');rock();};
   return box;
 }
