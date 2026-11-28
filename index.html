@@ -3898,6 +3898,10 @@ function applyStreakOverrides(skRaw){
 }
 
 function save(){
+  /* Anything saved after midnight but before the rollover ran (a diary left open, a timer
+     landing) used to stamp yesterday's numbers with today's date. Close yesterday first: what
+     was on screen belongs to it. */
+  closeDayIfOver();
   const tk=todayKey();
   STATE.today._date=tk;
   STATE.today._penType=STATE.penType;
@@ -4956,7 +4960,35 @@ function stampFlagTime(){
     if(!td.flagAt){const n=appNow();td.flagAt=pad2(n.getHours())+':'+pad2(n.getMinutes());}
   }else if(td.flagAt)delete td.flagAt;   // no longer done, by hand or because a new flag was added: the next finish sets a new time
 }
+/* Closes the day in hand once the clock has passed it: files it in the history under its own
+   date, as it stands, and starts an empty one. Returns whether it did. Only ever forward. */
+function closeDayIfOver(){
+  const nd=todayKey(),closing=STATE.today._date;
+  if(!closing||closing>=nd)return false;
+  const sk=CALC.streaks(STATE.history,STATE.today);
+  /* Stamped with when the day was last touched, not with this moment: a device
+     that slept through the day and wakes after midnight is not the newest word
+     on it, and the device that actually lived it must still win. */
+  const closed=CALC.buildEntry(STATE.today,sk,closing);
+  const had=STATE.history.find(h=>h.date===closing);
+  closed._ts=STATE.today._ts||(had&&had._ts)||0;
+  if(!(had&&(had._ts||0)>closed._ts))upsertHist(closed,closing);
+  STATE.today={
+    completed:0,target:0,morningCompleted:false,flagCompleted:false,
+    pomodoros:0,penalties:[],
+    sleep:{sleepDuration:0,napDuration:0,sleptEarly:false,earlyBedStreak:STATE.today.sleep?.earlyBedStreak||0},
+    work:{workDuration:0},_date:nd,_ts:CLOCK.now(),
+    _pomoCfg:STATE.today._pomoCfg||pomoCfgFrom(STATE.pomo)
+  };
+  S.set(K.TODAY,STATE.today);
+  S.set(K.HIST,STATE.history);
+  return true;
+}
 function syncPlannerToToday(){
+  /* Midnight has passed but the day in hand is still yesterday: the planner now counts the NEW
+     day, and writing those counts here would repaint yesterday (a green day turned yellow) just
+     before it is filed away. Leave it alone until it has been closed. */
+  if(STATE.today._date&&STATE.today._date<todayKey())return false;
   const s=plannerTodayStats();
   const before=JSON.stringify([STATE.today.target,STATE.today.completed,STATE.today.flagCompleted,STATE.today.morningCompleted]);
 
@@ -14966,26 +14998,9 @@ function checkDayRollover(){
       STATE.scoreYM={y:newD.getFullYear(),m:newD.getMonth()};
     }
   }
-  // New day — save yesterday, reset today, then render
-  const sk=CALC.streaks(STATE.history,STATE.today);
-  /* Stamped with when the day was last touched, not with this moment: a device
-     that slept through the day and wakes after midnight is not the newest word
-     on it, and the device that actually lived it must still win. */
-  const closing=STATE.today._date||nd;
-  const closed=CALC.buildEntry(STATE.today,sk,closing);
-  const had=STATE.history.find(h=>h.date===closing);
-  closed._ts=STATE.today._ts||(had&&had._ts)||0;
-  if(!(had&&(had._ts||0)>closed._ts))upsertHist(closed,closing);
-  // Reset today to zero
-  STATE.today={
-    completed:0,target:0,morningCompleted:false,flagCompleted:false,
-    pomodoros:0,penalties:[],
-    sleep:{sleepDuration:0,napDuration:0,sleptEarly:false,earlyBedStreak:STATE.today.sleep?.earlyBedStreak||0},
-    work:{workDuration:0},_date:nd,_ts:CLOCK.now(),
-    _pomoCfg:STATE.today._pomoCfg||pomoCfgFrom(STATE.pomo)
-  };
-  S.set(K.TODAY,STATE.today);
-  S.set(K.HIST,STATE.history);
+  // New day — save yesterday, reset today, then render. If a save already closed it, this
+  // does nothing to the data (closing again would file the new, empty day as finished).
+  closeDayIfOver();
   SB.push(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});
   // Auto-save daily backup at midnight
   SB.saveBackup(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});
