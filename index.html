@@ -10993,10 +10993,13 @@ function renderApp(){
   if(STATE.tab==='stats'){
     // The medals are built inside renderStats but belong above everything on
     // this tab, the logged-time card included, so they are taken out and put first.
-    _medalShelf=null;
+    _medalShelf=null;_statsTop=null;
     const statsEl=gate(renderStats(total,sc),'stats');
-    if(_medalShelf&&statsEl&&statsEl.nodeType&&!statsEl.hidden)wrap.appendChild(_medalShelf);
-    _medalShelf=null;
+    if(statsEl&&statsEl.nodeType&&!statsEl.hidden){
+      if(_medalShelf)wrap.appendChild(_medalShelf);
+      if(_statsTop)wrap.appendChild(_statsTop);
+    }
+    _medalShelf=null;_statsTop=null;
     wrap.appendChild(gate(renderTimeLogCard(),'stopwatch'));
     wrap.appendChild(renderMoreStats());
     wrap.appendChild(statsEl);
@@ -13137,6 +13140,8 @@ function renderMoreStats(){
   return card;
 }
 let _medalShelf=null;
+// The lifetime number and the per-day averages: also built inside renderStats, placed right under the medals.
+let _statsTop=null;
 function renderStats(total,sc){
   const wrap=dv('card mt12');let open=true;
   const tog=el('button','sec-t');tog.innerHTML=`<span>${t('stats-title')}</span><span id="st-a">▲</span>`;
@@ -13367,7 +13372,9 @@ function renderStats(total,sc){
   inBox.style.cssText='display:flex;align-items:center';
   inBox.appendChild(sp('sm dim',insight));
   topRow.appendChild(inBox);
-  body.appendChild(topRow);
+  const headline=dv('card mt12');
+  headline.appendChild(topRow);
+  _statsTop=headline;
 
   // Everything from here down is the DETAIL: every tile, every run, every
   // record. It only ever reaches the page inside the popup atBox opens — see
@@ -13699,7 +13706,7 @@ function renderStats(total,sc){
     ag.appendChild(statCard(isEs?'🌙 Desvelos':'🌙 Late nights',latePct+'%',latePct>0?'var(--ng)':'var(--cg)',
       isEs?'de los días':'of the days','xl'));
     avgBox.appendChild(ag);
-    body.insertBefore(avgBox,topRow.nextSibling);
+    headline.appendChild(avgBox);
   }
 
   /* ── 6b. The same four questions, asked of the good habits ────────────────
