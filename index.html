@@ -436,6 +436,12 @@ button{cursor:pointer;font-family:var(--ff);font-size:15px;font-weight:600;borde
 .ch-bar{position:absolute;left:0;right:0;border-radius:2px 2px 0 0}
 .ch-bar.neg{border-radius:0 0 2px 2px}
 .ch-col:hover .ch-bar{filter:brightness(1.35)}
+/* The scale with what each side is made of beside it; on a phone, under it. */
+.bal-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px) minmax(0,1fr);grid-template-areas:"l a r";column-gap:18px;align-items:center}
+.bal-a{grid-area:a;min-width:0}
+.bal-l{grid-area:l;text-align:left;min-width:0}
+.bal-r{grid-area:r;text-align:left;min-width:0}
+@media(max-width:700px){.bal-wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a a" "l r";align-items:start;column-gap:20px}}
 .ch-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .ch-x{display:flex;justify-content:space-between;color:var(--t3);font-size:10px;margin-top:6px;
   font-variant-numeric:tabular-nums}
@@ -13175,7 +13181,7 @@ function renderBalance(sc){
     `<path d="M${x-40} ${y+46}Q${x} ${y+68} ${x+40} ${y+46}Z" style="fill:${color}" opacity=".85"/>`+
     `<text x="${x}" y="${y+80}" text-anchor="middle" style="fill:var(--t2);font-size:13px">${label}</text>`+
     `<text x="${x}" y="${y+97}" text-anchor="middle" style="fill:var(--t1);font-size:14px;font-weight:700">${value}</text>`;
-  const art=dv('');
+  const art=dv('bal-a');
   const draw=deg=>{
     const rad=deg*Math.PI/180,dx=Math.cos(rad)*arm,dy=Math.sin(rad)*arm;
     // Taller than the resting picture needs, so a pan at the top or bottom of a swing is not cut.
@@ -13188,7 +13194,7 @@ function renderBalance(sc){
       `</svg>`;
   };
   draw(b.deg);
-  box.appendChild(art);
+  const wrap=dv('bal-wrap');wrap.appendChild(art);box.appendChild(wrap);
   /* Pressed, it rocks like a real scale, each swing smaller than the one before, and settles back
      where it belongs. Timers rather than frames, so it still ends right in a tab not being drawn. */
   let swing=0;
@@ -13203,15 +13209,14 @@ function renderBalance(sc){
     },16);
   };
   // Pressed, what each side is made of.
-  const list=dv('g2 mt8');list.style.cssText+=';column-gap:28px;text-align:left;align-items:start';list.style.display=STATE.balanceOpen?'':'none';
-  const side=(rows)=>{const c=dv('');rows.filter(r=>r[1]).forEach(([lbl,v])=>{
+  const side=(cls,rows)=>{const c=dv(cls);c.style.display=STATE.balanceOpen?'':'none';rows.filter(r=>r[1]).forEach(([lbl,v])=>{
     const row=dv('rowb gap8');row.appendChild(sp('xs dimmer',lbl));row.appendChild(sp('xs mo',n(Math.abs(v))));c.appendChild(row);});return c;};
-  list.appendChild(side([[t('bal-left'),b.by.pen],[t('bal-late'),b.by.latePen],[t('bal-gap'),b.by.gap]]));
-  list.appendChild(side([[t('daily-tasks'),b.by.base],[t('pom-lbl'),b.by.pom],[t('work-lbl'),b.by.wrk],[t('sleep-lbl'),b.by.slp],
-    [t('color-lbl'),b.by.col],[t('morning-lbl'),b.by.mB],[t('flags-lbl'),b.by.fB],[t('src-goals'),b.by.goals]]));
-  box.appendChild(list);
+  const lists=[side('bal-l',[[t('bal-left'),b.by.pen],[t('bal-late'),b.by.latePen],[t('bal-gap'),b.by.gap]]),
+    side('bal-r',[[t('daily-tasks'),b.by.base],[t('pom-lbl'),b.by.pom],[t('work-lbl'),b.by.wrk],[t('sleep-lbl'),b.by.slp],
+    [t('color-lbl'),b.by.col],[t('morning-lbl'),b.by.mB],[t('flags-lbl'),b.by.fB],[t('src-goals'),b.by.goals]])];
+  lists.forEach(l=>wrap.appendChild(l));
   box.appendChild(dv('xs dimmer mt4',t('bal-hint').replace('{n}',n(b.day))));
-  box.onclick=()=>{STATE.balanceOpen=!STATE.balanceOpen;list.style.display=STATE.balanceOpen?'':'none';rock();};
+  box.onclick=()=>{STATE.balanceOpen=!STATE.balanceOpen;lists.forEach(l=>l.style.display=STATE.balanceOpen?'':'none');rock();};
   return box;
 }
 function renderStats(total,sc){
