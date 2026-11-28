@@ -2387,7 +2387,7 @@ en:{
   'ch-title':'Charts','ch-table':'Table','ch-chart':'Chart',
   'disc-red':'Red day: everything pays base','disc-light':'Light rewards at base price',
   'disc-med':'Light and medium at base price','disc-all':'Any reward at base price',
-  'stats-title':'🏆 Points and streaks','bal-title':'Balance','bal-level':'In balance','bal-owe':'Time to produce','bal-spare':'Treat yourself','bal-left':'Rewards','bal-right':'Discipline','bal-late':'Late nights','bal-gap':'Days not logged','bal-hint-level':'You are in balance.','bal-hint-owe':'You need {n} points to be in balance.','bal-hint-spare':'You have {n} points to spare. Treat yourself.',
+  'stats-title':'🏆 Points and streaks','bal-title':'Balance','bal-level':'In balance','bal-owe':'Time to focus','bal-spare':'Treat yourself','bal-left':'Rewards','bal-right':'Discipline','bal-late':'Late nights','bal-gap':'Days not logged','bal-hint-level':'You are in balance.','bal-hint-owe':'You need {n} points to be in balance.','bal-hint-spare':'You have {n} points to spare. Treat yourself.',
   'best-day':'Best day','worst-day':'Worst day','all-avg':'All-time avg','last7-avg':'Last 7 avg',
   'total-poms':'Pomodoros','work-total':'Work total','sleep-total':'Sleep total','clean-streak':'Clean streak',
   'purple-days':'Purple days','best-streak':'Best streak',
@@ -2770,7 +2770,7 @@ es:{
   'ch-title':'Gráficos','ch-table':'Tabla','ch-chart':'Gráfico',
   'disc-red':'Día rojo: todo paga a precio base','disc-light':'Recompensas ligeras a precio base',
   'disc-med':'Ligeras y medias a precio base','disc-all':'Cualquier recompensa a precio base',
-  'stats-title':'🏆 Puntos y rachas','bal-title':'Balanza','bal-level':'En equilibrio','bal-owe':'Toca producir','bal-spare':'Date un gusto','bal-left':'Recompensas','bal-right':'Disciplina','bal-late':'Desvelos','bal-gap':'Días sin registrar','bal-hint-level':'Estás en equilibrio.','bal-hint-owe':'Te faltan {n} puntos para el equilibrio.','bal-hint-spare':'Te sobran {n} puntos. Date un gusto.',
+  'stats-title':'🏆 Puntos y rachas','bal-title':'Balanza','bal-level':'En equilibrio','bal-owe':'Toca enfocarse','bal-spare':'Date un gusto','bal-left':'Recompensas','bal-right':'Disciplina','bal-late':'Desvelos','bal-gap':'Días sin registrar','bal-hint-level':'Estás en equilibrio.','bal-hint-owe':'Te faltan {n} puntos para el equilibrio.','bal-hint-spare':'Te sobran {n} puntos. Date un gusto.',
   'best-day':'Mejor día','worst-day':'Peor día','all-avg':'Promedio total','last7-avg':'Últimos 7 días',
   'total-poms':'Pomodoros','work-total':'Trabajo total','sleep-total':'Sueño total','clean-streak':'Racha limpia',
   'purple-days':'Días morados','best-streak':'Mejor racha',
@@ -10021,7 +10021,7 @@ function holdScroll(el){
 }
 function render(){
   // What fell off the scale belongs to the Stats tab: it is swept up on leaving.
-  if(STATE.tab!=='stats')document.querySelectorAll('.bal-drop').forEach(e=>e.remove());
+  if(STATE.tab!=='stats')balSweep();
   // Held off while a task is moving in the calendar; a drag left still for
   // seconds lets it through, so nothing can ever stop the page from drawing.
   if(_calDragAt&&Date.now()-_calDragAt<3000){_calRedraw=true;return;}
@@ -13169,13 +13169,36 @@ function balanceData(sc){
   const deg=Math.max(-1,Math.min(1,diff/(day*BAL_FULL_DAYS)))*BAL_MAX_DEG;
   return{pos,neg,diff,day,state,deg,by};
 }
-/* A piece that has jumped off the scale: up a little, down to the floor, a bounce, and there it
-   stays. It never gets in the way of a press, and only the last few dozen are kept. */
-const BAL_DROPS_MAX=40;
-function balDrop(icon,from){
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return false;
-  const old=document.querySelectorAll('.bal-drop');
-  if(old.length>=BAL_DROPS_MAX)old[0].remove();
+/* ── The sweets on the scale ───────────────────────────────────────────────
+   Each pan holds a heap of pieces in slots: five at the bottom, then four, three, two. A press
+   throws a few off; the ones above a hole fall into it, like Jenga, so nothing is left hanging.
+   What was thrown lies at the bottom of the screen and, after a quiet while, floats back up and
+   settles into a free place. The pieces are only those: none appears out of nowhere.
+   Kept outside the card, which is rebuilt whenever the app redraws. */
+const BAL_ROWS=[5,4,3,2],BAL_REST_MS=8000;
+const BAL_SLOTS=BAL_ROWS.flatMap((w,row)=>Array.from({length:w},(_,i)=>({row,x:(i-(w-1)/2)*12,y:43-row*10})));
+const BAL={n:{},pan:{},out:new Set(),backT:0,view:null};
+const balStill=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function balSweep(){
+  clearTimeout(BAL.backT);
+  BAL.out.forEach(o=>{clearInterval(o.timer);clearTimeout(o.wait);o.el.remove();});
+  BAL.out.clear();BAL.n={};BAL.pan={};BAL.view=null;
+}
+// A hole is filled from higher up, by whichever piece is most nearly above it.
+function balSettle(occ){
+  for(let i=0;i<occ.length;i++){
+    if(occ[i])continue;
+    let best=-1,cost=1e9;
+    for(let j=i+1;j<occ.length;j++){
+      if(!occ[j]||BAL_SLOTS[j].row<=BAL_SLOTS[i].row)continue;
+      const c=(BAL_SLOTS[j].row-BAL_SLOTS[i].row)*100+Math.abs(BAL_SLOTS[j].x-BAL_SLOTS[i].x);
+      if(c<cost){cost=c;best=j;}
+    }
+    if(best>=0){occ[i]=occ[best];occ[best]=null;}
+  }
+}
+// Up a little, down to the floor, a bounce or two, and there it stays.
+function balDrop(icon,id,from){
   const el=document.createElement('div');el.className='bal-drop';el.textContent=icon;el.setAttribute('aria-hidden','true');
   const size=Math.round(18+Math.random()*8);
   el.style.cssText='position:fixed;left:0;top:0;z-index:40;pointer-events:none;line-height:1;font-size:'+size+'px';
@@ -13184,76 +13207,132 @@ function balDrop(icon,from){
   const bar=document.querySelector('.tabbar');
   const under=bar&&getComputedStyle(bar).position==='fixed'?bar.offsetHeight:0;
   const floor=window.innerHeight-under-size-2-Math.random()*12;
-  let x=from.left,y=from.top,vx=(Math.random()-.5)*420,vy=-(180+Math.random()*320),rot=0,spin=(Math.random()-.5)*900,hits=0,last=Date.now();
-  const put=()=>{el.style.transform='translate('+x+'px,'+y+'px) rotate('+rot+'deg)';};
-  put();
-  const timer=setInterval(()=>{
-    if(!el.isConnected){clearInterval(timer);return;}
+  const o={el,icon,id,size,x:from.left,y:from.top,rot:0,timer:0,wait:0,back:false};
+  let vx=(Math.random()-.5)*420,vy=-(180+Math.random()*320),spin=(Math.random()-.5)*900,hits=0,last=Date.now();
+  o.put=(scale)=>{el.style.transform='translate('+o.x+'px,'+o.y+'px) rotate('+o.rot+'deg) scale('+(scale||1)+')';};
+  o.put();
+  o.timer=setInterval(()=>{
     const now=Date.now(),dt=Math.min(.05,(now-last)/1000);last=now;
-    vy+=1500*dt;x+=vx*dt;y+=vy*dt;rot+=spin*dt;
-    if(x<0){x=0;vx=-vx;}else if(x>window.innerWidth-size){x=window.innerWidth-size;vx=-vx;}
-    if(y>=floor){y=floor;
-      if(++hits>=3||vy<140){put();clearInterval(timer);return;}
+    vy+=1500*dt;o.x+=vx*dt;o.y+=vy*dt;o.rot+=spin*dt;
+    if(o.x<0){o.x=0;vx=-vx;}else if(o.x>window.innerWidth-size){o.x=window.innerWidth-size;vx=-vx;}
+    if(o.y>=floor){o.y=floor;
+      if(++hits>=3||vy<140){o.put();clearInterval(o.timer);return;}
       vy=-vy*.38;vx*=.6;spin*=.5;}
-    put();
+    o.put();
   },16);
-  return true;
+  BAL.out.add(o);
+}
+/* The tidying up: one after another they lift, drift and wobble their way home. The place each one
+   is going to is held for it, and asked for again on every step, since the scale may be swinging or
+   the page scrolled meanwhile. */
+function balReturn(){
+  [...BAL.out].filter(o=>!o.back).forEach((o,i)=>{
+    o.back=true;
+    o.wait=setTimeout(()=>{
+      const occ=BAL.pan[o.icon];if(!occ)return;
+      let at=occ.findIndex(c=>!c);if(at<0)at=occ.length-1;
+      const seat={id:o.id,fly:true};occ[at]=seat;
+      clearInterval(o.timer);
+      const x0=o.x,y0=o.y,r0=o.rot,t0=Date.now(),lasts=1300+Math.random()*700,sway=(Math.random()<.5?-1:1)*(25+Math.random()*45);
+      o.timer=setInterval(()=>{
+        const k=Math.min(1,(Date.now()-t0)/lasts),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+        const v=BAL.view,slot=occ.indexOf(seat);
+        const to=v&&slot>=0&&v.where(o.icon,o.id,slot);
+        if(!to){clearInterval(o.timer);o.el.remove();BAL.out.delete(o);seat.fly=false;return;}
+        const wob=Math.sin(k*Math.PI*3)*sway*(1-k);
+        o.x=x0+(to.x-o.size/2-x0)*e+wob;
+        o.y=y0+(to.y-o.size/2-y0)*e-Math.sin(k*Math.PI)*60;
+        o.rot=r0+(to.rot-r0)*e+wob*.6;
+        o.put(1+(to.size/o.size-1)*e);
+        if(k>=1){clearInterval(o.timer);o.el.remove();BAL.out.delete(o);seat.fly=false;v.place();}
+      },16);
+    },i*140);
+  });
 }
 function renderBalance(sc){
   const b=balanceData(sc);
   const color={level:'var(--cg)',owe:'var(--ng)',spare:'var(--cp)'}[b.state];
-  const box=dv('card2 ctr mb10');box.dataset.tut='balance';box.style.cursor='pointer';
+  const box=dv('card2 ctr mb10');box.dataset.tut='balance';
+  box.style.cssText+=';cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent';
   box.appendChild(dv('xs dimmer up ls',t('bal-title')));
   const say=dv('md w8',t('bal-'+b.state));say.style.color=color;box.appendChild(say);
   // The beam turns about the middle; each pan hangs straight down from its end.
   const cx=170,cy=34,arm=108;
   const n=v=>Math.round(v).toLocaleString();
-  /* The pans are loaded: gifts on one, columns on the other. The heavier side's pile grows with
-     the size of the numbers (about 3 at a thousand points, 10 at a million) and the other holds its
-     share of that, so a new account has a few and a long one a heap. */
+  /* The heavier side's heap grows with the size of the numbers (about 4 at a thousand points, 14 at
+     a million) and the other holds its share of that. */
   const big=Math.max(b.pos,b.neg),most=big>0?Math.max(1,Math.min(14,Math.round(Math.log10(big)*3.4-6))):0;
   const count=v=>v>0?Math.max(1,Math.round(most*v/big)):0;
-  /* Heaped like sweets: crooked, uneven, overlapping. The mess is drawn from a fixed seed, so it
-     stays put while the scale swings and from one drawing to the next. */
-  const heap=(seed,k)=>{let z=seed;const r=()=>(z=(z*9301+49297)%233280)/233280;const out=[];let left=k;
-    [5,4,3,2].forEach((fit,row)=>{const m=Math.min(fit,left);left-=m;
-      for(let i=0;i<m;i++)out.push({dx:(i-(m-1)/2)*12+(r()-.5)*9,dy:43-row*10+(r()-.5)*7,rot:Math.round((r()-.5)*90),size:Math.round(11+r()*5)});});
-    return out;};
-  const heaps={'🎁':heap(7,count(b.neg)),'🏛️':heap(23,count(b.pos))};
-  const gone=new Set();   // the ones that have just jumped off
-  const pile=(x,y,icon)=>heaps[icon].map((p,i)=>gone.has(icon+i)?'':
-    `<text class="bal-bit" data-k="${icon}${i}" data-icon="${icon}" x="${x+p.dx}" y="${y+p.dy}" text-anchor="middle" transform="rotate(${p.rot} ${x+p.dx} ${y+p.dy-4})" style="font-size:${p.size}px">${icon}</text>`).join('');
-  const pan=(x,y,label,value,icon,k)=>
-    `<path d="M${x} ${y}L${x-34} ${y+46}M${x} ${y}L${x+34} ${y+46}" stroke="var(--t3)" stroke-width="1.5" fill="none"/>`+
-    `<path d="M${x-40} ${y+46}Q${x} ${y+68} ${x+40} ${y+46}Z" style="fill:${color}" opacity=".85"/>`+
-    pile(x,y,icon)+
-    `<text x="${x}" y="${y+80}" text-anchor="middle" style="fill:var(--t2);font-size:13px">${label}</text>`+
-    `<text x="${x}" y="${y+97}" text-anchor="middle" style="fill:var(--t1);font-size:14px;font-weight:700">${value}</text>`;
+  const ICONS=['🎁','🏛️'],total={'🎁':count(b.neg),'🏛️':count(b.pos)};
+  ICONS.forEach(icon=>{
+    if(BAL.n[icon]===total[icon])return;
+    BAL.out.forEach(o=>{if(o.icon===icon){clearInterval(o.timer);clearTimeout(o.wait);o.el.remove();BAL.out.delete(o);}});
+    BAL.n[icon]=total[icon];
+    BAL.pan[icon]=BAL_SLOTS.map((_,i)=>i<total[icon]?{id:i,fly:false}:null);
+  });
+  // Each piece has its own crookedness and size, from a fixed seed, wherever it ends up.
+  const looks=seed=>{let z=seed;const r=()=>(z=(z*9301+49297)%233280)/233280;
+    return BAL_SLOTS.map(()=>({jx:(r()-.5)*9,jy:(r()-.5)*7,rot:Math.round((r()-.5)*90),size:Math.round(11+r()*5)}));};
+  const look={'🎁':looks(7),'🏛️':looks(23)};
+  const panShape=(label,value)=>
+    `<path d="M0 0L-34 46M0 0L34 46" stroke="var(--t3)" stroke-width="1.5" fill="none"/>`+
+    `<path d="M-40 46Q0 68 40 46Z" style="fill:${color}" opacity=".85"/>`+
+    `<text x="0" y="80" text-anchor="middle" style="fill:var(--t2);font-size:13px">${label}</text>`+
+    `<text x="0" y="97" text-anchor="middle" style="fill:var(--t1);font-size:14px;font-weight:700">${value}</text>`;
+  const bits=icon=>Array.from({length:total[icon]},(_,i)=>
+    `<text class="bal-bit" data-id="${i}" data-icon="${icon}" x="0" y="0" text-anchor="middle" style="font-size:${look[icon][i].size}px">${icon}</text>`).join('');
   const art=dv('bal-a');
-  const draw=deg=>{
+  // Drawn once; the swing only moves what is already there, so a press always lands on something.
+  art.innerHTML=`<svg viewBox="0 -8 340 184" style="width:100%;max-width:420px;display:block;margin:4px auto 0;overflow:visible" role="img" aria-label="${t('bal-'+b.state)}">`+
+    `<path d="M${cx} ${cy}V150M${cx-34} 152H${cx+34}" stroke="var(--t3)" stroke-width="4" stroke-linecap="round" fill="none"/>`+
+    `<path class="bal-beam" style="stroke:${color}" stroke-width="5" stroke-linecap="round"/>`+
+    `<circle cx="${cx}" cy="${cy}" r="7" style="fill:${color}"/>`+
+    `<g class="bal-pan">${panShape(t('bal-left'),n(b.neg))}${bits('🎁')}</g>`+
+    `<g class="bal-pan">${panShape(t('bal-right'),n(b.pos))}${bits('🏛️')}</g>`+
+    `</svg>`;
+  const svg=art.querySelector('svg'),beam=art.querySelector('.bal-beam'),pans=art.querySelectorAll('.bal-pan');
+  const pan={'🎁':pans[0],'🏛️':pans[1]};
+  const swingTo=deg=>{
     const rad=deg*Math.PI/180,dx=Math.cos(rad)*arm,dy=Math.sin(rad)*arm;
-    // Taller than the resting picture needs, so a pan at the top or bottom of a swing is not cut.
-    art.innerHTML=`<svg viewBox="0 -8 340 184" style="width:100%;max-width:420px;display:block;margin:4px auto 0;overflow:visible" role="img" aria-label="${t('bal-'+b.state)}">`+
-      `<path d="M${cx} ${cy}V150M${cx-34} 152H${cx+34}" stroke="var(--t3)" stroke-width="4" stroke-linecap="round" fill="none"/>`+
-      `<path d="M${cx-dx} ${cy-dy}L${cx+dx} ${cy+dy}" style="stroke:${color}" stroke-width="5" stroke-linecap="round"/>`+
-      `<circle cx="${cx}" cy="${cy}" r="7" style="fill:${color}"/>`+
-      pan(cx-dx,cy-dy,t('bal-left'),n(b.neg),'🎁',count(b.neg))+
-      pan(cx+dx,cy+dy,t('bal-right'),n(b.pos),'🏛️',count(b.pos))+
-      `</svg>`;
+    beam.setAttribute('d',`M${cx-dx} ${cy-dy}L${cx+dx} ${cy+dy}`);
+    pan['🎁'].setAttribute('transform',`translate(${cx-dx} ${cy-dy})`);
+    pan['🏛️'].setAttribute('transform',`translate(${cx+dx} ${cy+dy})`);
   };
-  draw(b.deg);
+  const spot=(icon,id,slot)=>({x:BAL_SLOTS[slot].x+look[icon][id].jx,y:BAL_SLOTS[slot].y+look[icon][id].jy});
+  // Puts every piece where its slot is; the ones away are hidden. `fall` animates the change.
+  const place=fall=>ICONS.forEach(icon=>{
+    const at={};BAL.pan[icon].forEach((c,slot)=>{if(c&&!c.fly)at[c.id]=slot;});
+    pan[icon].querySelectorAll('.bal-bit').forEach(el=>{
+      const id=+el.dataset.id,slot=at[id];
+      if(slot===undefined){el.style.display='none';el.style.transition='none';return;}
+      const p=spot(icon,id,slot);
+      el.style.transition=fall&&el.style.display!=='none'?'transform .45s cubic-bezier(.55,0,.75,1.4) .1s':'none';
+      el.style.display='';
+      el.style.transform=`translate(${p.x}px,${p.y}px) rotate(${look[icon][id].rot}deg)`;
+    });
+  });
+  swingTo(b.deg);place(false);
+  BAL.view={place:()=>place(false),
+    // Where a piece's slot is on the screen right now, for the one flying back to it.
+    where:(icon,id,slot)=>{
+      if(!svg.isConnected)return null;
+      const m=pan[icon].getScreenCTM();if(!m)return null;
+      const p=spot(icon,id,slot),pt=svg.createSVGPoint();pt.x=p.x;pt.y=p.y-look[icon][id].size*.35;
+      const q=pt.matrixTransform(m);
+      return{x:q.x,y:q.y,rot:look[icon][id].rot,size:look[icon][id].size*m.a};
+    }};
   const wrap=dv('bal-wrap');wrap.appendChild(art);box.appendChild(wrap);
   /* Pressed, it rocks like a real scale, each swing smaller than the one before, and settles back
      where it belongs. Timers rather than frames, so it still ends right in a tab not being drawn. */
   let swing=0;
   const rock=()=>{
     clearInterval(swing);
-    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){draw(b.deg);return;}
+    if(balStill()){swingTo(b.deg);return;}
     const t0=Date.now(),LASTS=1800;
     swing=setInterval(()=>{
       const s=(Date.now()-t0)/1000;
-      if(s*1000>=LASTS||!box.isConnected){clearInterval(swing);draw(b.deg);return;}
-      draw(b.deg+14*Math.exp(-2.2*s)*Math.sin(9*s));
+      if(s*1000>=LASTS||!box.isConnected){clearInterval(swing);swingTo(b.deg);return;}
+      swingTo(b.deg+14*Math.exp(-2.2*s)*Math.sin(9*s));
     },16);
   };
   // Pressed, what each side is made of.
@@ -13266,14 +13345,22 @@ function renderBalance(sc){
   // Owing: what is still missing to reach the level band. To spare: all that is over zero.
   const gap=b.state==='owe'?Math.floor(-b.diff-b.day)+1:b.diff;
   box.appendChild(dv('xs dimmer mt4',t('bal-hint-'+b.state).replace('{n}',n(gap))));
-  let refill=0;
   box.onclick=()=>{
     STATE.balanceOpen=!STATE.balanceOpen;lists.forEach(l=>l.style.display=STATE.balanceOpen?'':'none');
-    // A few jump off each pan and end up lying at the bottom of the screen; the pan fills up again.
-    const loose=['🎁','🏛️'].flatMap(icon=>[...art.querySelectorAll('.bal-bit[data-icon="'+icon+'"]')].sort(()=>Math.random()-.5).slice(0,2));
-    loose.forEach(el=>{if(balDrop(el.dataset.icon,el.getBoundingClientRect()))gone.add(el.dataset.k);});
     rock();
-    clearTimeout(refill);refill=setTimeout(()=>{gone.clear();if(box.isConnected)draw(b.deg);},2600);
+    if(balStill())return;
+    ICONS.forEach(icon=>{
+      const occ=BAL.pan[icon];
+      occ.map((c,slot)=>c&&!c.fly?slot:-1).filter(i=>i>=0).sort(()=>Math.random()-.5).slice(0,2).forEach(slot=>{
+        const id=occ[slot].id,el=pan[icon].querySelector('.bal-bit[data-id="'+id+'"]');
+        balDrop(icon,id,el.getBoundingClientRect());
+        occ[slot]=null;
+      });
+      balSettle(occ);
+    });
+    place(true);
+    // The tidying waits for the presses to stop.
+    clearTimeout(BAL.backT);BAL.backT=setTimeout(balReturn,BAL_REST_MS);
   };
   return box;
 }
@@ -14144,7 +14231,7 @@ function renderRules(onClose){
     ['🤤 Restas','ng',[rw,`Mientras más seguido, más caro (hasta ${n('×'+PEN_CAP)}).`,'Desvelarte resta.',`Día sin registrar: <span class="cr w6">−1,000</span>.`,'Un buen día cobra a precio normal: 🟡 lo ligero · 🟢 lo medio · 🟣 lo grande.']],
     ['🌐 Redes gratis','',['Tus pomodoros te dan minutos.','Máximo según tu mejor color: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Lo que pases, resta.']],
     ['🍅 Pomodoro','',['Con un cronómetro prendido, o con 🔁, sigue solo.','Los que arrancan solos suman puntos, pero no suben su racha.','Los que pones a mano tampoco.']],
-    ['⚖️ Balanza','',['En Estadísticas: lo que suma contra lo que resta.','Pesa más Recompensas: a producir. Pesa más Disciplina: date un gusto.']]
+    ['⚖️ Balanza','',['En Estadísticas: lo que suma contra lo que resta.','Pesa más Recompensas: a enfocarse. Pesa más Disciplina: date un gusto.']]
   ]:[
     ['🎯 The idea','',['What you do adds up. Your treats take away.','Points are for spending: aim for balance.']],
     ['💰 You earn','ac',[`✅ Task ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Work and 😴 sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,
@@ -14154,7 +14241,7 @@ function renderRules(onClose){
     ['🤤 You lose','ng',[rw,`The more often, the dearer (up to ${n('×'+PEN_CAP)}).`,'Staying up late costs.',`A day not logged: <span class="cr w6">−1,000</span>.`,'A good day charges normal price: 🟡 light · 🟢 medium · 🟣 big.']],
     ['🌐 Free social media','',['Your pomodoros give you minutes.','Cap by your best colour: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Anything past it costs.']],
     ['🍅 Pomodoro','',['With a stopwatch running, or 🔁, it carries on by itself.','Ones that start by themselves earn points but do not raise their run.','Neither do hand-typed ones.']],
-    ['⚖️ Scale','',['In Stats: what adds against what takes away.','Rewards heavier: get to work. Discipline heavier: treat yourself.']]
+    ['⚖️ Scale','',['In Stats: what adds against what takes away.','Rewards heavier: time to focus. Discipline heavier: treat yourself.']]
   ];
   body.innerHTML='<div class="s16 dim">'+sections.map(([title,cls,lines])=>
     `<div><div class="md up ls ${cls||'dimmer'} w7 mb10">${title}</div><div class="s6">${lines.map(l=>`<div>${l}</div>`).join('')}</div></div>`).join('<hr class="dv">')+
