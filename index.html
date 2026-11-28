@@ -2380,7 +2380,7 @@ en:{
   'ch-title':'Charts','ch-table':'Table','ch-chart':'Chart',
   'disc-red':'Red day: everything pays base','disc-light':'Light rewards at base price',
   'disc-med':'Light and medium at base price','disc-all':'Any reward at base price',
-  'stats-title':'🏆 Points and streaks',
+  'stats-title':'🏆 Points and streaks','bal-title':'Balance','bal-level':'In balance','bal-owe':'Time to produce','bal-spare':'Treat yourself','bal-left':'Rewards','bal-right':'Discipline','bal-late':'Late nights','bal-gap':'Days not logged','bal-hint':'Level when the sides are less than a good day of yours apart ({n} pts). Tap for the detail.',
   'best-day':'Best day','worst-day':'Worst day','all-avg':'All-time avg','last7-avg':'Last 7 avg',
   'total-poms':'Pomodoros','work-total':'Work total','sleep-total':'Sleep total','clean-streak':'Clean streak',
   'purple-days':'Purple days','best-streak':'Best streak',
@@ -2763,7 +2763,7 @@ es:{
   'ch-title':'Gráficos','ch-table':'Tabla','ch-chart':'Gráfico',
   'disc-red':'Día rojo: todo paga a precio base','disc-light':'Recompensas ligeras a precio base',
   'disc-med':'Ligeras y medias a precio base','disc-all':'Cualquier recompensa a precio base',
-  'stats-title':'🏆 Puntos y rachas',
+  'stats-title':'🏆 Puntos y rachas','bal-title':'Balanza','bal-level':'En equilibrio','bal-owe':'Toca producir','bal-spare':'Date un gusto','bal-left':'Recompensas','bal-right':'Disciplina','bal-late':'Desvelos','bal-gap':'Días sin registrar','bal-hint':'Nivelada cuando los lados difieren menos que un día bueno tuyo ({n} pts). Toca para ver el detalle.',
   'best-day':'Mejor día','worst-day':'Peor día','all-avg':'Promedio total','last7-avg':'Últimos 7 días',
   'total-poms':'Pomodoros','work-total':'Trabajo total','sleep-total':'Sueño total','clean-streak':'Racha limpia',
   'purple-days':'Días morados','best-streak':'Mejor racha',
@@ -13142,6 +13142,70 @@ function renderMoreStats(){
 let _medalShelf=null;
 // The lifetime number and the per-day averages: also built inside renderStats, placed right under the medals.
 let _statsTop=null;
+/* ── The scales ────────────────────────────────────────────────────────────
+   Points are a budget, not a record to pile up: Rewards on the left (all that has ever
+   subtracted), Discipline on the right (all that has ever added). The difference between the two
+   is exactly the lifetime total, and the heavier side goes down.
+   The tilt is measured in "good days" of your own rather than as a share of the two sides: after
+   months of days a percentage would hardly ever move. Under one good day apart it reads level;
+   a week of them is the most it leans. */
+const BAL_MAX_DEG=16,BAL_FULL_DAYS=7;
+function balanceData(sc){
+  const KEYS=['base','mB','fB','pom','wrk','slp','col','goals','pen','latePen'];
+  const by={gap:0};KEYS.forEach(k=>by[k]=0);
+  let pos=0,neg=0;const goodDays=[];
+  const add=(k,v)=>{if(!v)return;by[k]+=v;if(v>0)pos+=v;else neg-=v;};
+  [...histMap().values()].filter(d=>d.date!==todayKey()).forEach(d=>{
+    const p=CALC.liveParts(d,STATE.history);
+    if(p.gap!==undefined){add('gap',p.gap);return;}
+    KEYS.forEach(k=>add(k,p[k]||0));
+    const v=CALC.liveScore(d,STATE.history);if(v>0)goodDays.push(v);
+  });
+  KEYS.forEach(k=>add(k,sc[k]||0));
+  // A good day of yours: the middle one of your recent days that ended above zero.
+  const recent=goodDays.slice(0,90).sort((a,b)=>a-b);
+  const day=Math.max(100,recent.length?recent[Math.floor(recent.length/2)]:500);
+  const diff=pos-neg;
+  const state=Math.abs(diff)<day?'level':diff<0?'owe':'spare';
+  const deg=Math.max(-1,Math.min(1,diff/(day*BAL_FULL_DAYS)))*BAL_MAX_DEG;
+  return{pos,neg,diff,day,state,deg,by};
+}
+function renderBalance(sc){
+  const b=balanceData(sc);
+  const color={level:'var(--cg)',owe:'var(--ng)',spare:'var(--cp)'}[b.state];
+  const box=dv('card2 ctr mb10');box.dataset.tut='balance';box.style.cursor='pointer';
+  box.appendChild(dv('xs dimmer up ls',t('bal-title')));
+  const say=dv('md w8',t('bal-'+b.state));say.style.color=color;box.appendChild(say);
+  // The beam turns about the middle; each pan hangs straight down from its end.
+  const rad=b.deg*Math.PI/180,cx=170,cy=34,arm=108;
+  const dx=Math.cos(rad)*arm,dy=Math.sin(rad)*arm;
+  const n=v=>Math.round(v).toLocaleString();
+  const pan=(x,y,label,value)=>
+    `<path d="M${x} ${y}L${x-34} ${y+46}M${x} ${y}L${x+34} ${y+46}" stroke="var(--t3)" stroke-width="1.5" fill="none"/>`+
+    `<path d="M${x-40} ${y+46}Q${x} ${y+68} ${x+40} ${y+46}Z" style="fill:${color}" opacity=".85"/>`+
+    `<text x="${x}" y="${y+80}" text-anchor="middle" style="fill:var(--t2);font-size:13px">${label}</text>`+
+    `<text x="${x}" y="${y+97}" text-anchor="middle" style="fill:var(--t1);font-size:14px;font-weight:700">${value}</text>`;
+  const art=dv('');
+  art.innerHTML=`<svg viewBox="0 0 340 170" style="width:100%;max-width:420px;display:block;margin:4px auto 0" role="img" aria-label="${t('bal-'+b.state)}">`+
+    `<path d="M${cx} ${cy}V150M${cx-34} 152H${cx+34}" stroke="var(--t3)" stroke-width="4" stroke-linecap="round" fill="none"/>`+
+    `<path d="M${cx-dx} ${cy-dy}L${cx+dx} ${cy+dy}" style="stroke:${color}" stroke-width="5" stroke-linecap="round"/>`+
+    `<circle cx="${cx}" cy="${cy}" r="7" style="fill:${color}"/>`+
+    pan(cx-dx,cy-dy,'🎁 '+t('bal-left'),n(b.neg))+
+    pan(cx+dx,cy+dy,'🏛️ '+t('bal-right'),n(b.pos))+
+    `</svg>`;
+  box.appendChild(art);
+  // Pressed, what each side is made of.
+  const list=dv('g2 mt8');list.style.cssText+=';column-gap:28px;text-align:left;align-items:start';list.style.display=STATE.balanceOpen?'':'none';
+  const side=(rows)=>{const c=dv('');rows.filter(r=>r[1]).forEach(([lbl,v])=>{
+    const row=dv('rowb gap8');row.appendChild(sp('xs dimmer',lbl));row.appendChild(sp('xs mo',n(Math.abs(v))));c.appendChild(row);});return c;};
+  list.appendChild(side([[t('bal-left'),b.by.pen],[t('bal-late'),b.by.latePen],[t('bal-gap'),b.by.gap]]));
+  list.appendChild(side([[t('daily-tasks'),b.by.base],[t('pom-lbl'),b.by.pom],[t('work-lbl'),b.by.wrk],[t('sleep-lbl'),b.by.slp],
+    [t('color-lbl'),b.by.col],[t('morning-lbl'),b.by.mB],[t('flags-lbl'),b.by.fB],[t('src-goals'),b.by.goals]]));
+  box.appendChild(list);
+  box.appendChild(dv('xs dimmer mt4',t('bal-hint').replace('{n}',n(b.day))));
+  box.onclick=()=>{STATE.balanceOpen=!STATE.balanceOpen;list.style.display=STATE.balanceOpen?'':'none';};
+  return box;
+}
 function renderStats(total,sc){
   const wrap=dv('card mt12');let open=true;
   const tog=el('button','sec-t');tog.innerHTML=`<span>${t('stats-title')}</span><span id="st-a">▲</span>`;
@@ -13373,6 +13437,7 @@ function renderStats(total,sc){
   inBox.appendChild(sp('sm dim',insight));
   topRow.appendChild(inBox);
   const headline=dv('card mt12');
+  headline.appendChild(renderBalance(sc));
   headline.appendChild(topRow);
   _statsTop=headline;
 
