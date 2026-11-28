@@ -10020,6 +10020,8 @@ function holdScroll(el){
   requestAnimationFrame(()=>{ovlScrollers(ov).forEach((e,i)=>{if(tops[i])e.scrollTop=tops[i];});});
 }
 function render(){
+  // What fell off the scale belongs to the Stats tab: it is swept up on leaving.
+  if(STATE.tab!=='stats')document.querySelectorAll('.bal-drop').forEach(e=>e.remove());
   // Held off while a task is moving in the calendar; a drag left still for
   // seconds lets it through, so nothing can ever stop the page from drawing.
   if(_calDragAt&&Date.now()-_calDragAt<3000){_calRedraw=true;return;}
@@ -13167,6 +13169,36 @@ function balanceData(sc){
   const deg=Math.max(-1,Math.min(1,diff/(day*BAL_FULL_DAYS)))*BAL_MAX_DEG;
   return{pos,neg,diff,day,state,deg,by};
 }
+/* A piece that has jumped off the scale: up a little, down to the floor, a bounce, and there it
+   stays. It never gets in the way of a press, and only the last few dozen are kept. */
+const BAL_DROPS_MAX=40;
+function balDrop(icon,from){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return false;
+  const old=document.querySelectorAll('.bal-drop');
+  if(old.length>=BAL_DROPS_MAX)old[0].remove();
+  const el=document.createElement('div');el.className='bal-drop';el.textContent=icon;el.setAttribute('aria-hidden','true');
+  const size=Math.round(18+Math.random()*8);
+  el.style.cssText='position:fixed;left:0;top:0;z-index:40;pointer-events:none;line-height:1;font-size:'+size+'px';
+  document.body.appendChild(el);
+  // On a phone the tabs sit at the bottom: the floor is on top of them.
+  const bar=document.querySelector('.tabbar');
+  const under=bar&&getComputedStyle(bar).position==='fixed'?bar.offsetHeight:0;
+  const floor=window.innerHeight-under-size-2-Math.random()*12;
+  let x=from.left,y=from.top,vx=(Math.random()-.5)*420,vy=-(180+Math.random()*320),rot=0,spin=(Math.random()-.5)*900,hits=0,last=Date.now();
+  const put=()=>{el.style.transform='translate('+x+'px,'+y+'px) rotate('+rot+'deg)';};
+  put();
+  const timer=setInterval(()=>{
+    if(!el.isConnected){clearInterval(timer);return;}
+    const now=Date.now(),dt=Math.min(.05,(now-last)/1000);last=now;
+    vy+=1500*dt;x+=vx*dt;y+=vy*dt;rot+=spin*dt;
+    if(x<0){x=0;vx=-vx;}else if(x>window.innerWidth-size){x=window.innerWidth-size;vx=-vx;}
+    if(y>=floor){y=floor;
+      if(++hits>=3||vy<140){put();clearInterval(timer);return;}
+      vy=-vy*.38;vx*=.6;spin*=.5;}
+    put();
+  },16);
+  return true;
+}
 function renderBalance(sc){
   const b=balanceData(sc);
   const color={level:'var(--cg)',owe:'var(--ng)',spare:'var(--cp)'}[b.state];
@@ -13179,14 +13211,22 @@ function renderBalance(sc){
   /* The pans are loaded: gifts on one, columns on the other. The heavier side's pile grows with
      the size of the numbers (about 3 at a thousand points, 10 at a million) and the other holds its
      share of that, so a new account has a few and a long one a heap. */
-  const big=Math.max(b.pos,b.neg),most=big>0?Math.max(1,Math.min(10,Math.round(Math.log10(big)*2.3-4))):0;
+  const big=Math.max(b.pos,b.neg),most=big>0?Math.max(1,Math.min(14,Math.round(Math.log10(big)*3.4-6))):0;
   const count=v=>v>0?Math.max(1,Math.round(most*v/big)):0;
-  const pile=(x,y,icon,k)=>{let out='',left=k;[5,3,2].forEach((fit,row)=>{const m=Math.min(fit,left);left-=m;
-    for(let i=0;i<m;i++)out+=`<text x="${x+(i-(m-1)/2)*13}" y="${y+43-row*13}" text-anchor="middle" style="font-size:12px">${icon}</text>`;});return out;};
+  /* Heaped like sweets: crooked, uneven, overlapping. The mess is drawn from a fixed seed, so it
+     stays put while the scale swings and from one drawing to the next. */
+  const heap=(seed,k)=>{let z=seed;const r=()=>(z=(z*9301+49297)%233280)/233280;const out=[];let left=k;
+    [5,4,3,2].forEach((fit,row)=>{const m=Math.min(fit,left);left-=m;
+      for(let i=0;i<m;i++)out.push({dx:(i-(m-1)/2)*12+(r()-.5)*9,dy:43-row*10+(r()-.5)*7,rot:Math.round((r()-.5)*90),size:Math.round(11+r()*5)});});
+    return out;};
+  const heaps={'🎁':heap(7,count(b.neg)),'🏛️':heap(23,count(b.pos))};
+  const gone=new Set();   // the ones that have just jumped off
+  const pile=(x,y,icon)=>heaps[icon].map((p,i)=>gone.has(icon+i)?'':
+    `<text class="bal-bit" data-k="${icon}${i}" data-icon="${icon}" x="${x+p.dx}" y="${y+p.dy}" text-anchor="middle" transform="rotate(${p.rot} ${x+p.dx} ${y+p.dy-4})" style="font-size:${p.size}px">${icon}</text>`).join('');
   const pan=(x,y,label,value,icon,k)=>
     `<path d="M${x} ${y}L${x-34} ${y+46}M${x} ${y}L${x+34} ${y+46}" stroke="var(--t3)" stroke-width="1.5" fill="none"/>`+
     `<path d="M${x-40} ${y+46}Q${x} ${y+68} ${x+40} ${y+46}Z" style="fill:${color}" opacity=".85"/>`+
-    pile(x,y,icon,k)+
+    pile(x,y,icon)+
     `<text x="${x}" y="${y+80}" text-anchor="middle" style="fill:var(--t2);font-size:13px">${label}</text>`+
     `<text x="${x}" y="${y+97}" text-anchor="middle" style="fill:var(--t1);font-size:14px;font-weight:700">${value}</text>`;
   const art=dv('bal-a');
@@ -13226,7 +13266,15 @@ function renderBalance(sc){
   // Owing: what is still missing to reach the level band. To spare: all that is over zero.
   const gap=b.state==='owe'?Math.floor(-b.diff-b.day)+1:b.diff;
   box.appendChild(dv('xs dimmer mt4',t('bal-hint-'+b.state).replace('{n}',n(gap))));
-  box.onclick=()=>{STATE.balanceOpen=!STATE.balanceOpen;lists.forEach(l=>l.style.display=STATE.balanceOpen?'':'none');rock();};
+  let refill=0;
+  box.onclick=()=>{
+    STATE.balanceOpen=!STATE.balanceOpen;lists.forEach(l=>l.style.display=STATE.balanceOpen?'':'none');
+    // A few jump off each pan and end up lying at the bottom of the screen; the pan fills up again.
+    const loose=['🎁','🏛️'].flatMap(icon=>[...art.querySelectorAll('.bal-bit[data-icon="'+icon+'"]')].sort(()=>Math.random()-.5).slice(0,2));
+    loose.forEach(el=>{if(balDrop(el.dataset.icon,el.getBoundingClientRect()))gone.add(el.dataset.k);});
+    rock();
+    clearTimeout(refill);refill=setTimeout(()=>{gone.clear();if(box.isConnected)draw(b.deg);},2600);
+  };
   return box;
 }
 function renderStats(total,sc){
