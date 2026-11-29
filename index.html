@@ -13385,13 +13385,15 @@ function renderBalance(sc){
   const hush=()=>rings.forEach(r=>r.setAttribute('opacity','0'));
   /* Pressed on the pivot itself there is no side to dip: it comes to a perfect level, holds there while
      two rings go out from the middle, and then leans back to the truth. */
+  let leveling=false;   // the centre animation is running: presses wait until it has finished
   const still=()=>{
     clearInterval(swing);hush();
     if(balStill()){swingTo(b.deg);return;}
+    leveling=true;
     const t0=Date.now(),LASTS=2600,ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
     swing=setInterval(()=>{
       const ms=Date.now()-t0;
-      if(ms>=LASTS||!box.isConnected){clearInterval(swing);hush();swingTo(b.deg);return;}
+      if(ms>=LASTS||!box.isConnected){clearInterval(swing);leveling=false;hush();swingTo(b.deg);return;}
       swingTo(ms<400?b.deg*(1-ease(ms/400)):ms<1900?0:b.deg*ease((ms-1900)/(LASTS-1900)));
       rings.forEach((r,i)=>{
         const k=(ms-400-i*350)/1100,on=k>0&&k<1;
@@ -13422,6 +13424,7 @@ function renderBalance(sc){
   const gap=b.state==='owe'?Math.floor(-b.diff-b.day)+1:b.diff;
   box.appendChild(dv('xs dimmer mt4',t('bal-hint-'+b.state).replace('{n}',n(gap))));
   box.onclick=ev=>{
+    if(leveling)return;
     // Dead centre only: a pixel or so from the pivot, so finding it means something.
     const m=svg.getScreenCTM();
     if(m&&Math.hypot(ev.clientX-(m.a*cx+m.e),ev.clientY-(m.d*cy+m.f))<=1.5){still();return;}
