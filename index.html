@@ -13382,9 +13382,9 @@ function renderBalance(sc){
   const gap=b.state==='owe'?Math.floor(-b.diff-b.day)+1:b.diff;
   box.appendChild(dv('xs dimmer mt4',t('bal-hint-'+b.state).replace('{n}',n(gap))));
   box.onclick=ev=>{
-    // A finger is not a needle: anything close to the pivot counts as the centre.
+    // Dead centre only: a pixel or so from the pivot, so finding it means something.
     const m=svg.getScreenCTM();
-    if(m&&Math.hypot(ev.clientX-(m.a*cx+m.e),ev.clientY-(m.d*cy+m.f))<=18*m.a){still();return;}
+    if(m&&Math.hypot(ev.clientX-(m.a*cx+m.e),ev.clientY-(m.d*cy+m.f))<=1.5){still();return;}
     const mid=svg.getBoundingClientRect();
     rock(ev.clientX<mid.left+mid.width/2?-1:1);
     if(balStill())return;
