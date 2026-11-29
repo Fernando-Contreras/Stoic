@@ -441,7 +441,12 @@ button{cursor:pointer;font-family:var(--ff);font-size:15px;font-weight:600;borde
 .bal-a{grid-area:a;min-width:0}
 .bal-l{grid-area:l;text-align:left;min-width:0}
 .bal-r{grid-area:r;text-align:left;min-width:0}
+.bal-k{min-width:0;overflow-wrap:anywhere}
+.bal-v{white-space:nowrap}
+.bal-h{display:none}
 @media(max-width:700px){.bal-wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a a" "l r";align-items:start;column-gap:20px}}
+/* An upright phone has no room for two columns of long numbers: one under the other, each named. */
+@media(max-width:520px){.bal-wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "l" "r";row-gap:14px}.bal-h{display:block;margin-bottom:4px;color:var(--t2)}}
 .ch-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .ch-x{display:flex;justify-content:space-between;color:var(--t3);font-size:10px;margin-top:6px;
   font-variant-numeric:tabular-nums}
@@ -2318,7 +2323,7 @@ en:{
   'slept-late':'Slept Late','total-sleep':'Total sleep',
   'streaks-title':'Streaks','pos-streaks':'✅ Positive Streaks','rew-streaks':'🤤 Reward Streaks',
   'sk-morning':'Morning Routine','sk-goals':'Goals','sk-work':'Work','sk-pom':'Pomodoros',
-  'sk-l':'Late Nights 🌙',
+  'sk-l':'🌙 Late Nights',
   'sk-without':'No',
   'rw-title':'Your rewards','rw-edit':'Edit your rewards',
   'rw-help':'These are the things you want to keep at bay. Rename them, give them your own icon, drop the ones that mean nothing to you, add your own.',
@@ -2645,7 +2650,7 @@ en:{
   'goal-earned':'earned from goals','goal-daily':'Goals to annihilate','flags-today':'Goals of the day','goal-none-for':'No goal scheduled for:','goal-daily-none':'No goals flagged for today.',
   'cap-note':'Your positive runs pay by square root — 100 days is ×{n} — so they never stop growing. Reward runs reach ×{p}.',
   'src-title':'Where your points come from','src-tasks':'Tasks','src-morning':'Morning','src-flags':'Goals',
-  'src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
+  'src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
   'src-rewards':'Rewards','src-late':'Late nights','src-gaps':'Days not logged','src-none':'Log a few days first.',
   'goal-nudge':'Your biggest goals are your compass',
   'goal-week-none':'No weekly goal right now',
@@ -2701,7 +2706,7 @@ es:{
   'slept-late':'Dormí Tarde','total-sleep':'Sueño total',
   'streaks-title':'Rachas','pos-streaks':'✅ Rachas Positivas','rew-streaks':'🤤 Rachas de Recompensas',
   'sk-morning':'Rutina Matutina','sk-goals':'Metas','sk-work':'Trabajo','sk-pom':'Pomodoros',
-  'sk-l':'Trasnoche 🌙',
+  'sk-l':'🌙 Trasnoche',
   'sk-without':'Sin',
   'rw-title':'Tus recompensas','rw-edit':'Editar tus recompensas',
   'rw-help':'Son las cosas que quieres mantener a raya. Renómbralas, ponles tu propio ícono, quita las que no te digan nada, agrega las tuyas.',
@@ -3028,7 +3033,7 @@ es:{
   'goal-earned':'ganados en metas','goal-daily':'Metas por exterminar','flags-today':'Metas del día','goal-none-for':'Sin meta programada para:','goal-daily-none':'No hay metas del día marcadas.',
   'cap-note':'Tus rachas positivas pagan por raíz cuadrada — 100 días valen ×{n} — así que nunca dejan de crecer. Las de recompensa llegan hasta ×{p}.',
   'src-title':'De dónde salen tus puntos','src-tasks':'Tareas','src-morning':'Mañanas','src-flags':'Metas',
-  'src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
+  'src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
   'src-rewards':'Recompensas','src-late':'Trasnoches','src-gaps':'Días sin registrar','src-none':'Registra unos días primero.',
   'goal-nudge':'Tus metas más grandes son tu brújula',
   'goal-week-none':'Sin meta semanal',
@@ -3313,6 +3318,11 @@ function flagExtra(hhmm){
   const mins=(+m[1])*60+(+m[2]);
   return Math.max(0,Math.min(FLAG_EXTRA_MAX,FLAG_EXTRA_MAX-(mins-FLAG_EXTRA_FROM)));
 }
+/* A day without one of the three built-ins pays a tenth of what one of it takes (procrastination is
+   charged by the minute, so a tenth of its 30 free minutes), times the run of clean days. Only closed
+   days: a day is clean once it is over. Your own rewards do not pay, or adding a few would mint points. */
+const CLEAN_IDS=['drugs','internet','macanazo'];
+function cleanBase(id){return Math.round((id==='internet'?FREE_MINS_BASE*PEN_RATE:rewardCost(rewardById(id)))/10);}
 const CALC={
   status(pct,flag){
     let s=pct>=100?'purple':pct>=85?'green':pct>=50?'yellow':'red';
@@ -3527,7 +3537,7 @@ const CALC={
      day — and the stats can finally say which of these is the number that
      grew, instead of leaving you to guess from a single total. */
   liveParts(e, allHistory){
-    const zero={base:0,mB:0,fB:0,pom:0,wrk:0,slp:0,col:0,goals:0,latePen:0,pen:0};
+    const zero={base:0,mB:0,fB:0,pom:0,wrk:0,slp:0,col:0,clean:0,goals:0,latePen:0,pen:0};
     if(e._gap)return{...zero,gap:e.todayPoints||-1000};
     /* Whether this day was good enough to be charged at base — it never
        shortens the run, only this one day's bill. See TIER_FORGIVES. */
@@ -3553,6 +3563,7 @@ const CALC={
        disagreed. The multiplier is reconstructed here from the days before it,
        the same rule CALC.streaks uses. */
     let colorMult=1;
+    const cleanRuns={};   // the built-ins this day went without, and for how many days
 
     // If we have the full history, recompute the REAL streak at this exact day
     // by counting backward through REGISTERED days only (no invented days, no gaps assumed).
@@ -3599,6 +3610,17 @@ const CALC={
         subsStreak=_applyOvr('substancesPenaltyStreak',subsStreak);
         procStreak=_applyOvr('procrastinationPenaltyStreak',procStreak);
         macStreak=_applyOvr('macanazoPenaltyStreak',macStreak);
+        // Clean runs: back one calendar day at a time, so a day never logged ends them.
+        if(e.date<todayKey())CLEAN_IDS.forEach(id=>{
+          if(dayHasReward(sorted[idx],id))return;
+          let c=1;
+          for(let i=idx-1;i>=0;i--){
+            const next=new Date(sorted[i].date+'T12:00:00');next.setDate(next.getDate()+1);
+            if(isoDate(next)!==sorted[i+1].date||dayHasReward(sorted[i],id))break;
+            c++;
+          }
+          cleanRuns[id]=_applyOvr(cleanKey(id),c);
+        });
       }
     }
 
@@ -3634,6 +3656,12 @@ const CALC={
        cost together and nothing about which one did it, and one of them is
        usually most of it. Filled here rather than recomputed by the stats
        page, so the breakdown cannot drift from the number it breaks down. */
+    parts.cleanBy={};
+    parts.clean=Object.entries(cleanRuns).reduce((sum,[id,run])=>{
+      const v=Math.round(cleanBase(id)*pm(run));
+      parts.cleanBy[id]={v,run};
+      return sum+v;
+    },0);
     parts.penBy={};
     parts.pen=(e.penalties||[]).reduce((sum,p)=>{
       const det=p.type==='drugs'?{substances:p.count}:p.type==='internet'?{minutes:p.count}:{isPositive:false};
@@ -3672,7 +3700,7 @@ const CALC={
   liveScore(e, allHistory){
     const p=this.liveParts(e,allHistory);
     if(p.gap!==undefined)return p.gap;
-    return p.base+p.mB+p.fB+p.pom+p.wrk+p.slp+p.col+p.goals+p.latePen+p.pen;
+    return p.base+p.mB+p.fB+p.pom+p.wrk+p.slp+p.col+p.clean+p.goals+p.latePen+p.pen;
   },
   buildEntry(today,streaks,date){
     const sc=this.score(today,streaks);
@@ -11652,9 +11680,9 @@ function renderStreaks(sk_){
     pg.appendChild(c);
   }
   // Each run appears with the part of the app it counts (see FEATURE_STAGE).
-  [{k:'morningStreak',l:t('sk-morning'),f:'morning'},{k:'flagStreak',l:t('sk-goals'),f:'flags'},{k:'workStreak',l:t('sk-work'),f:'work'},
-   {k:'pomoStreak',l:t('sk-pom'),f:'pomodoro'},{k:'earlyBedStreak',l:t('slept-early'),f:'sleep'},
-   ...rwItems.map(r=>({k:cleanKey(r.id),l:t('sk-without')+' '+rewardName(r),f:'rewards'}))]
+  [{k:'morningStreak',l:'🌅 '+t('sk-morning'),f:'morning'},{k:'flagStreak',l:'🏁 '+t('sk-goals'),f:'flags'},{k:'workStreak',l:'💼 '+t('sk-work'),f:'work'},
+   {k:'pomoStreak',l:'🍅 '+t('sk-pom'),f:'pomodoro'},{k:'earlyBedStreak',l:'🛌 '+t('slept-early'),f:'sleep'},
+   ...rwItems.map(r=>({k:cleanKey(r.id),l:(r.icon?r.icon+' ':'')+t('sk-without')+' '+rewardName(r),f:'rewards'}))]
   .forEach(item=>pg.appendChild(gate(makeStreakItem(item,'pos','ac'),item.f)));
   card.appendChild(pg);
 
@@ -12110,7 +12138,8 @@ function renderDayDetailModal(date){
       [t('work-lbl'),sc.wrk,runD(sc.runs?.workStreak)],
       [t('sleep-lbl'),sc.slp,(isToday?STATE.today.sleep?.sleptEarly:entry?.sleptEarly)?runD(sc.runs?.earlyBedStreak):''],
       [t('color-lbl'),sc.col,runD(sc.runs?.colorMult)],
-      [t('src-goals'),sc.goals||0,'']
+      [t('src-goals'),sc.goals||0,''],
+      ...Object.entries(sc.cleanBy||{}).map(([id,c])=>['✨ '+t('sk-without')+' '+rewardName(rewardById(id)),c.v,runD(c.run)])
     ].filter(r=>r[1]>0);
     const negRows=[
       [t('rewards-lbl'),sc.pen,''],
@@ -13174,7 +13203,7 @@ let _statsTop=null;
    a week of them is the most it leans. */
 const BAL_MAX_DEG=16,BAL_FULL_DAYS=7;
 function balanceData(sc){
-  const KEYS=['base','mB','fB','pom','wrk','slp','col','goals','pen','latePen'];
+  const KEYS=['base','mB','fB','pom','wrk','slp','col','clean','goals','pen','latePen'];
   const by={gap:0};KEYS.forEach(k=>by[k]=0);
   let pos=0,neg=0;const goodDays=[],rew={};
   const addRew=pb=>Object.keys(pb||{}).forEach(id=>{rew[id]=(rew[id]||0)+pb[id];});
@@ -13381,13 +13410,13 @@ function renderBalance(sc){
     },16);
   };
   // What each side is made of, always in view. The rewards go one by one, dearest first.
-  const side=(cls,rows)=>{const c=dv(cls);rows.filter(r=>r[1]).forEach(([lbl,v])=>{
-    const row=dv('rowb gap8');row.appendChild(sp('xs dimmer',lbl));row.appendChild(sp('xs mo',n(Math.abs(v))));c.appendChild(row);});return c;};
+  const side=(cls,rows)=>{const c=dv(cls);c.appendChild(dv('bal-h xs w7 up',t(cls==='bal-l'?'bal-left':'bal-right')));rows.filter(r=>r[1]).forEach(([lbl,v])=>{
+    const row=dv('rowb gap8');row.appendChild(sp('xs dimmer bal-k',lbl));row.appendChild(sp('xs mo bal-v',n(Math.abs(v))));c.appendChild(row);});return c;};
   const rewRows=Object.keys(b.rew).filter(id=>b.rew[id]<0).sort((x,y)=>b.rew[x]-b.rew[y])
     .map(id=>{const r=rewardById(id);return[r?rewardLabel(r):t('bal-left'),b.rew[id]];});
   const lists=[side('bal-l',[...rewRows,['🌙 '+t('bal-late'),b.by.latePen],['🕳️ '+t('bal-gap'),b.by.gap]]),
     side('bal-r',[['✅ '+t('daily-tasks'),b.by.base],['🍅 '+t('pom-lbl'),b.by.pom],['💼 '+t('work-lbl'),b.by.wrk],['😴 '+t('sleep-lbl'),b.by.slp],
-    ['🎨 '+t('color-lbl'),b.by.col],['🌅 '+t('morning-lbl'),b.by.mB],['🏁 '+t('flags-lbl'),b.by.fB],['🏆 '+t('src-goals'),b.by.goals]])];
+    ['🎨 '+t('color-lbl'),b.by.col],['🌅 '+t('morning-lbl'),b.by.mB],['🏁 '+t('flags-lbl'),b.by.fB],['✨ '+t('src-clean'),b.by.clean],['🏆 '+t('src-goals'),b.by.goals]])];
   lists.forEach(l=>wrap.appendChild(l));
   // Owing: what is still missing to reach the level band. To spare: all that is over zero.
   const gap=b.state==='owe'?Math.floor(-b.diff-b.day)+1:b.diff;
@@ -13737,7 +13766,7 @@ function renderStats(total,sc){
      the parts added back up — just not collapsed into a single figure. */
   const SRC=[['src-work','💼','wrk'],['src-sleep','😴','slp'],['src-flags','🏁','fB'],
              ['src-morning','🌞','mB'],['src-pom','🍅','pom'],['src-color','🎨','col'],
-             ['src-tasks','✅','base'],['src-goals','🏆','goals'],
+             ['src-tasks','✅','base'],['src-goals','🏆','goals'],['src-clean','✨','clean'],
              ['src-rewards','🤤','pen'],['src-late','🌙','latePen']];
   const srcTot={};SRC.forEach(([,,k])=>srcTot[k]=0);
   let gapTot=0;
@@ -14276,10 +14305,11 @@ function renderRules(onClose){
   const es=STATE.lang==='es';
   const rw=rewards().map(r=>`<span class="ng w6">${escapeHtml(rewardLabel(r))}</span> ${r.byMinutes?`−${PEN_RATE}/min`:'−'+rewardCost(r).toLocaleString()}`).join(' · ');
   const n=v=>`<span class="ac w6">${v}</span>`;
+  const cl=CLEAN_IDS.map(id=>`${escapeHtml(rewardById(id).icon||'')} ${n('+'+cleanBase(id))}`).join(' · ');
   const sections=es?[
     ['🎯 La idea','',['Lo que haces suma. Tus gustos restan.','Los puntos son para gastar: busca el equilibrio.']],
     ['💰 Sumas','ac',[`✅ Tarea ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Trabajo y 😴 sueño ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,
-      `🏁 Todas las metas del día ${n('+100')} (antes de las 10:30, hasta ${n('+'+FLAG_EXTRA_MAX)} más)`,`🏆 Meta larga ${n('+1,000')} por cada día que te sobre`]],
+      `🏁 Todas las metas del día ${n('+100')} (antes de las 10:30, hasta ${n('+'+FLAG_EXTRA_MAX)} más)`,`🏆 Meta larga ${n('+1,000')} por cada día que te sobre`,`✨ Un día sin: ${cl}. Se suman al día siguiente.`]],
     ['🎨 Tu color','',['<span class="cr w6">🔴 menos de 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> de tus tareas','Termina todas tus 🏁: subes un color.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+30')} · 🟣 ${n('+60')}`]],
     ['🔥 Rachas','',['Días seguidos haciendo algo. Multiplican tus puntos.',`9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))} · 400 días ${n('×'+multAt(400))}`,'Se rompen si un día no lo haces.']],
     ['🤤 Restas','ng',[rw,`Mientras más seguido, más caro (hasta ${n('×'+PEN_CAP)}).`,'Desvelarte resta.',`Día sin registrar: <span class="cr w6">−1,000</span>.`,'Un buen día cobra a precio normal: 🟡 lo ligero · 🟢 lo medio · 🟣 lo grande.']],
@@ -14289,7 +14319,7 @@ function renderRules(onClose){
   ]:[
     ['🎯 The idea','',['What you do adds up. Your treats take away.','Points are for spending: aim for balance.']],
     ['💰 You earn','ac',[`✅ Task ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Work and 😴 sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,
-      `🏁 All goals of the day ${n('+100')} (before 10:30, up to ${n('+'+FLAG_EXTRA_MAX)} more)`,`🏆 Long goal ${n('+1,000')} for each day left over`]],
+      `🏁 All goals of the day ${n('+100')} (before 10:30, up to ${n('+'+FLAG_EXTRA_MAX)} more)`,`🏆 Long goal ${n('+1,000')} for each day left over`,`✨ A day without: ${cl}. Added the next day.`]],
     ['🎨 Your colour','',['<span class="cr w6">🔴 under 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> of your tasks','Finish all your 🏁: up one colour.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+30')} · 🟣 ${n('+60')}`]],
     ['🔥 Runs','',['Days in a row doing something. They multiply your points.',`9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))} · 400 days ${n('×'+multAt(400))}`,'Skip a day and the run ends.']],
     ['🤤 You lose','ng',[rw,`The more often, the dearer (up to ${n('×'+PEN_CAP)}).`,'Staying up late costs.',`A day not logged: <span class="cr w6">−1,000</span>.`,'A good day charges normal price: 🟡 light · 🟢 medium · 🟣 big.']],
