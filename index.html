@@ -13426,7 +13426,10 @@ function renderBalance(sc){
     const m=svg.getScreenCTM();
     if(m&&Math.hypot(ev.clientX-(m.a*cx+m.e),ev.clientY-(m.d*cy+m.f))<=1.5){still();return;}
     const mid=svg.getBoundingClientRect();
-    rock(ev.clientX<mid.left+mid.width/2?-1:1);
+    /* Pressed on the pivot there is no real "side": a pixel either way decided it, and in practice it
+       always went the same way. So on the hub itself the side is a coin toss. */
+    const onHub=m&&Math.hypot(ev.clientX-(m.a*cx+m.e),ev.clientY-(m.d*cy+m.f))<=m.a*10;
+    rock(onHub?(Math.random()<.5?-1:1):ev.clientX<mid.left+mid.width/2?-1:1);
     if(balStill())return;
     ICONS.forEach(icon=>{
       const occ=BAL.pan[icon];
