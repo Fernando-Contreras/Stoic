@@ -2302,7 +2302,7 @@ en:{
   'set-streaks':'⚡ Set Streaks','logout':'Logout','dark':'🌙 Dark','light':'☀️ Light',
   'score':'Score','today-lbl':'Today','tasks-lbl':'tasks',
   'score-prev-month':'Previous month','score-next-month':'Next month',
-  'score-past-month':'A closed month — nothing here changes anymore.',
+  'score-past-month':'A closed month — nothing here changes anymore.','score-up':'{p}% higher than the month before','score-down':'{p}% lower than the month before','score-same':'Same as the month before','score-by-now':'by this date',
   'morning-lbl':'Morning','flags-lbl':'Goals','pom-lbl':'Pomodoros','work-lbl':'Work',
   'sleep-lbl':'Sleep','color-lbl':'Color','rewards-lbl':'Rewards','late-night-lbl':'Late night',
   'daily-tasks':'Daily Tasks','comp-target':'Completed / Target','done-ph':'Done','target-ph':'Target',
@@ -2685,7 +2685,7 @@ es:{
   'set-streaks':'⚡ Rachas','logout':'Salir','dark':'🌙 Oscuro','light':'☀️ Claro',
   'score':'Puntaje','today-lbl':'Hoy','tasks-lbl':'tareas',
   'score-prev-month':'Mes anterior','score-next-month':'Mes siguiente',
-  'score-past-month':'Un mes cerrado — ya nada de esto cambia.',
+  'score-past-month':'Un mes cerrado — ya nada de esto cambia.','score-up':'{p}% mayor que el mes anterior','score-down':'{p}% menor que el mes anterior','score-same':'Igual que el mes anterior','score-by-now':'a estas fechas',
   'morning-lbl':'Mañana','flags-lbl':'Metas','pom-lbl':'Pomodoros','work-lbl':'Trabajo',
   'sleep-lbl':'Sueño','color-lbl':'Color','rewards-lbl':'Recompensas','late-night-lbl':'Trasnoche',
   'daily-tasks':'Tareas del Día','comp-target':'Completadas / Meta','done-ph':'Hechas','target-ph':'Meta',
@@ -10854,7 +10854,10 @@ function renderApp(){
   const total=CALC.rangeTotal(STATE.history,monStart,monEnd)+(isCurMonth?sc.total:0);
   const prevM=scM===0?11:scM-1,prevY=scM===0?scY-1:scY;
   const prevMonStart=isoDate(new Date(prevY,prevM,1)),prevMonEnd=isoDate(new Date(prevY,prevM+1,0));
-  const prevTotal=CALC.rangeTotal(STATE.history,prevMonStart,prevMonEnd);
+  // The month still running is held against the same days of the one before: a half month against
+  // a whole one would read as a collapse every time.
+  const prevCut=isoDate(new Date(prevY,prevM,Math.min(nowD.getDate(),new Date(prevY,prevM+1,0).getDate())));
+  const prevTotal=CALC.rangeTotal(STATE.history,prevMonStart,isCurMonth?prevCut:prevMonEnd);
   const monthLabel=capFirst(new Date(scY,scM,1).toLocaleDateString(STATE.lang==='es'?'es-MX':'en-US',{month:'long',year:'numeric'}));
   const scoreNav={
     label:monthLabel,isCurMonth,prevTotal,
@@ -11168,9 +11171,16 @@ function renderScoreCard(total,sc,sk_,nav){
   /* Today's live number only means anything while looking at the month today
      belongs to — on any other month it would be added to a total it is not
      part of, which is exactly the double-count rangeTotal's caller avoids. */
+  // Every month says how it did against the one before it; below zero counts too, hence the abs.
+  const cmp=(()=>{
+    if(!nav.prevTotal)return'';
+    const pc=Math.round((total-nav.prevTotal)/Math.abs(nav.prevTotal)*100);
+    return t(pc>0?'score-up':pc<0?'score-down':'score-same').replace('{p}',(pc>0?'+':'')+pc.toLocaleString())
+      +(nav.isCurMonth?' '+t('score-by-now'):'');
+  })();
   const sub=nav.isCurMonth
-    ?`${t('today-lbl')}: <span class="ac w7">${sc.total>=0?'+':''}${sc.total}</span>`
-    :(nav.prevTotal>0?(total>nav.prevTotal?'+':'')+(Math.round((total-nav.prevTotal)/nav.prevTotal*100))+'% '+(STATE.lang==='es'?(total>nav.prevTotal?'mayor que el mes pasado':'menor que el mes pasado'):(total>nav.prevTotal?'higher than last month':'lower than last month')):t('score-past-month'));
+    ?`${t('today-lbl')}: <span class="ac w7">${sc.total>=0?'+':''}${sc.total}</span>${cmp?`<div class="mt4">${cmp}</div>`:''}`
+    :(cmp||t('score-past-month'));
   big.innerHTML=`<div class="xxxl w8 ac mo">${total>=0?'':'−'}${Math.abs(total).toLocaleString()}</div><div class="sm dim mt4">${sub}</div>`;
   card.appendChild(big);
   const pct=sc.pct,R=28,circ=2*Math.PI*R,off=circ-(pct/100)*circ;
