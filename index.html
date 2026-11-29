@@ -2602,7 +2602,7 @@ en:{
   'push-failed':'Could not turn alerts on. Try again in a moment.',
   'wk-title':'Week at a glance','wk-vs':'vs','wk-this':'Last 7 days','wk-last':'The 7 before','wk-before':'Week before','wk-view-now':'This vs last','wk-view-back':'Last vs the one before',
   'wk-points':'Points','wk-tasks':'Tasks completed','wk-goals':'Goals closed','wk-pom':'Pomodoros',
-  'wk-work':'Work','wk-sleep':'Sleep per day','wk-reds':'Red days','wk-purples':'Purple days','wk-greens':'Green days','wk-yellows':'Yellow days','wk-best':'Best day',
+  'wk-work':'Work','wk-sleep':'Sleep per day','slp-of':'({n} of {m} days)','wk-reds':'Red days','wk-purples':'Purple days','wk-greens':'Green days','wk-yellows':'Yellow days','wk-best':'Best day',
   'wk-late':'Overdue now','wk-opengoals':'Open goals',
   'wk-note':'The last 7 days, counting back from today, against the 7 before them.',
   'cal-to-cal':'Day calendar','cal-to-timer':'Back to the timer','cal-today':'Today',
@@ -2985,7 +2985,7 @@ es:{
   'push-failed':'No se pudieron prender los avisos. Intenta de nuevo en un momento.',
   'wk-title':'La semana de un vistazo','wk-vs':'contra','wk-this':'Últimos 7 días','wk-last':'Los 7 anteriores','wk-before':'Antepasada','wk-view-now':'Esta vs. pasada','wk-view-back':'Pasada vs. antepasada',
   'wk-points':'Puntos','wk-tasks':'Tareas completadas','wk-goals':'Metas cerradas','wk-pom':'Pomodoros',
-  'wk-work':'Trabajo','wk-sleep':'Sueño por día','wk-reds':'Días rojos','wk-purples':'Días morados','wk-greens':'Días verdes','wk-yellows':'Días amarillos','wk-best':'Mejor día',
+  'wk-work':'Trabajo','wk-sleep':'Sueño por día','slp-of':'({n} de {m} días)','wk-reds':'Días rojos','wk-purples':'Días morados','wk-greens':'Días verdes','wk-yellows':'Días amarillos','wk-best':'Mejor día',
   'wk-late':'Atrasadas ahora','wk-opengoals':'Metas abiertas',
   'wk-note':'Los últimos 7 días, contando hacia atrás desde hoy, contra los 7 anteriores.',
   'cal-to-cal':'Calendario del día','cal-to-timer':'Volver al temporizador','cal-today':'Hoy',
@@ -6922,7 +6922,7 @@ function weekStats(startKey,endKey){
   days.forEach(d=>{if(cols[d.status]!==undefined)cols[d.status]++;});
   if(live){const ls=CALC.score(STATE.today,applyStreakOverrides(CALC.streaks(STATE.history,STATE.today))).status;if(cols[ls]!==undefined)cols[ls]++;}
   const reds=cols.red;
-  return{pom:Math.round(pom*10)/10,work,sleepAvg:nSleep?Math.round(sleep/nSleep):0,points:Math.round(points),
+  return{pom:Math.round(pom*10)/10,work,sleepAvg:nSleep?Math.round(sleep/nSleep):0,nSleep,points:Math.round(points),
     tasks,goalsClosed,reds,cols,nDays,bestPts:bestPts===null?null:Math.round(bestPts),bestDate};
 }
 /* The week ends on Sunday, so that is the day it can be looked at nearly whole.
@@ -6979,6 +6979,8 @@ function renderWeekReviewModal(){
     const c1=sp('sm',label);c1.style.flex='1.6';if(dot){const d=sp('','');d.style.cssText='display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:'+dot;c1.insertBefore(d,c1.firstChild);}
     const c2=sp('sm mo w7',f(x));c2.style.cssText='flex:1;text-align:right';
     const c3=sp('sm mo dimmer',f(y));c3.style.cssText='flex:1;text-align:right';
+    // Sleep says over how many of the seven days it was averaged, if not all of them.
+    if(label===t('wk-sleep'))[[c2,a.nSleep],[c3,b.nSleep]].forEach(([c,k])=>{if(k<7)c.appendChild(dv('xs dimmer',t('slp-of').replace('{n}',k).replace('{m}',7)));});
     const diff=x-y;
     const c4=sp('sm w7',diff===0?'=':(diff>0?'▲':'▼'));
     c4.style.cssText='flex:.4;text-align:right;color:'+(diff===0||good===0?'var(--t3)':((diff>0)===(good>0)?'var(--cg)':'var(--ng)'));
@@ -13477,14 +13479,18 @@ function renderStats(total,sc){
      and toward its own Naps card yet vanished from total and average sleep. */
   const sleepOf=d=>(d.sleepDuration||0)+(d.napDuration||0);
   const totalSleepMin=STATE.history.reduce((s,d)=>s+sleepOf(d),0)+sleepOf(STATE.today.sleep||{});
-  const avgSleepMin=totalTracked>0?Math.round(STATE.history.filter(d=>!d._gap).reduce((s,d)=>s+sleepOf(d),0)/totalTracked):0;
+  // Sleep averages use only the days with sleep written down, and say how many when some are blank.
+  const sleptDays=STATE.history.filter(d=>!d._gap&&sleepOf(d)>0);
+  const avgSleepMin=sleptDays.length?Math.round(sleptDays.reduce((s,d)=>s+sleepOf(d),0)/sleptDays.length):0;
+  const nightDays=sleptDays.filter(d=>(d.sleepDuration||0)>0);
+  const ofDays=n=>n<totalTracked?' '+t('slp-of').replace('{n}',n).replace('{m}',totalTracked):'';
   /* The same sleep three ways, so none of them has to pretend to be another:
      the night alone, naps alone, and both together. "Per night" only ever
      means the night — folding naps into it made an average that was neither
      a night nor a day. */
   const sleepDays=STATE.history.filter(d=>!d._gap);
   const totalNightMin=STATE.history.reduce((s,d)=>s+(d.sleepDuration||0),0)+(STATE.today.sleep?.sleepDuration||0);
-  const avgNightMin=totalTracked>0?Math.round(sleepDays.reduce((s,d)=>s+(d.sleepDuration||0),0)/totalTracked):0;
+  const avgNightMin=nightDays.length?Math.round(nightDays.reduce((s,d)=>s+d.sleepDuration,0)/nightDays.length):0;
   const totalNapMin=STATE.history.reduce((s,d)=>s+(d.napDuration||0),0)+(STATE.today.sleep?.napDuration||0);
   const napDays=sleepDays.filter(d=>(d.napDuration||0)>0).length;
   const avgNapMin=napDays>0?Math.round(sleepDays.reduce((s,d)=>s+(d.napDuration||0),0)/napDays):0;
@@ -14049,7 +14055,7 @@ function renderStats(total,sc){
   // Row 1: the night. Row 2: naps, and everything together.
   detail.appendChild(grid4(
     statCard(isEs?'Sueño de noche':'Night sleep',fmtDur(totalNightMin),'var(--ac)',null),
-    statCard(isEs?'Promedio de sueño':'Avg sleep',fmtDur(avgNightMin),avgNightMin>=420?'var(--cg)':'var(--ng)',isEs?'por noche':'per night'),
+    statCard(isEs?'Promedio de sueño':'Avg sleep',fmtDur(avgNightMin),avgNightMin>=420?'var(--cg)':'var(--ng)',(isEs?'por noche':'per night')+ofDays(nightDays.length)),
     statCard(t('early-nights'),earlyNights+'d','var(--cg)',null),
     statCard(t('late-nights-lbl'),lateNights+'d','var(--ng)',null)
   ));
@@ -14057,7 +14063,7 @@ function renderStats(total,sc){
     statCard(isEs?'Siestas':'Naps',fmtDur(totalNapMin),'var(--ac)',napDays+(isEs?(napDays===1?' día con siesta':' días con siesta'):(napDays===1?' day with a nap':' days with a nap'))),
     statCard(isEs?'Promedio de siesta':'Avg nap',fmtDur(avgNapMin),'var(--ac)',isEs?'por día con siesta':'per nap day'),
     statCard(t('sleep-total'),fmtDur(totalSleepMin),'var(--ac)',isEs?'noche + siestas':'night + naps'),
-    statCard(isEs?'Promedio con siestas':'Avg with naps',fmtDur(avgSleepMin),avgSleepMin>=420?'var(--cg)':'var(--ng)',isEs?'por día, noche + siestas':'per day, night + naps')
+    statCard(isEs?'Promedio con siestas':'Avg with naps',fmtDur(avgSleepMin),avgSleepMin>=420?'var(--cg)':'var(--ng)',(isEs?'por día, noche + siestas':'per day, night + naps')+ofDays(sleptDays.length))
   ));
 
   // ── 7b. More of the same day, from other angles ──────────────────────────
