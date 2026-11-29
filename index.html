@@ -13323,17 +13323,17 @@ function renderBalance(sc){
       return{x:q.x,y:q.y,rot:look[icon][id].rot,size:look[icon][id].size*m.a};
     }};
   const wrap=dv('bal-wrap');wrap.appendChild(art);box.appendChild(wrap);
-  /* Pressed, it rocks like a real scale, each swing smaller than the one before, and settles back
+  /* Pressed, it dips first on the side that was pressed (-1 left, 1 right) and rocks like a real scale, each swing smaller than the one before, and settles back
      where it belongs. Timers rather than frames, so it still ends right in a tab not being drawn. */
   let swing=0;
-  const rock=()=>{
+  const rock=side=>{
     clearInterval(swing);
     if(balStill()){swingTo(b.deg);return;}
     const t0=Date.now(),LASTS=1800;
     swing=setInterval(()=>{
       const s=(Date.now()-t0)/1000;
       if(s*1000>=LASTS||!box.isConnected){clearInterval(swing);swingTo(b.deg);return;}
-      swingTo(b.deg+14*Math.exp(-2.2*s)*Math.sin(9*s));
+      swingTo(b.deg+side*14*Math.exp(-2.2*s)*Math.sin(9*s));
     },16);
   };
   // What each side is made of, always in view. The rewards go one by one, dearest first.
@@ -13348,8 +13348,9 @@ function renderBalance(sc){
   // Owing: what is still missing to reach the level band. To spare: all that is over zero.
   const gap=b.state==='owe'?Math.floor(-b.diff-b.day)+1:b.diff;
   box.appendChild(dv('xs dimmer mt4',t('bal-hint-'+b.state).replace('{n}',n(gap))));
-  box.onclick=()=>{
-    rock();
+  box.onclick=ev=>{
+    const mid=svg.getBoundingClientRect();
+    rock(ev.clientX<mid.left+mid.width/2?-1:1);
     if(balStill())return;
     ICONS.forEach(icon=>{
       const occ=BAL.pan[icon];
