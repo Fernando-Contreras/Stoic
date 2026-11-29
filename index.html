@@ -2478,7 +2478,7 @@ en:{
   'tut1-next':'That is the essentials ✅\nAll of Stoic is open: play. When you touch something new, I will explain it.',
   'tut-p1-end-toast':'Everything is open. Touch something new and I will explain it.',
   'tut-tours-skip':'No more tours','tut-tour':'Tour','tour-score':'Score','tour-pomo':'Pomodoro','tour-sw':'Stopwatch','tour-stats':'Statistics','tour-goals':'Goals','tour-diary':'Diary','tour-week':'Your week','tour-quad':'Quadrants','tour-form':'The full form','tour-cal':'Day calendar','tour-tags':'Tags','tour-select':'Select several',
-  'tour-pomo-note':'Pomodoro: 25 minutes of focus, then a break. Each adds points. With a stopwatch running, it carries on by itself.','tut-tours-off':'No more tours. They stay under 🏛️ Stoic.',
+  'tour-pomo-note':'Pomodoro: 25 minutes of focus, then a break. Each adds points. With a stopwatch running, it carries on by itself, with no breaks.','tut-tours-off':'No more tours. They stay under 🏛️ Stoic.',
   'tut2-hi':'Part 2 🕯️\nHere: points, sleep and work, rewards, timers and long goals.',
   'tut2-tab':'Open Score.',
   'tut2-points':'Your points. Everything you do adds up here.',
@@ -2661,7 +2661,7 @@ en:{
   'pomo-auto-title':'Auto-run: chain focus and breaks back to back with no need to press Start again',
   'pomo-auto-cap-title':'Turn auto-run back off by itself after this long, so it never runs unwatched all night',
   'pomo-auto-cap-off':'No limit',
-  'pomo-done':'Session finished. Take a break.','pomo-break-over':'Break over. Back to it.',
+  'pomo-done':'Session finished. Take a break.','pomo-done-on':'Pomodoro done. Keep going.','pomo-break-over':'Break over. Back to it.',
   'pomo-from-timer':'from the timer today',
   'pomo-note':'Every 25 focused minutes is one 🍅, worth +{n} pts × its run — a 50-minute session reads as 2. Breaks pay nothing. The minutes themselves are paid by 💼 Work; this is paid for keeping them unbroken.',
   'pomo-jump-title':'Go to Score to add one done without the timer, or fix today\'s count',
@@ -2861,7 +2861,7 @@ es:{
   'tut1-next':'Eso es lo esencial ✅\nTodo Stoic está abierto: juega. Cuando toques algo nuevo, te lo explico.',
   'tut-p1-end-toast':'Todo abierto. Toca algo nuevo y te lo explico.',
   'tut-tours-skip':'Sin más tours','tut-tour':'Tour','tour-score':'Puntaje','tour-pomo':'Pomodoro','tour-sw':'Cronómetro','tour-stats':'Estadísticas','tour-goals':'Metas','tour-diary':'Diario','tour-week':'Tu semana','tour-quad':'Cuadrantes','tour-form':'El formulario completo','tour-cal':'Calendario del día','tour-tags':'Etiquetas','tour-select':'Elegir varias',
-  'tour-pomo-note':'Pomodoro: 25 minutos de enfoque y un descanso. Cada uno suma puntos. Con un cronómetro prendido, sigue solo.','tut-tours-off':'Sin más tours. Siguen en 🏛️ Stoic.',
+  'tour-pomo-note':'Pomodoro: 25 minutos de enfoque y un descanso. Cada uno suma puntos. Con un cronómetro prendido, sigue solo y sin descansos.','tut-tours-off':'Sin más tours. Siguen en 🏛️ Stoic.',
   'tut2-hi':'Parte 2 🕯️\nAquí: puntos, sueño y trabajo, recompensas, cronómetros y metas largas.',
   'tut2-tab':'Abre Puntaje.',
   'tut2-points':'Tus puntos. Todo lo que haces suma aquí.',
@@ -3044,7 +3044,7 @@ es:{
   'pomo-auto-title':'Corrido automático: encadena enfoque y descansos sin tener que darle a Iniciar otra vez',
   'pomo-auto-cap-title':'Apaga el corrido automático solo después de este tiempo, para que nunca corra toda la noche sin que nadie lo vea',
   'pomo-auto-cap-off':'Sin límite',
-  'pomo-done':'Sesión terminada. Tómate un descanso.','pomo-break-over':'Se acabó el descanso. A darle.',
+  'pomo-done':'Sesión terminada. Tómate un descanso.','pomo-done-on':'Pomodoro listo. Sigue así.','pomo-break-over':'Se acabó el descanso. A darle.',
   'pomo-from-timer':'del timer hoy',
   'pomo-note':'Cada 25 minutos enfocados son un 🍅 y valen +{n} pts × su racha — una sesión de 50 min cuenta como 2. Los descansos no pagan. Los minutos ya te los paga 💼 Trabajo; esto te lo paga por no romperlos.',
   'pomo-jump-title':'Ir a Puntaje para sumar uno que hiciste sin el timer, o corregir el conteo de hoy',
@@ -5086,7 +5086,7 @@ function catchUpFocusLegs(p,backlog,legStart){
   const len=ph=>(ph==='focus'?Math.max(1,p.focus):ph==='long'?Math.max(1,p.longBrk):Math.max(1,p.brk))*60;
   while(caught<6*3600&&backlog>=len(phase)){
     backlog-=len(phase);caught+=len(phase);
-    if(phase==='focus'){focus++;done=(done+1)%Math.max(1,p.cycle);phase=done===0?'long':'short';}
+    if(phase==='focus'){focus++;done=(done+1)%Math.max(1,p.cycle);phase=workClockOn()?'focus':done===0?'long':'short';}
     else phase='focus';
     if(autoRun&&capH>0&&(legStart+caught*1000-since)>=capH*3600000)autoRun=false;
     if(!autoRun)break;
@@ -5149,7 +5149,7 @@ function catchUpPomodoro(){
        happened an hour ago is only noise. */
     if(CLOCK.now()-(legStart+caught*1000)<90000){
       pomoBeep();
-      notify(lastWasFocus?t('pomo-done'):t('pomo-break-over'));
+      notify(lastWasFocus?t(p.running&&p.phase==='focus'?'pomo-done-on':'pomo-done'):t('pomo-break-over'));
     }
     if(!STATE.showAddForm&&!document.querySelector('.ovl'))render();
   }
@@ -5169,12 +5169,20 @@ function pomoRollDay(){
 function pomoStart(){
   const p=STATE.pomo;
   if(p.running)return;
+  if(p.phase!=='focus'&&workClockOn()){p.phase='focus';p.elapsed=0;}
   // Pressing Start is someone being there: the cap counts from here, not from
   // whenever 🔁 was switched on — which may be hours back, and used to make the
   // timer stop itself well short of the stretch it was set to allow.
   p.autoRunSince=CLOCK.now();   // also counts for a stopwatch-driven chain, not only for 🔁
   p.legAuto=false;   // someone pressed Start: this leg was watched
   p.running=true;p.startedAt=CLOCK.now();savePomo();
+}
+// A stopwatch started in the middle of a break ends the break.
+function pomoDropBreak(){
+  const p=STATE.pomo;
+  if(!p||!p.running||p.phase==='focus'||!workClockOn())return false;
+  p.phase='focus';p.elapsed=0;p.startedAt=CLOCK.now();p.legAuto=false;savePomo();
+  return true;
 }
 function pomoPause(){
   const p=STATE.pomo;
@@ -5210,7 +5218,8 @@ function pomoFinishPhase(auto,atMs){
       addPomodoroMinutes(mins,!p.legAuto);
     }
     p.doneInCycle=(p.doneInCycle+1)%Math.max(1,p.cycle);
-    p.phase=p.doneInCycle===0?'long':'short';
+    // With a stopwatch running there are no breaks: one focus leg follows the next.
+    p.phase=workClockOn()?'focus':p.doneInCycle===0?'long':'short';
   }else{
     p.phase='focus';
   }
@@ -14275,7 +14284,7 @@ function renderRules(onClose){
     ['🔥 Rachas','',['Días seguidos haciendo algo. Multiplican tus puntos.',`9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))} · 400 días ${n('×'+multAt(400))}`,'Se rompen si un día no lo haces.']],
     ['🤤 Restas','ng',[rw,`Mientras más seguido, más caro (hasta ${n('×'+PEN_CAP)}).`,'Desvelarte resta.',`Día sin registrar: <span class="cr w6">−1,000</span>.`,'Un buen día cobra a precio normal: 🟡 lo ligero · 🟢 lo medio · 🟣 lo grande.']],
     ['🌐 Redes gratis','',['Tus pomodoros te dan minutos.','Máximo según tu mejor color: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Lo que pases, resta.']],
-    ['🍅 Pomodoro','',['Con un cronómetro prendido, o con 🔁, sigue solo.','Los que arrancan solos suman puntos, pero no suben su racha.','Los que pones a mano tampoco.']],
+    ['🍅 Pomodoro','',['Con un cronómetro prendido, sigue solo y sin descansos.','Con 🔁, sigue solo y con descansos.','Los que arrancan solos suman puntos, pero no suben su racha.','Los que pones a mano tampoco.']],
     ['⚖️ Balanza','',['En Estadísticas: lo que suma contra lo que resta.','Pesa más Recompensas: a enfocarse. Pesa más Disciplina: date un gusto.']]
   ]:[
     ['🎯 The idea','',['What you do adds up. Your treats take away.','Points are for spending: aim for balance.']],
@@ -14285,7 +14294,7 @@ function renderRules(onClose){
     ['🔥 Runs','',['Days in a row doing something. They multiply your points.',`9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))} · 400 days ${n('×'+multAt(400))}`,'Skip a day and the run ends.']],
     ['🤤 You lose','ng',[rw,`The more often, the dearer (up to ${n('×'+PEN_CAP)}).`,'Staying up late costs.',`A day not logged: <span class="cr w6">−1,000</span>.`,'A good day charges normal price: 🟡 light · 🟢 medium · 🟣 big.']],
     ['🌐 Free social media','',['Your pomodoros give you minutes.','Cap by your best colour: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Anything past it costs.']],
-    ['🍅 Pomodoro','',['With a stopwatch running, or 🔁, it carries on by itself.','Ones that start by themselves earn points but do not raise their run.','Neither do hand-typed ones.']],
+    ['🍅 Pomodoro','',['With a stopwatch running, it carries on by itself, with no breaks.','With 🔁, it carries on by itself, with breaks.','Ones that start by themselves earn points but do not raise their run.','Neither do hand-typed ones.']],
     ['⚖️ Scale','',['In Stats: what adds against what takes away.','Rewards heavier: time to focus. Discipline heavier: treat yourself.']]
   ];
   body.innerHTML='<div class="s16 dim">'+sections.map(([title,cls,lines])=>
@@ -15251,6 +15260,7 @@ setInterval(()=>{
     document.querySelectorAll('[data-tm="'+m.rid+'"]').forEach(b=>{b.textContent='⏸ '+txt;});
     document.querySelectorAll('[data-tmclock="'+m.rid+'"]').forEach(b=>{b.textContent=txt;});
   });
+  if(fresh&&pomoDropBreak()&&!STATE.showAddForm&&!document.querySelector('.ovl'))render();
   if(p&&p.running){
     const mini=document.getElementById('pomo-mini');
     if(mini)mini.textContent=(p.phase==='focus'?'🍅 ':'☕ ')+fmtClock(pomoRemaining(p));
@@ -15270,7 +15280,7 @@ setInterval(()=>{
          screen for — that is rather the point of a break — and it is also the
          one a locked phone can swallow whole, so it needs the channel that
          works when the app is not on screen. */
-      notify(wasFocus?t('pomo-done'):t('pomo-break-over'));
+      notify(wasFocus?t(p.running&&p.phase==='focus'?'pomo-done-on':'pomo-done'):t('pomo-break-over'));
       /* A pomodoro landing while you are writing a task, or while any popup is
          open, must not take it with it. A full render() rebuilds every open
          overlay from scratch — new DOM, so its entrance animation replays —
