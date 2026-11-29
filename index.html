@@ -6892,7 +6892,9 @@ function weekStats(startKey,endKey){
   const live=tk>=startKey&&tk<=endKey;
   let pom=days.reduce((s,d)=>s+(d.pomodoros||0),0);
   let work=days.reduce((s,d)=>s+(d.workDuration||0),0);
-  let sleep=days.reduce((s,d)=>s+(d.sleepDuration||0)+(d.napDuration||0),0);
+  // Averaged over the days that have sleep written down: a day left blank is not a night of zero.
+  const slept=days.map(d=>(d.sleepDuration||0)+(d.napDuration||0)).filter(m=>m>0);
+  let sleep=slept.reduce((s,m)=>s+m,0),nSleep=slept.length;
   let nDays=days.length;
   let points=CALC.rangeTotal(STATE.history,startKey,endKey);
   // Picked by the live score, not the stored one: stored totals go stale when the scoring changes.
@@ -6903,7 +6905,8 @@ function weekStats(startKey,endKey){
     const td=STATE.today;
     const sc=CALC.score(td,applyStreakOverrides(CALC.streaks(STATE.history,td)));
     pom+=td.pomodoros||0;work+=(td.work&&td.work.workDuration)||0;
-    sleep+=((td.sleep&&td.sleep.sleepDuration)||0)+((td.sleep&&td.sleep.napDuration)||0);
+    const tSlept=((td.sleep&&td.sleep.sleepDuration)||0)+((td.sleep&&td.sleep.napDuration)||0);
+    if(tSlept>0){sleep+=tSlept;nSleep+=1;}
     nDays+=1;points+=sc.total;
     if(bestPts===null||sc.total>bestPts){bestPts=sc.total;bestDate=tk;}
   }
@@ -6919,7 +6922,7 @@ function weekStats(startKey,endKey){
   days.forEach(d=>{if(cols[d.status]!==undefined)cols[d.status]++;});
   if(live){const ls=CALC.score(STATE.today,applyStreakOverrides(CALC.streaks(STATE.history,STATE.today))).status;if(cols[ls]!==undefined)cols[ls]++;}
   const reds=cols.red;
-  return{pom:Math.round(pom*10)/10,work,sleepAvg:nDays?Math.round(sleep/nDays):0,points:Math.round(points),
+  return{pom:Math.round(pom*10)/10,work,sleepAvg:nSleep?Math.round(sleep/nSleep):0,points:Math.round(points),
     tasks,goalsClosed,reds,cols,nDays,bestPts:bestPts===null?null:Math.round(bestPts),bestDate};
 }
 /* The week ends on Sunday, so that is the day it can be looked at nearly whole.
