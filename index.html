@@ -13297,6 +13297,8 @@ function renderBalance(sc){
   art.innerHTML=`<svg viewBox="0 -8 340 184" style="width:100%;max-width:420px;display:block;margin:4px auto 0;overflow:visible" role="img" aria-label="${t('bal-'+b.state)}">`+
     `<path d="M${cx} ${cy}V150M${cx-34} 152H${cx+34}" stroke="var(--t3)" stroke-width="4" stroke-linecap="round" fill="none"/>`+
     `<path class="bal-beam" style="stroke:${color}" stroke-width="5" stroke-linecap="round"/>`+
+    `<circle class="bal-ring" cx="${cx}" cy="${cy}" r="7" fill="none" stroke-width="2" opacity="0" style="stroke:${color}"/>`+
+    `<circle class="bal-ring" cx="${cx}" cy="${cy}" r="7" fill="none" stroke-width="2" opacity="0" style="stroke:${color}"/>`+
     `<circle cx="${cx}" cy="${cy}" r="7" style="fill:${color}"/>`+
     `<g class="bal-pan">${panShape(t('bal-left'),n(b.neg))}${bits('🎁')}</g>`+
     `<g class="bal-pan">${panShape(t('bal-right'),n(b.pos))}${bits('🏛️')}</g>`+
@@ -13336,8 +13338,26 @@ function renderBalance(sc){
   /* Pressed, it dips first on the side that was pressed (-1 left, 1 right) and rocks like a real scale, each swing smaller than the one before, and settles back
      where it belongs. Timers rather than frames, so it still ends right in a tab not being drawn. */
   let swing=0;
+  const rings=art.querySelectorAll('.bal-ring');
+  const hush=()=>rings.forEach(r=>r.setAttribute('opacity','0'));
+  /* Pressed on the pivot itself there is no side to dip: it comes to a perfect level, holds there while
+     two rings go out from the middle, and then leans back to the truth. */
+  const still=()=>{
+    clearInterval(swing);hush();
+    if(balStill()){swingTo(b.deg);return;}
+    const t0=Date.now(),LASTS=2600,ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    swing=setInterval(()=>{
+      const ms=Date.now()-t0;
+      if(ms>=LASTS||!box.isConnected){clearInterval(swing);hush();swingTo(b.deg);return;}
+      swingTo(ms<400?b.deg*(1-ease(ms/400)):ms<1900?0:b.deg*ease((ms-1900)/(LASTS-1900)));
+      rings.forEach((r,i)=>{
+        const k=(ms-400-i*350)/1100,on=k>0&&k<1;
+        r.setAttribute('r',on?7+k*75:7);r.setAttribute('opacity',on?(1-k)*.9:0);
+      });
+    },16);
+  };
   const rock=side=>{
-    clearInterval(swing);
+    clearInterval(swing);hush();
     if(balStill()){swingTo(b.deg);return;}
     const t0=Date.now(),LASTS=1800;
     swing=setInterval(()=>{
@@ -13359,6 +13379,9 @@ function renderBalance(sc){
   const gap=b.state==='owe'?Math.floor(-b.diff-b.day)+1:b.diff;
   box.appendChild(dv('xs dimmer mt4',t('bal-hint-'+b.state).replace('{n}',n(gap))));
   box.onclick=ev=>{
+    // A finger is not a needle: anything close to the pivot counts as the centre.
+    const m=svg.getScreenCTM();
+    if(m&&Math.hypot(ev.clientX-(m.a*cx+m.e),ev.clientY-(m.d*cy+m.f))<=18*m.a){still();return;}
     const mid=svg.getBoundingClientRect();
     rock(ev.clientX<mid.left+mid.width/2?-1:1);
     if(balStill())return;
