@@ -3318,11 +3318,11 @@ function flagExtra(hhmm){
   const mins=(+m[1])*60+(+m[2]);
   return Math.max(0,Math.min(FLAG_EXTRA_MAX,FLAG_EXTRA_MAX-(mins-FLAG_EXTRA_FROM)));
 }
-/* A day without one of the three built-ins pays a tenth of what one of it takes (procrastination is
-   charged by the minute, so a tenth of its 30 free minutes), times the run of clean days. Only closed
+/* A day without one of the three built-ins pays a tenth of what its weight costs (13 · 25 · 50; for
+   procrastination, charged by the minute, that is its weight's price), times the run of clean days. Only closed
    days: a day is clean once it is over. Your own rewards do not pay, or adding a few would mint points. */
 const CLEAN_IDS=['drugs','internet','macanazo'];
-function cleanBase(id){return Math.round((id==='internet'?FREE_MINS_BASE*PEN_RATE:rewardCost(rewardById(id)))/10);}
+function cleanBase(id){return Math.round(rewardCost(rewardById(id))/10);}
 const CALC={
   status(pct,flag){
     let s=pct>=100?'purple':pct>=85?'green':pct>=50?'yellow':'red';
