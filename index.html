@@ -2449,7 +2449,7 @@ en:{
   'cloud-active':'☁️ Cloud sync active — data syncs across devices.',
   'guest-only':'Guest mode only — no Supabase credentials found.',
   'daily-tracker':'daily habit tracker · by JuanFer',
-  'tab-plan':'Plan','tab-score':'Score','tab-stats':'Stats','made-by':'Stoic · Made by JuanFer',
+  'tab-plan':'Plan','tab-score':'Score','tab-diary':'Diary','tab-stats':'Stats','diary-all':'Entries','diary-today':'Today','diary-more':'Show all','diary-none':'No entries yet. Write the first one above.','made-by':'Stoic · Made by JuanFer',
   'rem-title':'Reminders','rem-new':'New reminder','rem-what':'What needs doing?',
   'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-part':'Part {n} of {of}','tut-skip-q':'What would you like?','tut-skip-part':'Skip this part','tut-skip-all':'I already know Stoic: show everything','tut-back':'Back to the tutorial','tut-skipped':'Everything is open. The tutorial is under 🏛️ Stoic.','tut-replay':'Tutorial','tut-replay-note':'This is a replay: Next moves on without creating anything.','tut-done-replay':'Done. Replay it under 🏛️ Stoic.','tut-done-real':'Done. Replay it under 🏛️ Stoic.','tut-paused':'Paused. Come back from 🏛️ Stoic.','tut-prev':'← Back','tut-got-it':'Got it',
   'tut-later':'Tomorrow','tut-go-on':'Go on','tut-later-toast':'Until tomorrow. Cannot wait? Tap 🏛️ Stoic, then 🎓.','tut-wait':'There is more in Stoic: tomorrow, or now.','tut-wait-all':'Show everything',
@@ -2832,7 +2832,7 @@ es:{
   'cloud-active':'☁️ Sincronización activa — datos entre dispositivos.',
   'guest-only':'Solo modo invitado — sin credenciales Supabase.',
   'daily-tracker':'rastreador diario · por JuanFer',
-  'tab-plan':'Plan','tab-score':'Puntaje','tab-stats':'Estadísticas','made-by':'Stoic · Hecho por JuanFer',
+  'tab-plan':'Plan','tab-score':'Puntaje','tab-diary':'Diario','tab-stats':'Estadísticas','diary-all':'Entradas','diary-today':'Hoy','diary-more':'Ver todas','diary-none':'Aún no hay entradas. Escribe la primera arriba.','made-by':'Stoic · Hecho por JuanFer',
   'rem-title':'Recordatorios','rem-new':'Nuevo recordatorio','rem-what':'¿Qué hay que hacer?',
   'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-part':'Parte {n} de {of}','tut-skip-q':'¿Qué prefieres?','tut-skip-part':'Saltar esta parte','tut-skip-all':'Ya sé usar Stoic: mostrar todo','tut-back':'Volver al tutorial','tut-skipped':'Ya está todo abierto. El tutorial está en 🏛️ Stoic.','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: Siguiente avanza sin crear nada.','tut-done-replay':'Listo. Puedes repetirlo en 🏛️ Stoic.','tut-done-real':'Listo. Puedes repetirlo en 🏛️ Stoic.','tut-paused':'En pausa. Vuelve desde 🏛️ Stoic.','tut-prev':'← Atrás','tut-got-it':'Entendido',
   'tut-later':'Mañana','tut-go-on':'Seguir','tut-later-toast':'Hasta mañana. ¿No aguantas? Toca 🏛️ Stoic y 🎓.','tut-wait':'Hay más en Stoic: mañana, o ahorita.','tut-wait-all':'Mostrar todo',
@@ -6366,11 +6366,37 @@ function renderPlanner(){
     }
   }
 
-  top.appendChild(sum);
-  top.appendChild(gate(renderPomoCard(),'pomodoro'));
-  // With the timer locked the summary has the row to itself.
-  if(!featureOn('pomodoro'))top.style.gridTemplateColumns='1fr';
-  wrap.appendChild(top);
+  /* One fold for the day's summary and the pomodoro together, the way Done and the bin fold by
+     their heading: the whole bar is the button. Folded, it keeps the two numbers worth a glance
+     (the day's count and the timer), and #pomo-mini is what the clock tick keeps current. A tour
+     step points at these cards, so they are always open while one is running. */
+  const topFold=!!STATE.view.closedTop&&!TUT.run;
+  const foldBar=dv(topFold?'card rowb gap8 mb12':'rowb gap8 mb6');
+  foldBar.style.cssText+=';cursor:pointer;user-select:none';
+  foldBar.onclick=()=>{STATE.view.closedTop=!STATE.view.closedTop;saveView();render();};
+  const foldL=dv('row gap8');
+  foldL.appendChild(sp('sm dimmer',topFold?'▶':'▼'));
+  foldL.appendChild(sp('ctit dim',t('rem-title')+(featureOn('pomodoro')?' · '+t('pomo-title'):'')));
+  foldBar.appendChild(foldL);
+  if(topFold){
+    const foldR=dv('row gap8');
+    foldR.appendChild(sp('sm mo ac w7',`${s.done}/${s.total} (${dayPct}%)`));
+    if(featureOn('pomodoro')){
+      const pp=STATE.pomo;
+      const mini=sp('sm mo w7',(pp.phase==='focus'?'🍅 ':'☕ ')+fmtClock(pomoRemaining(pp)));
+      mini.id='pomo-mini';mini.style.color=pp.phase==='focus'?'var(--ac)':'var(--cb)';
+      foldR.appendChild(mini);
+    }
+    foldBar.appendChild(foldR);
+  }
+  wrap.appendChild(foldBar);
+  if(!topFold){
+    top.appendChild(sum);
+    top.appendChild(gate(renderPomoCard(),'pomodoro'));
+    // With the timer locked the summary has the row to itself.
+    if(!featureOn('pomodoro'))top.style.gridTemplateColumns='1fr';
+    wrap.appendChild(top);
+  }
 
   /* ── the list: three columns so the day fits on one screen ── */
   const list=reminders();
@@ -10110,6 +10136,7 @@ function render(){
   if(!STATE.authed){root.appendChild(renderLogin());return;}
   // A locked tab cannot be the one on screen (a stage chosen after it was open).
   if(STATE.tab==='score'&&!featureOn('tabScore'))STATE.tab='plan';
+  if(STATE.tab==='diary'&&!featureOn('diary'))STATE.tab=featureOn('tabScore')?'score':'plan';
   if(STATE.tab==='stats'&&!featureOn('tabStats'))STATE.tab=featureOn('tabScore')?'score':'plan';
   root.appendChild(renderApp());
   if(ovlTop.size)root.querySelectorAll('.ovl').forEach(o=>{const t_=ovlTop.get(ovlSig(o));if(t_)ovlScrollers(o).forEach((e,i)=>{if(t_[i])e.scrollTop=t_[i];});});
@@ -11003,6 +11030,7 @@ function renderApp(){
      tab is where you go to act, and "5/35" made you subtract. All done reads ✓. */
   [['plan',`📋 ${t('tab-plan')}`,st.total?(st.total-st.done>0?String(st.total-st.done):'✓'):''],
    ['score',`🏆 ${t('tab-score')}`,''],
+   ['diary',`📓 ${t('tab-diary')}`,''],
    ['stats',`📊 ${t('tab-stats')}`,'']].forEach(([id,label,badge])=>{
     const active=STATE.tab===id;
     const b=bt(active?'btn-ac btn-sm f1':'btn-sm f1',label+(badge?`  ${badge}`:''),()=>{
@@ -11024,6 +11052,7 @@ function renderApp(){
     else b.style.flex='1';
     b.dataset.tut='tab-'+id;
     if(id==='score')gate(b,'tabScore');
+    if(id==='diary')gate(b,'diary');
     if(id==='stats')gate(b,'tabStats');
     tabs.appendChild(b);
   });
@@ -11031,6 +11060,11 @@ function renderApp(){
 
   if(STATE.tab==='plan'){
     wrap.appendChild(renderPlanner());
+    wrap.appendChild(dv('xs dimmer ctr mt16 mb16',t('made-by')));
+    return wrap;
+  }
+  if(STATE.tab==='diary'){
+    wrap.appendChild(renderDiaryTab());
     wrap.appendChild(dv('xs dimmer ctr mt16 mb16',t('made-by')));
     return wrap;
   }
@@ -11092,6 +11126,73 @@ function renderApp(){
   wrap.appendChild(gate(ch,'monthCal'));
   if(STATE.dayDetail)wrap.appendChild(renderDayDetailModal(STATE.dayDetail));
   if(STATE.histDay)wrap.appendChild(renderHistModal(STATE.histDay));
+  return wrap;
+}
+
+/* ═══ DIARY TAB ═══
+   The diary on a tab of its own: the day being read or written (today to start with), a step to
+   the day before and after, and every entry ever written below it. The panel is the very one the
+   calendar opens on Score — renderDayPanel — so a note, its summary fold and its editor behave
+   exactly the same in both places. */
+function renderDiaryTab(){
+  const wrap=dv('');
+  const tk=todayKey();
+  if(!STATE.calSel)STATE.calSel=tk;
+  const key=STATE.calSel;
+  const body=dv('');
+  // A note being typed is written before the page moves, so stepping to another day cannot eat the last words.
+  const go=k=>{
+    const ta=body.querySelector('.diary-area');
+    if(ta&&ta.dataset.dirty){
+      const v=diaryValue(body);
+      if(v.trim())STATE.diary[ta.dataset.day]=v; else delete STATE.diary[ta.dataset.day];
+      S.set(K.DIARY,STATE.diary);
+      SB.push(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});
+    }
+    if(STATE.diaryOpen&&STATE.diaryOpen!==k)STATE.diaryOpen=null;
+    STATE.calSel=k;render();window.scrollTo({top:0,behavior:'smooth'});
+  };
+  const step=n=>{const d=new Date(key+'T12:00:00');d.setDate(d.getDate()+n);return isoDate(d);};
+  const nav=dv('rowb gap8 mt4 mb8');
+  nav.appendChild(bt('btn-ghost btn-sm','◀',()=>go(step(-1))));
+  const mid=dv('row gap8');mid.style.justifyContent='center';
+  if(key!==tk)mid.appendChild(bt('btn-ac btn-sm',t('diary-today'),()=>go(tk)));
+  nav.appendChild(mid);
+  const nx=bt('btn-ghost btn-sm','▶',()=>go(step(1)));
+  if(key>=tk){nx.disabled=true;nx.style.opacity='.3';}   // never past today
+  nav.appendChild(nx);
+  wrap.appendChild(nav);
+  body.appendChild(renderDayPanel());
+  wrap.appendChild(body);
+
+  // Every entry, newest first; the one on screen is marked.
+  const days=Object.keys(STATE.diary||{}).filter(k=>(STATE.diary[k]||'').trim()).sort().reverse();
+  const card=dv('card mt12');
+  const h=dv('rowb mb10');
+  h.appendChild(sp('ctit',t('diary-all')));
+  h.appendChild(sp('xs dimmer',String(days.length)));
+  card.appendChild(h);
+  if(!days.length)card.appendChild(dv('sm dimmer',t('diary-none')));
+  const LIMIT=30,shown=STATE.diaryAll?days:days.slice(0,LIMIT);
+  const lang=STATE.lang==='es'?'es-MX':'en-US';
+  const box=dv('s6');
+  shown.forEach(k=>{
+    const txt=STATE.diary[k];
+    const title=noteTitle(txt)||noteBody(txt).split('\n').map(l=>l.trim()).find(Boolean)||t('day-untitled');
+    const row=dv('row gap8');
+    row.style.cssText='background:var(--sur2);border:1px solid '+(k===key?'var(--acb)':'var(--b1)')+';border-radius:8px;padding:7px 10px;cursor:pointer;align-items:baseline';
+    row.appendChild(sp('xs dimmer mo',new Date(k+'T12:00:00').toLocaleDateString(lang,{day:'numeric',month:'short',year:'2-digit'})));
+    const tt=sp('sm f1',title);tt.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0';
+    row.appendChild(tt);
+    row.onclick=()=>go(k);
+    box.appendChild(row);
+  });
+  card.appendChild(box);
+  if(!STATE.diaryAll&&days.length>LIMIT){
+    const more=bt('btn-ghost btn-sm mt8',`${t('diary-more')} (${days.length})`,()=>{STATE.diaryAll=true;render();});
+    card.appendChild(more);
+  }
+  wrap.appendChild(card);
   return wrap;
 }
 
