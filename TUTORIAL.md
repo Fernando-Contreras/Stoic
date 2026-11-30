@@ -8,6 +8,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 `tocar` = hay que presionar justo lo resaltado · `formulario` = vive dentro del formulario de nueva tarea (Atrás recorre solo esos pasos).
 
 **Reglas que conviene recordar**
+- Pestañas: Plan · Puntaje · Estadísticas · Diario. El calendario del mes, la nota de cada día y Editar Historial viven en Diario.
 - Parte 1 se lanza sola con una cuenta nueva o invitado. Al terminar (o al saltarla) queda todo abierto y se prenden los tours.
 - Los tours salen la primera vez que se toca cada lugar. Saltar un tour lo cuenta como visto. Se pueden apagar desde el 🎓 (dentro de 🏛️ Stoic).
 - La primera tarea (💧💧💧 / nota «Tomar agua») se repite cada 8 h: al detener su ⏱ se marca hecha sola. Por eso `colour` cambia de texto (alt) y `tick` se salta.
@@ -57,7 +58,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 | Cronómetro `sw` | Al tocar algo dentro de la tarjeta del Cronómetro | swGo, swStop, swAdd, swPick |
 | Estadísticas `stats` | Al abrir Estadísticas | balance, stats, tlCard, tlRow, tlEntry, statsIn |
 | Metas `goals` | Al abrir tus Metas | goalAdd, goalGo, stepPlus, stepType, stepGo, goalBack, goalLink, goalPick, goalDone, goalHow |
-| Diario `diary` | Al abrir la nota de un día | diary, dTitle, dTpl, dSaved, dHist, dHistIn |
+| Diario `diary` | Al abrir la pestaña Diario | month, diary, dTitle, dTpl, dSaved, dHist, dHistIn |
 | Tu semana `week` | Al abrir 📊 Tu semana | weekIn |
 | Cuadrantes `quad` | Al elegir ✜ cuadrantes | quadIn, quadPlus, fQuad, quadAdd, quadEnd (crea una tarea nueva con cuadrante) |
 | Formulario completo `form` | Al abrir ＋ después de la parte 1 | fNlp, fNlpGo, fQuad, fTags, fRep, fMorn, fAdd |
