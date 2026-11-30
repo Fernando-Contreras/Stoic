@@ -2364,7 +2364,7 @@ en:{
   'sel-morning':'Morning','sel-unmorning':'Not morning','sel-done':'Complete','sel-undone':'Mark as not done','sel-repeat':'🔁 Repeat…','sel-repeat-done':'{r} applied to {n}','sel-undo':'Undo',
   'sel-nest':'Nest under…','sel-nest-ask':'Nest them under which task? Type a few letters of its name:',
   'sel-nest-none':'No task found matching {q}.','sel-nest-some':'{n} could not be nested: a task with subtasks of its own cannot become one.',
-  'sel-tag-add':'+ tag','sel-goal-add':'🎯 In service of…',
+  'sel-tag-del':'Remove tag','sel-tag-add':'+ tag','sel-goal-add':'🎯 In service of…',
   'edit-tap-out':'Tap anywhere off it to keep changes · Esc to discard',
   'rem-morning':'Morning routine',
   'rem-bin-h':'Deleted','rem-bin-kids':'subtasks','rem-bin-undo':'Put it back',
@@ -2747,7 +2747,7 @@ es:{
   'sel-morning':'Rutina','sel-unmorning':'Quitar rutina','sel-done':'Completar','sel-undone':'Marcar como no hechas','sel-repeat':'🔁 Repetir…','sel-repeat-done':'{r}: aplicado a {n}','sel-undo':'Deshacer',
   'sel-nest':'Anidar en…','sel-nest-ask':'¿Dentro de qué tarea? Escribe unas letras de su nombre:',
   'sel-nest-none':'No encontré ninguna tarea que coincida con {q}.','sel-nest-some':'{n} no se pudieron anidar: una tarea que ya tiene subtareas no puede volverse una.',
-  'sel-tag-add':'+ etiqueta','sel-goal-add':'🎯 Al servicio de…',
+  'sel-tag-del':'Quitar etiqueta','sel-tag-add':'+ etiqueta','sel-goal-add':'🎯 Al servicio de…',
   'edit-tap-out':'Toca fuera para guardar · Esc descarta',
   'rem-morning':'Rutina matutina',
   'rem-bin-h':'Eliminadas','rem-bin-kids':'subtareas','rem-bin-undo':'Devolver a la lista',
@@ -9234,8 +9234,7 @@ function renderBulkBar(visibleIds,redraw){
 
     /* Tag every one of them. The list offers the tags already in use so the
        same one is not spelled two ways; a tag not on the list is simply new.
-       No bulk un-tag: a chip per tag across a mixed selection is the mess this
-       is meant to keep out — drop a tag from a single task's own editor. */
+       Taking one off is a single list too, of only the tags the selection actually has. */
     const dl=document.createElement('datalist');dl.id='sel-tags-dl';
     allTags().forEach(tg=>{const o=document.createElement('option');o.value=tg;dl.appendChild(o);});
     bar.appendChild(dl);
@@ -9248,6 +9247,17 @@ function renderBulkBar(visibleIds,redraw){
     };
     ti.onkeydown=e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();addTag();}};
     bar.appendChild(ti);
+
+    const worn=[...new Set(topRows.flatMap(r=>tagsOf(r)))];
+    if(worn.length){
+      const xi=sk('',[['',t('sel-tag-del')],...worn.map(tg=>[tg,tg])],'');
+      xi.style.cssText='flex:0 0 150px';xi.dataset.sel='untag';
+      xi.onchange=()=>{
+        const v=xi.value;if(!v)return;
+        snapshot();bulkApply(r=>tagsOf(r).includes(v)?{tags:tagsOf(r).filter(x=>x!==v)}:null,rd);
+      };
+      bar.appendChild(xi);
+    }
 
     /* Point them all at a big goal — one at a time, added to whatever each
        task already serves. Unpick from a task's own editor or the goals
