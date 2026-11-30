@@ -726,9 +726,10 @@ html.zoomed *{touch-action:auto!important}
     padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));
     gap:6px;box-shadow:0 -8px 24px rgba(0,0,0,.30);
   }
-  /* Three tabs, one line each: "Estadísticas" is long, so the side room goes. */
+  /* Four tabs, one line each. They are not the same width: "Estadísticas" takes what it needs. */
   .tabbar button{padding:11px 4px;font-size:14px;border-radius:10px;white-space:nowrap;min-width:0}
-  @media (max-width:360px){.tabbar button{padding:11px 2px;font-size:12.5px}}
+  @media (max-width:480px){.tabbar{gap:3px;padding-left:4px;padding-right:4px}.tabbar button{padding:11px 2px;font-size:12.5px;flex:1 1 auto!important}}
+  @media (max-width:360px){.tabbar button{font-size:11.5px}}
   /* The bar is full width down here; the band behind it would only be a
      second background over the same pixels. */
   .tabbar::before{display:none}
@@ -1147,17 +1148,18 @@ const TUT_STAGES={
   ],
   3:[
     {id:'hi3',     manual:true,                             text:'tut3-hi'},
-    {id:'month',   tab:'score', target:'[data-tut="month-cal"]',  text:'tut3-cal',   manual:true, auto:()=>STATE.calSel,
+    {id:'toDiary', target:'[data-tut="tab-diary"]',         text:'tut3-todiary', latch:true, done:()=>STATE.tab==='diary'},
+    {id:'month',   tab:'diary', target:'[data-tut="month-cal"]',  text:'tut3-cal',   manual:true, auto:()=>STATE.calSel,
                    enter:()=>{STATE.calSel=null;render();}},
     // The note for real: open it, give the day a title, see the template, leave it saved.
-    {id:'diary',   tab:'score', target:'[data-tut="note-add"]', text:'tut3-diary', latch:true, enter:tutCalDay, show:tutCalDay,
+    {id:'diary',   tab:'diary', target:'[data-tut="note-add"]', text:'tut3-diary', latch:true, enter:tutCalDay, show:tutCalDay,
                    done:()=>!!document.querySelector('.diary-wrap')},
-    {id:'dTitle',  tab:'score', target:'[data-tut="diary-title"]', soft:true, manual:true, latch:true, text:'tut3-dtitle', keep:tutDiaryOpen, show:tutDiaryBack,
+    {id:'dTitle',  tab:'diary', target:'[data-tut="diary-title"]', soft:true, manual:true, latch:true, text:'tut3-dtitle', keep:tutDiaryOpen, show:tutDiaryBack,
                    enter:tutFocus('[data-tut="diary-title"]'), done:()=>tutFilled('diary-title')},
-    {id:'dTpl',    tab:'score', target:'.diary-area', soft:true, manual:true, text:'tut3-dtpl', keep:tutDiaryOpen, show:tutDiaryBack,
+    {id:'dTpl',    tab:'diary', target:'.diary-area', soft:true, manual:true, text:'tut3-dtpl', keep:tutDiaryOpen, show:tutDiaryBack,
                    after:tutDiaryClose},
-    {id:'dSaved',  tab:'score', target:'[data-tut="note-add"]', manual:true, free:true, text:'tut3-dsaved', show:tutDiaryAway, after:tutDiaryClose},
-    {id:'dHist',   tab:'score', target:'[data-tut="hist-edit"]', press:true, text:'tut3-dhist', enter:tutHistDay},
+    {id:'dSaved',  tab:'diary', target:'[data-tut="note-add"]', manual:true, free:true, text:'tut3-dsaved', show:tutDiaryAway, after:tutDiaryClose},
+    {id:'dHist',   tab:'diary', target:'[data-tut="hist-edit"]', press:true, text:'tut3-dhist', enter:tutHistDay},
     {id:'dHistIn', target:'[data-tut="hist-panel"]', win:'histDay', open:tutYesterday, text:'tut3-dhistin', manual:true, free:true, after:tutClose('histDay')},
     {id:'toStats', target:'[data-tut="tab-stats"]',         text:'tut3-tostats', latch:true, done:()=>STATE.tab==='stats'},
     {id:'balance', tab:'stats', target:'[data-tut="balance"]',    text:'tut3-balance', manual:true, free:true},
@@ -1227,7 +1229,7 @@ const TOURS={
   sw:{ids:['swGo','swStop','swAdd','swPick'],when:()=>!!TUT.poked.sw},
   stats:{ids:['balance','stats','tlCard','tlRow','tlEntry','statsIn'],when:()=>STATE.tab==='stats'},
   goals:{ids:['goalAdd','goalGo','stepPlus','stepType','stepGo','goalBack','goalLink','goalPick','goalDone','goalHow'],when:()=>!!STATE.showGoals},
-  diary:{ids:['diary','dTitle','dTpl','dSaved','dHist','dHistIn'],when:()=>STATE.tab==='score'&&!!STATE.calSel},
+  diary:{ids:['diary','dTitle','dTpl','dSaved','dHist','dHistIn'],when:()=>STATE.tab==='diary'&&!!STATE.calSel},
   week:{ids:['weekIn'],when:()=>!!STATE.showWeek},
   quad:{custom:[
       {id:'quadIn',tab:'plan',target:'[data-tut="list-card"]',manual:true,free:true,text:'tour-quad-1'},
@@ -1369,7 +1371,7 @@ function tutMarkDone(stages){
 const TUT_WINDOWS=['showGoals','showWeek','showCal','showStatsDetail','showRewards','histDay'];
 // The page each is drawn on. Opened from the other one it stays open unseen, and turns up
 // on top of whatever comes next when the page changes.
-const TUT_WIN_TAB={showGoals:'plan',showWeek:'plan',showCal:'plan',showStatsDetail:'stats',showRewards:'score',histDay:'score'};
+const TUT_WIN_TAB={showGoals:'plan',showWeek:'plan',showCal:'plan',showStatsDetail:'stats',showRewards:'score',histDay:'diary'};
 function tutCloseAll(){
   _addFormDirty=null;
   STATE.showAddForm=false;STATE.editingRem=null;STATE.selecting=false;STATE.addPrefill=null;STATE.calDay=null;STATE.swPick=false;
@@ -2449,7 +2451,7 @@ en:{
   'cloud-active':'☁️ Cloud sync active — data syncs across devices.',
   'guest-only':'Guest mode only — no Supabase credentials found.',
   'daily-tracker':'daily habit tracker · by JuanFer',
-  'tab-plan':'Plan','tab-score':'Score','tab-diary':'Diary','tab-stats':'Stats','diary-all':'Entries','diary-today':'Today','diary-more':'Show all','diary-none':'No entries yet. Write the first one above.','made-by':'Stoic · Made by JuanFer',
+  'tab-plan':'Plan','tab-score':'Score','tab-diary':'Diary','tab-stats':'Stats','diary-all':'Entries','diary-more':'Show all','diary-none':'No entries yet. Pick a day and write the first one.','made-by':'Stoic · Made by JuanFer',
   'rem-title':'Reminders','rem-new':'New reminder','rem-what':'What needs doing?',
   'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-part':'Part {n} of {of}','tut-skip-q':'What would you like?','tut-skip-part':'Skip this part','tut-skip-all':'I already know Stoic: show everything','tut-back':'Back to the tutorial','tut-skipped':'Everything is open. The tutorial is under 🏛️ Stoic.','tut-replay':'Tutorial','tut-replay-note':'This is a replay: Next moves on without creating anything.','tut-done-replay':'Done. Replay it under 🏛️ Stoic.','tut-done-real':'Done. Replay it under 🏛️ Stoic.','tut-paused':'Paused. Come back from 🏛️ Stoic.','tut-prev':'← Back','tut-got-it':'Got it',
   'tut-later':'Tomorrow','tut-go-on':'Go on','tut-later-toast':'Until tomorrow. Cannot wait? Tap 🏛️ Stoic, then 🎓.','tut-wait':'There is more in Stoic: tomorrow, or now.','tut-wait-all':'Show everything',
@@ -2523,7 +2525,7 @@ en:{
   'tut3-dtitle':'Give the day a title, or press Next.',
   'tut3-dtpl':'This template is optional: answer what you like, or delete it.',
   'tut3-dsaved':'It saves when you tap outside. Tap it to edit.',
-  'tut3-stats':'All you have earned, in one number.','tut3-tostats':'Looking back has its own tab. Tap 📊 Stats.',
+  'tut3-stats':'All you have earned, in one number.','tut3-todiary':'Your calendar and your notes have their own tab. Tap 📓 Diary.','tut3-tostats':'Looking back has its own tab. Tap 📊 Stats.',
   'tut3-statsin':'Records, charts and runs. They fill up over the days.',
   'tut3-wk':'📊 compares your weeks. Tap it.',
   'tut3-wkin':'Your week against the one before. The arrows show what went up or down. Up top you switch weeks.',
@@ -2832,7 +2834,7 @@ es:{
   'cloud-active':'☁️ Sincronización activa — datos entre dispositivos.',
   'guest-only':'Solo modo invitado — sin credenciales Supabase.',
   'daily-tracker':'rastreador diario · por JuanFer',
-  'tab-plan':'Plan','tab-score':'Puntaje','tab-diary':'Diario','tab-stats':'Estadísticas','diary-all':'Entradas','diary-today':'Hoy','diary-more':'Ver todas','diary-none':'Aún no hay entradas. Escribe la primera arriba.','made-by':'Stoic · Hecho por JuanFer',
+  'tab-plan':'Plan','tab-score':'Puntaje','tab-diary':'Diario','tab-stats':'Estadísticas','diary-all':'Entradas','diary-more':'Ver todas','diary-none':'Aún no hay entradas. Elige un día y escribe la primera.','made-by':'Stoic · Hecho por JuanFer',
   'rem-title':'Recordatorios','rem-new':'Nuevo recordatorio','rem-what':'¿Qué hay que hacer?',
   'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-part':'Parte {n} de {of}','tut-skip-q':'¿Qué prefieres?','tut-skip-part':'Saltar esta parte','tut-skip-all':'Ya sé usar Stoic: mostrar todo','tut-back':'Volver al tutorial','tut-skipped':'Ya está todo abierto. El tutorial está en 🏛️ Stoic.','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: Siguiente avanza sin crear nada.','tut-done-replay':'Listo. Puedes repetirlo en 🏛️ Stoic.','tut-done-real':'Listo. Puedes repetirlo en 🏛️ Stoic.','tut-paused':'En pausa. Vuelve desde 🏛️ Stoic.','tut-prev':'← Atrás','tut-got-it':'Entendido',
   'tut-later':'Mañana','tut-go-on':'Seguir','tut-later-toast':'Hasta mañana. ¿No aguantas? Toca 🏛️ Stoic y 🎓.','tut-wait':'Hay más en Stoic: mañana, o ahorita.','tut-wait-all':'Mostrar todo',
@@ -2906,7 +2908,7 @@ es:{
   'tut3-dtitle':'Ponle título al día, o dale Siguiente.',
   'tut3-dtpl':'Esta plantilla es opcional: contesta lo que quieras, o bórrala.',
   'tut3-dsaved':'Se guarda al tocar afuera. Tócala para editarla.',
-  'tut3-stats':'Todo lo que has ganado, en un número.','tut3-tostats':'Ver cómo vas tiene su propia pestaña. Toca 📊 Estadísticas.',
+  'tut3-stats':'Todo lo que has ganado, en un número.','tut3-todiary':'Tu calendario y tus notas tienen su pestaña. Toca 📓 Diario.','tut3-tostats':'Ver cómo vas tiene su propia pestaña. Toca 📊 Estadísticas.',
   'tut3-statsin':'Récords, gráficas y rachas. Se llenan con los días.',
   'tut3-wk':'📊 compara tus semanas. Tócalo.',
   'tut3-wkin':'Tu semana contra la anterior. Las flechas dicen qué subió o bajó. Arriba cambias de semana.',
@@ -11030,8 +11032,8 @@ function renderApp(){
      tab is where you go to act, and "5/35" made you subtract. All done reads ✓. */
   [['plan',`📋 ${t('tab-plan')}`,st.total?(st.total-st.done>0?String(st.total-st.done):'✓'):''],
    ['score',`🏆 ${t('tab-score')}`,''],
-   ['diary',`📓 ${t('tab-diary')}`,''],
-   ['stats',`📊 ${t('tab-stats')}`,'']].forEach(([id,label,badge])=>{
+   ['stats',`📊 ${t('tab-stats')}`,''],
+   ['diary',`📓 ${t('tab-diary')}`,'']].forEach(([id,label,badge])=>{
     const active=STATE.tab===id;
     const b=bt(active?'btn-ac btn-sm f1':'btn-sm f1',label+(badge?`  ${badge}`:''),()=>{
       if(active){
@@ -11045,6 +11047,7 @@ function renderApp(){
         return;
       }
       _tabScroll[STATE.tab]=window.scrollY;
+      if(id==='diary'&&!STATE.calSel)STATE.calSel=todayKey();   // opens on today
       STATE.tab=id;localStorage.setItem('st_tab',id);render();
       requestAnimationFrame(()=>window.scrollTo(0,_tabScroll[id]||0));
     });
@@ -11066,6 +11069,8 @@ function renderApp(){
   if(STATE.tab==='diary'){
     wrap.appendChild(renderDiaryTab());
     wrap.appendChild(dv('xs dimmer ctr mt16 mb16',t('made-by')));
+    if(STATE.dayDetail)wrap.appendChild(renderDayDetailModal(STATE.dayDetail));
+    if(STATE.histDay)wrap.appendChild(renderHistModal(STATE.histDay));
     return wrap;
   }
   if(STATE.tab==='stats'){
@@ -11101,13 +11106,21 @@ function renderApp(){
   grid.appendChild(gate(renderPenCard(sk_,sc.status),'rewards'));
   wrap.appendChild(grid);
   wrap.appendChild(gate(renderStreaks(sk_),'streaks'));
-  /* Calendar on the left, the picked day on the right — its score, its note,
-     and the ✏ that opens its numbers over the page. */
-  const ch=dv('g2 mt12');
+  if(STATE.dayDetail)wrap.appendChild(renderDayDetailModal(STATE.dayDetail));
+  if(STATE.histDay)wrap.appendChild(renderHistModal(STATE.histDay));
+  return wrap;
+}
+
+/* ═══ DIARY TAB ═══
+   The month calendar lives here: on its left, and the picked day on its right — its score, its
+   note, and the ✏ that edits its numbers. Below, every entry ever written. */
+function renderDiaryTab(){
+  const wrap=dv('');
+  const ch=dv('g2 mt4');
   const panel=dv('');
-  const drawPanel=()=>{
-    // A note being typed is written before its editor is torn down, so moving
-    // to another day cannot eat the last words.
+  const list=dv('');
+  // A note being typed is written before its editor is torn down, so moving to another day cannot eat the last words.
+  const keep=()=>{
     const ta=panel.querySelector('.diary-area');
     if(ta&&ta.dataset.dirty){
       const v=diaryValue(panel);
@@ -11115,56 +11128,23 @@ function renderApp(){
       S.set(K.DIARY,STATE.diary);
       SB.push(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});
     }
-    // Picking a different day (or none) is leaving this one's editor on
-    // purpose — STATE.diaryOpen should not reopen it next time this day
-    // happens to be the one on screen again.
+  };
+  const drawPanel=()=>{
+    keep();
+    // Picking a different day (or none) is leaving this one's editor on purpose.
     if(STATE.diaryOpen&&STATE.diaryOpen!==STATE.calSel)STATE.diaryOpen=null;
     panel.innerHTML='';panel.appendChild(renderDayPanel());
+    drawList();
   };
-  ch.appendChild(renderCalendar(drawPanel));ch.appendChild(gate(panel,'diary'));drawPanel();
-  if(!featureOn('diary'))ch.style.gridTemplateColumns='1fr';     // the calendar alone, until the diary is unlocked
-  wrap.appendChild(gate(ch,'monthCal'));
-  if(STATE.dayDetail)wrap.appendChild(renderDayDetailModal(STATE.dayDetail));
-  if(STATE.histDay)wrap.appendChild(renderHistModal(STATE.histDay));
-  return wrap;
-}
-
-/* ═══ DIARY TAB ═══
-   The diary on a tab of its own: the day being read or written (today to start with), a step to
-   the day before and after, and every entry ever written below it. The panel is the very one the
-   calendar opens on Score — renderDayPanel — so a note, its summary fold and its editor behave
-   exactly the same in both places. */
-function renderDiaryTab(){
-  const wrap=dv('');
-  const tk=todayKey();
-  if(!STATE.calSel)STATE.calSel=tk;
-  const key=STATE.calSel;
-  const body=dv('');
-  // A note being typed is written before the page moves, so stepping to another day cannot eat the last words.
   const go=k=>{
-    const ta=body.querySelector('.diary-area');
-    if(ta&&ta.dataset.dirty){
-      const v=diaryValue(body);
-      if(v.trim())STATE.diary[ta.dataset.day]=v; else delete STATE.diary[ta.dataset.day];
-      S.set(K.DIARY,STATE.diary);
-      SB.push(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});
-    }
+    keep();
     if(STATE.diaryOpen&&STATE.diaryOpen!==k)STATE.diaryOpen=null;
-    STATE.calSel=k;render();window.scrollTo({top:0,behavior:'smooth'});
+    STATE.calSel=k;STATE.calYM={y:+k.slice(0,4),m:+k.slice(5,7)-1};
+    render();window.scrollTo({top:0,behavior:'smooth'});
   };
-  const step=n=>{const d=new Date(key+'T12:00:00');d.setDate(d.getDate()+n);return isoDate(d);};
-  const nav=dv('rowb gap8 mt4 mb8');
-  nav.appendChild(bt('btn-ghost btn-sm','◀',()=>go(step(-1))));
-  const mid=dv('row gap8');mid.style.justifyContent='center';
-  if(key!==tk)mid.appendChild(bt('btn-ac btn-sm',t('diary-today'),()=>go(tk)));
-  nav.appendChild(mid);
-  const nx=bt('btn-ghost btn-sm','▶',()=>go(step(1)));
-  if(key>=tk){nx.disabled=true;nx.style.opacity='.3';}   // never past today
-  nav.appendChild(nx);
-  wrap.appendChild(nav);
-  body.appendChild(renderDayPanel());
-  wrap.appendChild(body);
-
+  const drawList=()=>{
+  list.innerHTML='';
+  const key=STATE.calSel;
   // Every entry, newest first; the one on screen is marked.
   const days=Object.keys(STATE.diary||{}).filter(k=>(STATE.diary[k]||'').trim()).sort().reverse();
   const card=dv('card mt12');
@@ -11192,7 +11172,12 @@ function renderDiaryTab(){
     const more=bt('btn-ghost btn-sm mt8',`${t('diary-more')} (${days.length})`,()=>{STATE.diaryAll=true;render();});
     card.appendChild(more);
   }
-  wrap.appendChild(card);
+  list.appendChild(card);
+  };
+  ch.appendChild(renderCalendar(drawPanel));ch.appendChild(panel);
+  wrap.appendChild(ch);
+  wrap.appendChild(list);
+  drawPanel();
   return wrap;
 }
 
