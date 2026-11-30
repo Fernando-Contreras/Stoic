@@ -10082,6 +10082,7 @@ function enforcePomodoroFloor(){
 function ovlScrollers(ov){
   return [ov,...ov.querySelectorAll('*')].filter(e=>{const o=getComputedStyle(e).overflowY;return o==='auto'||o==='scroll';});
 }
+let _ovlLang=null;   // the language the pop-ups on screen were drawn in
 function holdScroll(el){
   const ov=el&&el.closest&&el.closest('.ovl');
   if(!ov)return;
@@ -10129,10 +10130,13 @@ function render(){
   /* The same goes for every other window: a pop-up drawn again because a timer
      started or a box was ticked behind it is the same pop-up, not a new one. */
   const ovlSig=o=>{const p=o.firstElementChild;return (p?p.className+'|'+(p.dataset.tut||''):'')+'|'+((o.querySelector('.ctit')||{}).textContent||'');};
-  const seenOvl=new Set([...root.querySelectorAll('.ovl')].map(ovlSig));
+  // A change of language rewrites every title, so then a pop-up is told apart by its place instead.
+  const relang=_ovlLang!==null&&_ovlLang!==STATE.lang;_ovlLang=STATE.lang;
+  const ovlKey=(o,i)=>relang?i:ovlSig(o);
+  const seenOvl=new Set([...root.querySelectorAll('.ovl')].map(ovlKey));
   // Every open pop-up keeps its place when the page is drawn again.
   const ovlTop=new Map();
-  root.querySelectorAll('.ovl').forEach(o=>{const t_=ovlScrollers(o).map(e=>e.scrollTop);if(t_.some(Boolean))ovlTop.set(ovlSig(o),t_);});
+  root.querySelectorAll('.ovl').forEach((o,i)=>{const t_=ovlScrollers(o).map(e=>e.scrollTop);if(t_.some(Boolean))ovlTop.set(ovlKey(o,i),t_);});
   root.innerHTML='';
   if(STATE.recovery){root.appendChild(renderRecovery());return;}
   if(!STATE.authed){root.appendChild(renderLogin());return;}
@@ -10141,8 +10145,9 @@ function render(){
   if(STATE.tab==='diary'&&!featureOn('diary'))STATE.tab=featureOn('tabScore')?'score':'plan';
   if(STATE.tab==='stats'&&!featureOn('tabStats'))STATE.tab=featureOn('tabScore')?'score':'plan';
   root.appendChild(renderApp());
-  if(ovlTop.size)root.querySelectorAll('.ovl').forEach(o=>{const t_=ovlTop.get(ovlSig(o));if(t_)ovlScrollers(o).forEach((e,i)=>{if(t_[i])e.scrollTop=t_[i];});});
-  if(seenOvl.size)root.querySelectorAll('.ovl.fi').forEach(o=>{if(seenOvl.has(ovlSig(o)))o.classList.remove('fi');});
+  if(ovlTop.size)root.querySelectorAll('.ovl').forEach((o,i)=>{const t_=ovlTop.get(ovlKey(o,i));if(t_)ovlScrollers(o).forEach((e,i)=>{if(t_[i])e.scrollTop=t_[i];});});
+  // Nothing in a pop-up already open fades in again, neither the window nor what is inside it.
+  if(seenOvl.size)root.querySelectorAll('.ovl').forEach((o,i)=>{if(seenOvl.has(ovlKey(o,i)))[o,...o.querySelectorAll('.fi')].forEach(e=>e.classList.remove('fi'));});
   applyFeatureGates(root);
   tutTick();
   checkMilestone();
