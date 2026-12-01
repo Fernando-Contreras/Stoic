@@ -3994,6 +3994,20 @@ function rescueSnapshot(why){
     S.set('st_rescue',list.slice(0,3));
   }catch(e){}
 }
+// Do two copies of one day tell different stories? (The numbers a person typed, not the bookkeeping.)
+function rescueDiffers(a,b){
+  const f=d=>[d.completedTasks||0,d.pomodoros||0,d.workDuration||0,d.sleepDuration||0,d.napDuration||0,(d.penalties||[]).length].join('|');
+  return f(a)!==f(b);
+}
+// The last forty days that were replaced by a different copy, newest first (st_rescue_days, in the backup file).
+function rescueDay(entry){
+  try{
+    const list=S.get('st_rescue_days',[])||[];
+    if(list.some(x=>x.date===entry.date&&x._ts===entry._ts))return;
+    list.unshift({...entry,_rescuedAt:CLOCK.now()});
+    S.set('st_rescue_days',list.slice(0,40));
+  }catch(e){}
+}
 function applyRemote(remote){
   /* ── SYNC PHILOSOPHY ──────────────────────────────────────────────
      Supabase is the SINGLE source of truth.
@@ -4082,6 +4096,8 @@ function applyRemote(remote){
     remote.history.forEach(re=>{
       const le=localMap.get(re.date);
       if(!le||(re._ts||0)>(le._ts||0)){
+        // A day this device had, about to be replaced by one that says different numbers: keep the one that goes.
+        if(le&&!le._gap&&rescueDiffers(le,re))rescueDay(le);
         localMap.set(re.date,{...re});
         hChanged=true;
       }
@@ -9756,7 +9772,7 @@ function renderReminderRow(r,tk,opts){
    what stays out, so a key added tomorrow (a session token, say) can never travel by being forgotten.
    The session lives in AUTH_TOKEN / REFRESH_TOKEN and stays on the device. */
 const BACKUP_KEYS=['st_hist','st_today','st_diary','st_planner','st_streak_ovr','st_theme','st_lang','st_tz','st_view',
-  'st_pomo','st_pomopage','st_milestones','st_flame','st_flagfx','st_tlrange','st_tlflags','st_caldaytags','st_chrange','st_wk_seen','st_tut_hint','st_rescue'];
+  'st_pomo','st_pomopage','st_milestones','st_flame','st_flagfx','st_tlrange','st_tlflags','st_caldaytags','st_chrange','st_wk_seen','st_tut_hint','st_rescue','st_rescue_days'];
 function downloadBackupJson(){
   const dump={};
   BACKUP_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)dump[k]=v;});
