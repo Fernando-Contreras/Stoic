@@ -9728,9 +9728,14 @@ function renderReminderRow(r,tk,opts){
    Plan. It remembers the day it was last made, which is what the nudge reads.
    Note the file holds everything in this browser's storage, sign-in tokens
    included: keep it to yourself. */
+/* What a backup file may hold: the data and the preferences, by name. A list of what goes in and not of
+   what stays out, so a key added tomorrow (a session token, say) can never travel by being forgotten.
+   The session lives in AUTH_TOKEN / REFRESH_TOKEN and stays on the device. */
+const BACKUP_KEYS=['st_hist','st_today','st_diary','st_planner','st_streak_ovr','st_theme','st_lang','st_tz','st_view',
+  'st_pomo','st_pomopage','st_milestones','st_flame','st_flagfx','st_tlrange','st_tlflags','st_caldaytags','st_chrange','st_wk_seen','st_tut_hint'];
 function downloadBackupJson(){
   const dump={};
-  for(const k of Object.keys(localStorage))dump[k]=localStorage.getItem(k);
+  BACKUP_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)dump[k]=v;});
   const blob=new Blob([JSON.stringify(dump,null,2)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -11278,8 +11283,9 @@ function renderDangerZone(){
       // A restore must be exact. Writing the file's keys over the existing ones
       // left anything not present in the file behind, so the result was a blend
       // of two states rather than the file.
-      try{localStorage.clear();}catch{}
-      Object.entries(dump).forEach(([k,v])=>{try{localStorage.setItem(k,v);}catch{}});
+      // Only those keys are cleared and written: the session on this device stays, and tokens inside an
+      // older file are ignored.
+      BACKUP_KEYS.forEach(k=>{try{localStorage.removeItem(k);if(typeof dump[k]==='string')localStorage.setItem(k,dump[k]);}catch{}});
       // The reload right after used to pull from the cloud and merge those days
       // straight back in, quietly undoing the restore. This flag tells the next
       // boot that this file is the truth: push it up instead of pulling down.
