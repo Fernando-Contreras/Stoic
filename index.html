@@ -1887,6 +1887,7 @@ const SB={
   pulledOk:false,
   cloudDays:0,
   blocked:'',
+  lastError:'',   // why the last push did not land, for the person to read
   /* One push at a time. Two in flight at once would each ask "has the cloud
      moved on since I last looked?", and for the second the answer would depend
      on whether the first had landed yet — it would mistake our own write for
@@ -1899,7 +1900,7 @@ const SB={
   async _pushNow(history, today, diary, streakOverrides, opts){
     opts=opts||{};
     if(!this.init()) return;
-    if(!await this.ensureFresh()) return;
+    if(!await this.ensureFresh()){this.status='error';this.blocked='';this.lastError='session';return;}
     if(!opts.force){
       if(!this.pulledOk){this.status='error';this.blocked='never-pulled';return;}
       if((history||[]).length<this.cloudDays){this.status='error';this.blocked='would-shrink';return;}
@@ -1953,9 +1954,9 @@ const SB={
           updated_at: new Date().toISOString()
         })
       });
-      if(!res.ok){const t=await res.text();console.warn('Push failed:',res.status,t);this.status='error';}
-      else {this.status='ok';this.cloudDays=(history||[]).length;this.lastSavedAt=sentAt;}
-    }catch(e){console.warn('Supabase push failed',e);this.status='error';}
+      if(!res.ok){const t=await res.text();console.warn('Push failed:',res.status,t);this.status='error';this.lastError='http '+res.status;}
+      else {this.status='ok';this.lastError='';this.cloudDays=(history||[]).length;this.lastSavedAt=sentAt;}
+    }catch(e){console.warn('Supabase push failed',e);this.status='error';this.lastError='offline';}
   },
   /* The cloud row's saved_at as last seen — from our own push or from a pull.
      Lets the background sync ask a question that costs a few dozen bytes
@@ -2002,15 +2003,15 @@ const SB={
       if(r.status===401&&await this.refresh()){
         r=await fetch(`${this.url}/rest/v1/stoic_data?select=${this.hasPlannerColumn===false?base:base+',planner'}&limit=1`,{headers:this.headers()});
       }
-      if(!r.ok){console.warn('Pull failed:',r.status);this.status='error';return null;}
+      if(!r.ok){console.warn('Pull failed:',r.status);this.status='error';this.lastError='http '+r.status;return null;}
       const rows=await r.json();
-      this.status='ok';
+      this.status='ok';this.lastError='';
       // We have now read the cloud, so pushing is safe and we know its size.
       this.pulledOk=true;
       this.cloudDays=(rows&&rows.length&&Array.isArray(rows[0].history))?rows[0].history.length:0;
       this.lastSavedAt=rows&&rows.length?rows[0].saved_at:null;
       return rows&&rows.length?rows[0]:null;
-    }catch(e){console.warn('Supabase pull failed',e);this.status='error';return null;}
+    }catch(e){console.warn('Supabase pull failed',e);this.status='error';this.lastError='offline';return null;}
   },
   userId(){
     try{
@@ -2365,7 +2366,7 @@ en:{
   'sel-morning':'Morning','sel-unmorning':'Not morning','sel-done':'Complete','sel-undone':'Mark as not done','sel-repeat':'🔁 Repeat…','sel-repeat-done':'{r} applied to {n}','sel-undo':'Undo',
   'sel-nest':'Nest under…','sel-nest-ask':'Nest them under which task? Type a few letters of its name:',
   'sel-nest-none':'No task found matching {q}.','sel-nest-some':'{n} could not be nested: a task with subtasks of its own cannot become one.',
-  'sel-tag-del':'Remove tag','sel-tag-add':'+ tag','sel-goal-add':'🎯 In service of…',
+  'unsent-bar':'Your latest changes are NOT in the cloud. They are only on this device.','unsent-retry':'Retry','why-lbl':'Reason','why-never-pulled':'The cloud could not be read yet.','why-would-shrink':'This device has fewer days than the cloud.','why-cloud-unreadable':'The cloud could not be read.','why-merge-failed':'Could not merge with the cloud copy.','why-session':'Your session expired: sign out and in again.','why-offline':'No internet, or the cloud is not answering.','why-http':'The cloud answered with error {n}.','sel-tag-del':'Remove tag','sel-tag-add':'+ tag','sel-goal-add':'🎯 In service of…',
   'edit-tap-out':'Tap anywhere off it to keep changes · Esc to discard',
   'rem-morning':'Morning routine',
   'rem-bin-h':'Deleted','rem-bin-kids':'subtasks','rem-bin-undo':'Put it back',
@@ -2748,7 +2749,7 @@ es:{
   'sel-morning':'Rutina','sel-unmorning':'Quitar rutina','sel-done':'Completar','sel-undone':'Marcar como no hechas','sel-repeat':'🔁 Repetir…','sel-repeat-done':'{r}: aplicado a {n}','sel-undo':'Deshacer',
   'sel-nest':'Anidar en…','sel-nest-ask':'¿Dentro de qué tarea? Escribe unas letras de su nombre:',
   'sel-nest-none':'No encontré ninguna tarea que coincida con {q}.','sel-nest-some':'{n} no se pudieron anidar: una tarea que ya tiene subtareas no puede volverse una.',
-  'sel-tag-del':'Quitar etiqueta','sel-tag-add':'+ etiqueta','sel-goal-add':'🎯 Al servicio de…',
+  'unsent-bar':'Lo último que hiciste NO está en la nube. Solo está en este aparato.','unsent-retry':'Reintentar','why-lbl':'Motivo','why-never-pulled':'Aún no se ha podido leer la nube.','why-would-shrink':'Este aparato tiene menos días que la nube.','why-cloud-unreadable':'No se pudo leer la nube.','why-merge-failed':'No se pudo juntar con la copia de la nube.','why-session':'Tu sesión venció: sal y vuelve a entrar.','why-offline':'Sin internet, o la nube no responde.','why-http':'La nube respondió con error {n}.','sel-tag-del':'Quitar etiqueta','sel-tag-add':'+ etiqueta','sel-goal-add':'🎯 Al servicio de…',
   'edit-tap-out':'Toca fuera para guardar · Esc descarta',
   'rem-morning':'Rutina matutina',
   'rem-bin-h':'Eliminadas','rem-bin-kids':'subtareas','rem-bin-undo':'Devolver a la lista',
@@ -3957,7 +3958,7 @@ function save(){
      A push blocked by its own guards (never pulled, or would shrink the
      cloud) counts as unsent too: the change is here and nowhere else. */
   SB.push(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides)
-    .then(()=>markUnsent(SB.status!=='ok'))
+    .then(()=>{const was=STATE._unsent;markUnsent(SB.status!=='ok');if(was!==STATE._unsent)_redrawOwed=true;})
     .catch(()=>markUnsent(true));
 }
 
@@ -3983,6 +3984,16 @@ function toggleTheme(){
    highest _ts per day in history). Simple and predictable.
    ══════════════════════════════════════════════════════════ */
 
+/* The last three states this device held just before the cloud's copy was folded over them while it had
+   changes the cloud never received. Nothing reads it; it exists so that whatever a merge gets wrong can
+   still be found in the backup file (st_rescue). */
+function rescueSnapshot(why){
+  try{
+    const list=S.get('st_rescue',[])||[];
+    list.unshift({at:CLOCK.now(),why,today:STATE.today,planner:STATE.planner,pomo:STATE.pomo,hist:(STATE.history||[]).slice(0,3)});
+    S.set('st_rescue',list.slice(0,3));
+  }catch(e){}
+}
 function applyRemote(remote){
   /* ── SYNC PHILOSOPHY ──────────────────────────────────────────────
      Supabase is the SINGLE source of truth.
@@ -4002,7 +4013,14 @@ function applyRemote(remote){
   // TODAY: remote wins if it was pushed more recently than our last push
   if(remote.today){
     const R=remote.today;
-    if(remoteIsNewer){
+    /* saved_at is only this device's memory of the cloud, and it is gone after a reload — so on the first
+       pull of a session the cloud always looked newer, and its older copy of today went over work done here
+       that never reached it (a day of timers and logs on a device whose pushes were failing). What decides
+       it is when the day itself was last changed, which both copies carry: the later change stays. */
+    const localNewer=!!(R._date&&R._date===STATE.today._date&&(STATE.today._ts||0)>(R._ts||0));
+    if(remoteIsNewer&&localNewer)STATE._lastSavedAt=remoteSavedAt;
+    if(remoteIsNewer&&!localNewer){
+      if(STATE._unsent)rescueSnapshot('before-remote');
       /* The settings used to be applied here unconditionally, above this
          check, under the note "settings always sync regardless of who is
          newer". They do not need to ignore it, and ignoring it is what made
@@ -4190,7 +4208,7 @@ function markUnsent(v){
 async function flushUnsent(){
   if(!STATE._unsent)return true;
   await SB.push(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides);
-  if(SB.status==='ok'){markUnsent(false);return true;}
+  if(SB.status==='ok'){markUnsent(false);_redrawOwed=true;return true;}
   return false;
 }
 /* ── Up to date before writing ──
@@ -4225,7 +4243,7 @@ function syncVeil(){
 // One check at a time; every caller waits on the same one. Done, this device is up to date (or offline).
 function bgSync(){
   if(_bgBusy)return _bgBusy;
-  _bgBusy=_bgSync().finally(()=>{_bgBusy=null;_syncCheckedAt=Date.now();syncVeil();});
+  _bgBusy=_bgSync().finally(()=>{_bgBusy=null;_syncCheckedAt=Date.now();syncVeil();if(_redrawOwed&&!isEditing()){_redrawOwed=false;render();}});
   return _bgBusy;
 }
 async function _bgSync(){
@@ -4235,6 +4253,12 @@ async function _bgSync(){
      its pomodoro still lands and rings. A phone in a pocket simply stops, and
      catches up the moment it is opened. */
   try{
+    // Nothing can be sent before the cloud has been read once, and if that first look failed, the sending
+    // below would be refused for good: read it now, folding it in by the same rules.
+    if(!SB.pulledOk){
+      const first=await SB.pull();
+      if(first&&applyRemote(first))_redrawOwed=true;
+    }
     // Ours first, theirs second — never the other way round while we owe a push.
     if(STATE._unsent&&!await flushUnsent())return;
     // Ask whether the cloud copy changed before downloading it. Unchanged,
@@ -9732,7 +9756,7 @@ function renderReminderRow(r,tk,opts){
    what stays out, so a key added tomorrow (a session token, say) can never travel by being forgotten.
    The session lives in AUTH_TOKEN / REFRESH_TOKEN and stays on the device. */
 const BACKUP_KEYS=['st_hist','st_today','st_diary','st_planner','st_streak_ovr','st_theme','st_lang','st_tz','st_view',
-  'st_pomo','st_pomopage','st_milestones','st_flame','st_flagfx','st_tlrange','st_tlflags','st_caldaytags','st_chrange','st_wk_seen','st_tut_hint'];
+  'st_pomo','st_pomopage','st_milestones','st_flame','st_flagfx','st_tlrange','st_tlflags','st_caldaytags','st_chrange','st_wk_seen','st_tut_hint','st_rescue'];
 function downloadBackupJson(){
   const dump={};
   BACKUP_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)dump[k]=v;});
@@ -11028,6 +11052,17 @@ function renderApp(){
 
 
 
+  /* Work that is only on this device, said plainly and with the reason: the small line above was easy to
+     read as "fine" for hours. */
+  if(cloudOn&&STATE._unsent){
+    const ub=dv('card2 sm');
+    ub.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--cr);padding:8px 12px;margin:6px 0 4px';
+    const um=dv('f1');um.appendChild(dv('w6 cr','⚠️ '+t('unsent-bar')));
+    const why=syncWhy();if(why)um.appendChild(dv('xs dimmer',why));
+    ub.appendChild(um);
+    ub.appendChild(bt('btn-ac btn-sm',t('unsent-retry'),async()=>{await bgSync();render();}));
+    wrap.appendChild(ub);
+  }
   if(STATE.showSyncPanel)wrap.appendChild(renderSyncModal());
 
   /* The rules open over whichever tab you are on. They sit here, above the
@@ -14878,6 +14913,14 @@ function renderTZModal(){
 }
 
 /* ═══ CLOUD SYNC — opened from the indicator, over the page ═══ */
+// What stopped the last push, in words.
+function syncWhy(){
+  if(SB.blocked)return t('why-'+SB.blocked);
+  const e=SB.lastError;
+  if(!e)return '';
+  if(e==='session'||e==='offline')return t('why-'+e);
+  return t('why-http').replace('{n}',String(e).replace('http ',''));
+}
 function renderSyncModal(){
   const close=()=>{STATE.showSyncPanel=false;render();};
   const ov=dv('fi');
@@ -14916,6 +14959,7 @@ function renderSyncPanel(){
   const hasToken=!!(localStorage.getItem('AUTH_TOKEN'));
   if(hasToken){
     const info=dv('sm cg mb8');info.textContent=t('logged-in');card.appendChild(info);
+    if(syncWhy()){const w=dv('sm cr mb8');w.textContent=t('why-lbl')+': '+syncWhy();card.appendChild(w);}
     const row=dv('row gap8');
     row.appendChild(bt('btn-ac btn-sm',t('pull-cloud'),async()=>{
       // This is a deliberate FORCE pull: it throws local data away and takes the
