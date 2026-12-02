@@ -13443,20 +13443,24 @@ function balSettle(occ){
 function balDrop(icon,id,from){
   const el=document.createElement('div');el.className='bal-drop';el.textContent=icon;el.setAttribute('aria-hidden','true');
   const size=Math.round(18+Math.random()*8);
-  el.style.cssText='position:fixed;left:0;top:0;z-index:40;pointer-events:none;line-height:1;font-size:'+size+'px';
+  /* Part of the page, not of the glass: they lie where they fell and scroll away with it. One level under
+     the tab bar, so they go behind it instead of over it. */
+  el.style.cssText='position:absolute;left:0;top:0;z-index:39;pointer-events:none;line-height:1;font-size:'+size+'px';
   document.body.appendChild(el);
   // On a phone the tabs sit at the bottom: the floor is on top of them.
   const bar=document.querySelector('.tabbar');
   const under=bar&&getComputedStyle(bar).position==='fixed'?bar.offsetHeight:0;
-  const floor=window.innerHeight-under-size-2-Math.random()*12;
-  const o={el,icon,id,size,x:from.left,y:from.top,rot:0,timer:0,wait:0,back:false};
+  const sx0=window.scrollX,sy0=window.scrollY;
+  const floor=sy0+window.innerHeight-under-size-2-Math.random()*12;
+  const wallR=()=>document.documentElement.clientWidth-size;
+  const o={el,icon,id,size,x:from.left+sx0,y:from.top+sy0,rot:0,timer:0,wait:0,back:false};
   let vx=(Math.random()-.5)*420,vy=-(180+Math.random()*320),spin=(Math.random()-.5)*900,hits=0,last=Date.now();
   o.put=(scale)=>{el.style.transform='translate('+o.x+'px,'+o.y+'px) rotate('+o.rot+'deg) scale('+(scale||1)+')';};
   o.put();
   o.timer=setInterval(()=>{
     const now=Date.now(),dt=Math.min(.05,(now-last)/1000);last=now;
     vy+=1500*dt;o.x+=vx*dt;o.y+=vy*dt;o.rot+=spin*dt;
-    if(o.x<0){o.x=0;vx=-vx;}else if(o.x>window.innerWidth-size){o.x=window.innerWidth-size;vx=-vx;}
+    if(o.x<0){o.x=0;vx=-vx;}else if(o.x>wallR()){o.x=wallR();vx=-vx;}
     if(o.y>=floor){o.y=floor;
       if(++hits>=3||vy<140){o.put();clearInterval(o.timer);return;}
       vy=-vy*.38;vx*=.6;spin*=.5;}
@@ -13482,8 +13486,9 @@ function balReturn(){
         const to=v&&slot>=0&&v.where(o.icon,o.id,slot);
         if(!to){clearInterval(o.timer);o.el.remove();BAL.out.delete(o);seat.fly=false;return;}
         const wob=Math.sin(k*Math.PI*3)*sway*(1-k);
-        o.x=x0+(to.x-o.size/2-x0)*e+wob;
-        o.y=y0+(to.y-o.size/2-y0)*e-Math.sin(k*Math.PI)*60;
+        // The seat is read off the screen, the piece lives on the page: add what has been scrolled.
+        o.x=x0+(to.x+window.scrollX-o.size/2-x0)*e+wob;
+        o.y=y0+(to.y+window.scrollY-o.size/2-y0)*e-Math.sin(k*Math.PI)*60;
         o.rot=r0+(to.rot-r0)*e+wob*.6;
         o.put(1+(to.size/o.size-1)*e);
         if(k>=1){clearInterval(o.timer);o.el.remove();BAL.out.delete(o);seat.fly=false;v.place();}
