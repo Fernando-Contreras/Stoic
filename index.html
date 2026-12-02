@@ -1892,71 +1892,114 @@ const SB={
      moved on since I last looked?", and for the second the answer would depend
      on whether the first had landed yet — it would mistake our own write for
      someone else's. In a line, each asks only after the one before is done. */
-  push(history, today, diary, streakOverrides, opts){
-    const run=()=>this._pushNow(history,today,diary,streakOverrides,opts);
-    this._pq=(this._pq||Promise.resolve()).then(run,run);
-    return this._pq;
+  /* Everything that reads or writes the cloud row goes through one line, one
+     at a time: a push, and the background check's download-and-merge. Two at
+     once could each think the other's write was someone else's, or fold an
+     older copy in over a newer one. */
+  serial(fn){
+    const run=()=>fn();
+    const p=(this._pq||Promise.resolve()).then(run,run);
+    this._pq=p.catch(()=>{});
+    return p;
   },
-  async _pushNow(history, today, diary, streakOverrides, opts){
+  push(history, today, diary, streakOverrides, opts){
+    return this.serial(()=>this._pushNow(opts));
+  },
+  // The row as it goes up — always what this device holds right now.
+  _row(sentAt){
+    return {
+      user_id: this.userId(),
+      history: STATE.history,
+      today: STATE.today,
+      diary: STATE.diary||{},
+      streak_overrides: STATE.streakOverrides||{},
+      // The planner column only if the database has it: an unknown column makes
+      // PostgREST refuse the whole write. The pomodoro rides inside it.
+      ...(SB.hasPlannerColumn?{planner:{...(STATE.planner||{reminders:[]}),pomo:STATE.pomo}}:{}),
+      saved_at: sentAt,
+      updated_at: new Date().toISOString()
+    };
+  },
+  /* Bring in what another device wrote since we last looked, merged with what
+     is here (applyRemote: each side's own changes are kept). False when the
+     cloud could not be read — then nothing is sent; the change stays here,
+     marked unsent, and goes as soon as it can be read. */
+  async _fold(){
+    const remote=await this.pull();
+    if(!remote){this.status='error';this.blocked='cloud-unreadable';return false;}
+    try{if(applyRemote(remote))_redrawOwed=true;}
+    catch(e){console.warn('Folding the cloud copy in failed',e);this.status='error';this.blocked='merge-failed';return false;}
+    // Folded in but not yet on screen; the background poll will not draw it (it sees only our own write).
+    setTimeout(()=>{if(_redrawOwed&&!isEditing()){_redrawOwed=false;render();}},0);
+    return true;
+  },
+  casOk:null,   // false once the conditional write turned out not to work here; plain writes from then on
+  async _pushNow(opts){
     opts=opts||{};
     if(!this.init()) return;
     if(!await this.ensureFresh()){this.status='error';this.blocked='';this.lastError='session';return;}
     if(!opts.force){
       if(!this.pulledOk){this.status='error';this.blocked='never-pulled';return;}
-      if((history||[]).length<this.cloudDays){this.status='error';this.blocked='would-shrink';return;}
-      /* The write below replaces the whole cloud row, so a device that has not
-         looked at the cloud for a while — a phone in a pocket, a tab left in
-         the background, both of which stop polling — would put its old copy of
-         everything over whatever was done elsewhere in the meantime. A timer
-         catching up after two hours is exactly such a write. So first ask
-         whether the cloud has changed since this device last saw it; if it has,
-         read it and fold it in (the planner, the days and the notes by their own
-         rules, the pomodoro count by mergePomoCounts) and send what is left.
-         If it cannot be read, nothing is sent: the change stays here, marked
-         unsent, and goes the moment the cloud can be read. */
+      /* A write replaces the whole cloud row. So first: has the cloud changed
+         since this device last saw it? If it has, read it and merge it in, and
+         send the merge. If we cannot even ask, nothing is sent — sending blind
+         is exactly how an old copy goes over new work. */
       const seen=await this.peek();
-      if(seen&&this.lastSavedAt&&seen!==this.lastSavedAt){
-        const remote=await this.pull();
-        if(!remote){this.status='error';this.blocked='cloud-unreadable';return;}
-        try{
-          if(remote.today&&remote.today._date&&STATE.today&&remote.today._date===STATE.today._date){
-            Object.assign(STATE.today,mergePomoCounts(STATE.today,remote.today));
-            S.set(K.TODAY,STATE.today);
-          }
-          if(applyRemote(remote))_redrawOwed=true;
-        }catch(e){console.warn('Folding the cloud copy in failed',e);this.status='error';this.blocked='merge-failed';return;}
-        history=STATE.history;today=STATE.today;diary=STATE.diary;streakOverrides=STATE.streakOverrides;
-        // What was folded in is on this device now but not yet on screen, and
-        // the background poll will not draw it (it sees only our own write).
-        setTimeout(()=>{if(_redrawOwed&&!isEditing()){_redrawOwed=false;render();}},0);
-      }
+      if(seen===null){this.status='error';this.blocked='cloud-unreadable';this.lastError='offline';return;}
+      if(seen!==undefined&&seen!==this.lastSavedAt){if(!await this._fold())return;}
+      if((STATE.history||[]).length<this.cloudDays){this.status='error';this.blocked='would-shrink';return;}
     }
     this.blocked='';
-    const sentAt=CLOCK.now();
-    try{
-      const res=await fetch(`${this.url}/rest/v1/stoic_data`, {
-        method:'POST',
-        headers:{...this.headers(),'Prefer':'resolution=merge-duplicates,return=minimal'},
-        body:JSON.stringify({
-          user_id: this.userId(),
-          history: history,
-          today: today,
-          diary: diary||{},
-          streak_overrides: streakOverrides||{},
-          // The planner rides inside streak_overrides' sibling column only if the
-          // database has it. Sending an unknown column makes PostgREST reject the
-          // whole write, which would take the rest of the save down with it — so
-          // it is added conditionally, and its absence is reported, never hidden.
-          // The pomodoro rides inside the planner column rather than needing a
-          // second one, so no further database change is required.
-          ...(SB.hasPlannerColumn?{planner:{...(STATE.planner||{reminders:[]}),pomo:STATE.pomo}}:{}),
-          saved_at: sentAt,
-          updated_at: new Date().toISOString()
-        })
-      });
-      if(!res.ok){const t=await res.text();console.warn('Push failed:',res.status,t);this.status='error';this.lastError='http '+res.status;}
-      else {this.status='ok';this.lastError='';this.cloudDays=(history||[]).length;this.lastSavedAt=sentAt;}
-    }catch(e){console.warn('Supabase push failed',e);this.status='error';this.lastError='offline';}
+    /* Written on one condition: that the cloud is still the copy we merged
+       with (saved_at unchanged). If another device got in between the check
+       above and this write, nothing is written; we merge again and retry. A
+       database that cannot answer that (or a third miss in a row) gets the
+       plain write, as before. */
+    for(let attempt=0;attempt<6;attempt++){
+      const sentAt=CLOCK.now();
+      const row=this._row(sentAt);
+      const body=JSON.stringify(row);
+      const base=syncBaseOf(JSON.parse(body));   // what the cloud will hold, taken before anything here can change
+      const cas=!opts.force&&this.lastSavedAt!=null&&this.casOk!==false&&attempt<3;
+      try{
+        if(cas){
+          const uidq=encodeURIComponent(row.user_id||''),atq=encodeURIComponent(this.lastSavedAt);
+          const res=await fetch(`${this.url}/rest/v1/stoic_data?user_id=eq.${uidq}&saved_at=eq.${atq}&select=saved_at`,{
+            method:'PATCH',
+            headers:{...this.headers(),'Prefer':'return=representation'},
+            body
+          });
+          if(res.ok){
+            const rows=await res.json().catch(()=>null);
+            if(Array.isArray(rows)&&rows.length){this._landed(sentAt,base);return;}
+            if(!Array.isArray(rows)){this.casOk=false;continue;}
+            // Nothing matched: either someone else wrote, or the condition cannot match here.
+            const now=await this.peek();
+            if(now===null){this.status='error';this.lastError='offline';return;}
+            if(now===undefined||now===this.lastSavedAt){this.casOk=false;continue;}
+            if(!await this._fold())return;
+            continue;
+          }
+          if(res.status===400||res.status===404||res.status===405||res.status===406){this.casOk=false;continue;}
+          const t=await res.text();console.warn('Push failed:',res.status,t);
+          this.status='error';this.lastError='http '+res.status;return;
+        }
+        const res=await fetch(`${this.url}/rest/v1/stoic_data`, {
+          method:'POST',
+          headers:{...this.headers(),'Prefer':'resolution=merge-duplicates,return=minimal'},
+          body
+        });
+        if(!res.ok){const t=await res.text();console.warn('Push failed:',res.status,t);this.status='error';this.lastError='http '+res.status;return;}
+        this._landed(sentAt,base);return;
+      }catch(e){console.warn('Supabase push failed',e);this.status='error';this.lastError='offline';return;}
+    }
+    this.status='error';this.lastError='offline';
+  },
+  _landed(sentAt,base){
+    this.status='ok';this.lastError='';
+    this.cloudDays=(STATE.history||[]).length;
+    this.lastSavedAt=sentAt;
+    base.at=sentAt;storeSyncBase(base);
   },
   /* The cloud row's saved_at as last seen — from our own push or from a pull.
      Lets the background sync ask a question that costs a few dozen bytes
@@ -3063,7 +3106,7 @@ es:{
   'ej-dur':'ej. 2h30m',
 }};
 function t(k){return T[STATE?.lang||'en']?.[k]??T.en[k]??k}
-function toggleLang(){STATE.lang=STATE.lang==='en'?'es':'en';localStorage.setItem('st_lang',STATE.lang);refresh();SB.push(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});}
+function toggleLang(){STATE.lang=STATE.lang==='en'?'es':'en';localStorage.setItem('st_lang',STATE.lang);commit();refresh();}
 function capFirst(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -3948,7 +3991,11 @@ function save(){
   STATE.today._theme=STATE.theme;
   STATE.today._tzOffset=new Date().getTimezoneOffset();
   const sk=applyStreakOverrides(CALC.streaks(STATE.history,STATE.today));
-  upsertHist(CALC.buildEntry(STATE.today,sk,tk),tk);
+  /* Stamped with when today was last really changed, not with this moment: an
+     automatic save (a timer, the clock) must not make this copy of the day
+     look newer than real work on it elsewhere. */
+  const entry=CALC.buildEntry(STATE.today,sk,tk);entry._ts=STATE.today._ts||0;
+  upsertHist(entry,tk);
   S.set(K.TODAY,STATE.today);
   S.set(K.HIST,STATE.history);
   S.set(K.DIARY,STATE.diary);
@@ -3970,8 +4017,8 @@ function toggleTheme(){
   STATE.theme=STATE.theme==='light'?'dark':'light';
   S.set(K.THEME,STATE.theme);
   applyTheme();
+  commit();
   refresh();
-  SB.push(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});
 }
 
 /* ═══ SYNC — Supabase is the single source of truth ═══
@@ -4008,94 +4055,198 @@ function rescueDay(entry){
     S.set('st_rescue_days',list.slice(0,40));
   }catch(e){}
 }
+/* ═══ MERGING TWO COPIES ═══
+   "Whoever saved last wins" lost work: a phone offline all evening, or a
+   computer that had not looked in a while, wrote its whole copy over things
+   the other device had done. Now each device remembers what the cloud held
+   the last time the two agreed (the base: st_sync_base, kept as small
+   fingerprints, not a second copy of the data). With it, every item can be
+   told apart:
+     - changed only here          → ours stays
+     - changed only there         → theirs comes in
+     - deleted on one side, untouched on the other → it stays deleted
+     - changed on both            → the most recent edit wins
+   So two devices can both add tasks, notes and times, and nothing is lost.
+   Without a base (the first time, or another account) nothing is deleted:
+   both sides are kept, and where they differ the newer one wins. */
+function _sj(v){
+  if(v===null||v===undefined||typeof v!=='object')return JSON.stringify(v===undefined?null:v);
+  if(Array.isArray(v))return '['+v.map(_sj).join(',')+']';
+  return '{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+_sj(v[k])).join(',')+'}';
+}
+// A short fingerprint of a value: equal values, equal fingerprints.
+function _h(v){
+  const s=_sj(v);let h=0x811c9dc5;
+  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+  return (h>>>0).toString(36)+'.'+s.length.toString(36);
+}
+function _isObj(v){return v!==null&&typeof v==='object'&&!Array.isArray(v);}
+function _itemKey(x){
+  if(_isObj(x))return x.id!=null?'i:'+x.id:x.logId!=null?'l:'+x.logId:x.binId!=null?'b:'+x.binId:null;
+  return Array.isArray(x)?null:'v:'+_sj(x);
+}
+function _keyed(a){return Array.isArray(a)&&a.every(x=>_itemKey(x)!==null);}
+function _shape(v){
+  if(_keyed(v)){const a={};v.forEach(x=>{a[_itemKey(x)]=_h(x);});return{h:_h(v),a};}
+  if(_isObj(v)){const o={};Object.keys(v).forEach(k=>{if(v[k]!==undefined)o[k]=_h(v[k]);});return{h:_h(v),o};}
+  return{h:_h(v)};
+}
+function _levelShape(obj,skip){
+  const s={};
+  if(_isObj(obj))Object.keys(obj).forEach(k=>{if(!(skip&&skip.includes(k))&&obj[k]!==undefined)s[k]=_shape(obj[k]);});
+  return s;
+}
+// One value, three copies: ours, theirs, and the base's fingerprint. Returns [kept?, value].
+function _pick3(hasL,L,hasR,R,b,preferR){
+  if(hasL&&hasR){
+    const hl=_h(L),hr=_h(R);
+    if(hl===hr||hr===b)return[true,L];
+    if(hl===b)return[true,R];
+    return[true,preferR()?R:L];
+  }
+  if(hasL)return b!==undefined&&_h(L)===b?[false]:[true,L];
+  if(hasR)return b!==undefined&&_h(R)===b?[false]:[true,R];
+  return[false];
+}
+function _mergeArr(L,R,Ba,newerR){
+  const lm=new Map(),rm=new Map();
+  L.forEach(x=>lm.set(_itemKey(x),x));R.forEach(x=>rm.set(_itemKey(x),x));
+  const seen=new Set(),out=[];
+  (newerR?[...R,...L]:[...L,...R]).forEach(x=>{
+    const k=_itemKey(x);if(seen.has(k))return;seen.add(k);
+    const l=lm.get(k),r=rm.get(k);
+    const pr=()=>{const a=(l&&l._ts)||0,b=(r&&r._ts)||0;return a===b?newerR:b>a;};
+    const [has,v]=_pick3(lm.has(k),l,rm.has(k),r,Ba?Ba[k]:undefined,pr);
+    if(has)out.push(v);
+  });
+  return out;
+}
+function _mergeMap(L,R,Bo,newerR){
+  const out={};
+  new Set([...Object.keys(L||{}),...Object.keys(R||{})]).forEach(k=>{
+    const l=L?L[k]:undefined,r=R?R[k]:undefined;
+    const [has,v]=_pick3(l!==undefined,l,r!==undefined,r,Bo?Bo[k]:undefined,()=>newerR);
+    if(has)out[k]=v;
+  });
+  return out;
+}
+function _mergeLevel(L,R,B,newerR,skip){
+  L=L||{};R=R||{};const out={};
+  new Set([...Object.keys(L),...Object.keys(R)]).forEach(k=>{
+    if(skip&&skip.includes(k))return;
+    const l=L[k],r=R[k],hasL=l!==undefined,hasR=r!==undefined,b=B?B[k]:undefined;
+    if(hasL&&hasR&&_keyed(l)&&_keyed(r)){out[k]=_mergeArr(l,r,b&&b.a,newerR);return;}
+    if(hasL&&hasR&&_isObj(l)&&_isObj(r)){out[k]=_mergeMap(l,r,b&&b.o,newerR);return;}
+    const [has,v]=_pick3(hasL,l,hasR,r,b&&b.h,()=>newerR);
+    if(has)out[k]=v;
+  });
+  return out;
+}
+const K_BASE='st_sync_base';
+// What the cloud held the last time this device and it agreed (for this account), or null.
+function syncBase(){
+  try{const b=JSON.parse(localStorage.getItem(K_BASE)||'null');return b&&b.uid&&b.uid===SB.userId()?b:null;}
+  catch(e){return null;}
+}
+function syncBaseOf(row){
+  const fp=o=>{const m={};Object.keys(o||{}).forEach(k=>{if(o[k]!==undefined)m[k]=_h(o[k]);});return m;};
+  const hist={};(Array.isArray(row.history)?row.history:[]).forEach(d=>{if(d&&d.date)hist[d.date]=_h(d);});
+  return{
+    uid:row.user_id||SB.userId(),at:row.saved_at||0,
+    planner:_isObj(row.planner)?_levelShape(row.planner,['pomo','_ts']):null,
+    today:_isObj(row.today)?{date:row.today._date||'',s:_levelShape(row.today,['_ts'])}:null,
+    hist,diary:_isObj(row.diary)?fp(row.diary):null,ovr:_isObj(row.streak_overrides)?fp(row.streak_overrides):null
+  };
+}
+function storeSyncBase(b){
+  try{localStorage.setItem(K_BASE,JSON.stringify(b));}
+  catch(e){try{localStorage.removeItem(K_BASE);}catch(_){}}   // a stale base is worse than none
+}
+// Today's line in the history, redrawn from today itself (what save() does).
+function refreshTodayEntry(){
+  const tk=todayKey();
+  if(STATE.today._date!==tk)return;
+  const sk=applyStreakOverrides(CALC.streaks(STATE.history,STATE.today));
+  const e=CALC.buildEntry(STATE.today,sk,tk);
+  e._ts=STATE.today._ts||0;
+  upsertHist(e,tk);
+}
 function applyRemote(remote){
-  /* ── SYNC PHILOSOPHY ──────────────────────────────────────────────
-     Supabase is the SINGLE source of truth.
-     Conflict resolution: whoever pushed most recently wins.
-     We use remote.saved_at (set by the pushing device at push time)
-     vs STATE._lastSavedAt (set locally when WE pushed).
-     If remote.saved_at > our last push → remote is newer → take it.
-     No complex per-field merging. Simple. Predictable.
-     ──────────────────────────────────────────────────────────────── */
   if(!remote) return false;
-  let changed=false;
+  const B=syncBase();
+  /* A copy older than one this device already settled with is a reply that
+     crossed our own write on the way: nothing in it is news, and merging it
+     would bring back what was just deleted. */
+  if(B&&(remote.saved_at||0)<(B.at||0))return false;
+  let changed=false,todayChanged=false;
   const tk=todayKey();
   const remoteSavedAt=remote.saved_at||0;
   const localSavedAt=STATE._lastSavedAt||0;
   const remoteIsNewer=remoteSavedAt>localSavedAt;
+  const before=B?null:{p:_h({...(STATE.planner||{}),pomo:undefined,_ts:undefined}),d:_h(STATE.diary||{}),o:_h(STATE.streakOverrides||{}),
+    h:_h((STATE.history||[]).map(d=>d.date))};
 
-  // TODAY: remote wins if it was pushed more recently than our last push
-  if(remote.today){
-    const R=remote.today;
-    /* saved_at is only this device's memory of the cloud, and it is gone after a reload — so on the first
-       pull of a session the cloud always looked newer, and its older copy of today went over work done here
-       that never reached it (a day of timers and logs on a device whose pushes were failing). What decides
-       it is when the day itself was last changed, which both copies carry: the later change stays. */
-    const localNewer=!!(R._date&&R._date===STATE.today._date&&(STATE.today._ts||0)>(R._ts||0));
-    if(remoteIsNewer&&localNewer)STATE._lastSavedAt=remoteSavedAt;
-    if(remoteIsNewer&&!localNewer){
-      if(STATE._unsent)rescueSnapshot('before-remote');
-      /* The settings used to be applied here unconditionally, above this
-         check, under the note "settings always sync regardless of who is
-         newer". They do not need to ignore it, and ignoring it is what made
-         the difficulty buttons bounce back: press one, and a pull already in
-         flight — carrying the copy from before the press — put the old value
-         straight back a moment later, so it took two presses to stick. The
-         view toggles were moved in here for exactly this, one block down,
-         with the same symptom described. The settings belong on this side of
-         the line too. Another device still wins: its push carries a newer
-         saved_at, which is what this check is asking about.
-
-         R._difficulty may still arrive from an old synced record; there is
-         nothing left to apply it to, so it is simply not read any more. */
-      if(R._theme&&R._theme!==STATE.theme){STATE.theme=R._theme;S.set(K.THEME,R._theme);applyTheme();changed=true;}
-      if(R._lang&&R._lang!==STATE.lang){STATE.lang=R._lang;localStorage.setItem('st_lang',R._lang);changed=true;}
-      // The zone travels with the settings so both devices keep the same day.
-      if(R._tz&&R._tz!==appTZ()){STATE.tz=R._tz;localStorage.setItem('st_tz',R._tz);changed=true;}
-      /* How the list is drawn follows you across, but only from a copy that is
-         actually newer. Applied unconditionally, like the settings above, the
-         cloud's older copy overwrote every toggle within seconds of making it:
-         open Done today, and five seconds later it had closed itself again. */
-      if(R._view&&typeof R._view==='object'&&JSON.stringify(R._view)!==JSON.stringify(STATE.view)){
-        STATE.view={...STATE.view,...R._view};S.set('st_view',STATE.view);changed=true;
+  // TODAY
+  if(_isObj(remote.today)){
+    const R=remote.today,L=STATE.today||{};
+    const Rdate=R._date||'',Ldate=L._date||'';
+    if(Rdate&&Ldate&&Rdate<Ldate){
+      // Their today is a day we already moved past: it goes into the history, ours stays.
+      const existingHist=STATE.history.find(h=>h.date===Rdate);
+      if(!existingHist||(R._ts||0)>(existingHist._ts||0)){
+        const sk=CALC.streaks(STATE.history,R);
+        const entry=CALC.buildEntry(R,sk,Rdate);
+        upsertHist(entry,Rdate);
+        changed=true;
       }
-      const Rdate=R._date||'';
-      if(Rdate&&Rdate<tk&&Rdate!==STATE.today._date){
-        // Remote today is from a past date — put it in history
-        const existingHist=STATE.history.find(h=>h.date===Rdate);
-        if(!existingHist||(R._ts||0)>(existingHist._ts||0)){
-          const sk=CALC.streaks(STATE.history,R);
-          const entry=CALC.buildEntry(R,sk,Rdate);
-          upsertHist(entry,Rdate);
-          S.set(K.HIST,STATE.history);
-          changed=true;
-        }
-        // Local today is current date — keep it
+    } else {
+      let merged;
+      if(Rdate&&Ldate&&Rdate>Ldate){
+        // They are already on a later day; ours is kept in the history, and we move on with theirs.
+        merged={...L,...R};
       } else {
-        // Remote today is current date (or no date) — remote wins entirely
-        const merged={...STATE.today,...R};
-        // The pomodoro count is folded, not replaced — see mergePomoCounts.
-        if(R._date&&R._date===STATE.today._date)Object.assign(merged,mergePomoCounts(STATE.today,R));
-        // Always union penalties by id so no entry is lost
-        const penMap=new Map((STATE.today.penalties||[]).map(p=>[p.id,p]));
-        (R.penalties||[]).forEach(p=>{penMap.set(p.id,p);});
-        merged.penalties=[...penMap.values()];
-        if(JSON.stringify(merged)!==JSON.stringify(STATE.today)){
-          STATE.today=merged;S.set(K.TODAY,STATE.today);changed=true;
-        }
+        /* Same day: field by field. What only one device changed comes in;
+           where both changed the same thing, the later edit of the day wins. */
+        const bt=B&&B.today&&B.today.date===Ldate?B.today.s:null;
+        const tL=L._ts||0,tR=R._ts||0;
+        merged=_mergeLevel(L,R,bt,tL===tR?remoteIsNewer:tR>tL,['_ts']);
+        merged._ts=Math.max(tL,tR);
+        // The pomodoro count is folded, not picked — see mergePomoCounts.
+        Object.assign(merged,mergePomoCounts(L,R));
       }
-      // Update our knowledge of what remote has
-      STATE._lastSavedAt=remoteSavedAt;
+      if(_sj(merged)!==_sj(L)){
+        if(STATE._unsent)rescueSnapshot('before-remote');
+        /* The settings ride in today. Applied only when theirs is what the
+           merge kept, so a choice just made here is never put back by a copy
+           from before it. */
+        if(merged._theme&&merged._theme!==L._theme&&merged._theme!==STATE.theme){STATE.theme=merged._theme;S.set(K.THEME,merged._theme);applyTheme();}
+        if(merged._lang&&merged._lang!==L._lang&&merged._lang!==STATE.lang){STATE.lang=merged._lang;localStorage.setItem('st_lang',merged._lang);}
+        if(merged._tz&&merged._tz!==L._tz&&merged._tz!==appTZ()){STATE.tz=merged._tz;localStorage.setItem('st_tz',merged._tz);}
+        if(_isObj(merged._view)&&_sj(merged._view)!==_sj(L._view)){STATE.view={...STATE.view,...merged._view};S.set('st_view',STATE.view);}
+        if(merged._penType&&merged._penType!==L._penType)STATE.penType=merged._penType;
+        STATE.today=merged;S.set(K.TODAY,STATE.today);changed=true;todayChanged=true;
+      }
     }
+    if(remoteIsNewer)STATE._lastSavedAt=remoteSavedAt;
   }
 
-  // HISTORY: per-day merge — remote wins if strictly newer _ts or we have no entry
+  /* HISTORY: day by day. A day changed on one device only comes in from it;
+     changed on both, the later edit wins. Days are never deleted. */
   if(Array.isArray(remote.history)&&remote.history.length){
     const localMap=new Map((STATE.history||[]).map(d=>[d.date,d]));
+    const bh=B&&B.hist;
     let hChanged=false;
     remote.history.forEach(re=>{
+      if(!re||!re.date)return;
       const le=localMap.get(re.date);
-      if(!le||(re._ts||0)>(le._ts||0)){
+      let take=!le;
+      if(le){
+        const hl=_h(le),hr=_h(re),b=bh?bh[re.date]:undefined;
+        if(hl===hr||hr===b)take=false;
+        else if(hl===b)take=true;
+        else take=(re._ts||0)>(le._ts||0);
+      }
+      if(take){
         // A day this device had, about to be replaced by one that says different numbers: keep the one that goes.
         if(le&&!le._gap&&rescueDiffers(le,re))rescueDay(le);
         localMap.set(re.date,{...re});
@@ -4108,9 +4259,19 @@ function applyRemote(remote){
     }
   }
 
-  // DIARY: union (both devices keep entries, no deletion)
-  if(remote.diary){
-    const merged={...STATE.diary,...remote.diary};
+  /* DIARY: note by note. A note written on one device only comes in; written
+     on both, the later save wins and the other is kept aside (st_rescue_diary,
+     in the backup file). */
+  if(_isObj(remote.diary)){
+    const ld=STATE.diary||{},rd=remote.diary,bd=B&&B.diary;
+    const merged=_mergeMap(ld,rd,bd,remoteIsNewer);
+    Object.keys(merged).forEach(k=>{
+      if(!(k in ld&&k in rd))return;
+      const hl=_h(ld[k]),hr=_h(rd[k]),b=bd?bd[k]:undefined;
+      if(hl===hr||hl===b||hr===b)return;          // only one side wrote it: nothing was lost
+      const lost=merged[k]===ld[k]?rd[k]:ld[k];   // written on both: keep the one that did not win
+      try{const l=S.get('st_rescue_diary',[])||[];l.unshift({day:k,text:lost,at:CLOCK.now()});S.set('st_rescue_diary',l.slice(0,20));}catch(e){}
+    });
     /* Except the note open in the editor. Its own keystrokes are pushed as it
        is written, so a pull that crosses that push carries a copy a few words
        behind what is on screen — and remote winning per key would hand those
@@ -4133,14 +4294,22 @@ function applyRemote(remote){
      They are small and global, like the settings above, so the newer side wins
      outright. When we are the newer side we still adopt keys we simply do not
      have, so nothing is ever lost. */
-  /* PLANNER: whichever device edited the list most recently wins it whole.
-     Per-item union sounds safer but silently resurrects anything you delete,
-     and _ts is bumped on every planner change, so this stays predictable. */
-  if(remote.planner&&typeof remote.planner==='object'){
-    const lp=STATE.planner||{reminders:[],_ts:0};
-    if((remote.planner._ts||0)>(lp._ts||0)){
-      const {pomo:_drop,...rest}=remote.planner;   // the pomodoro has its own clock
-      STATE.planner={reminders:[],...rest};
+  /* PLANNER: item by item (tasks, goals, rewards, the log, times…). A task
+     added on each device stays on both; one deleted on one device stays
+     deleted (the base says the other never touched it); one edited on both
+     goes to the later edit. The pomodoro is not part of it: it has its own
+     clock, below. */
+  if(_isObj(remote.planner)){
+    const lp=STATE.planner||{reminders:[],_ts:0},rp0=remote.planner;
+    const tL=lp._ts||0,tR=rp0._ts||0;
+    const m=_mergeLevel(lp,rp0,B&&B.planner,tL===tR?remoteIsNewer:tR>tL,['pomo','_ts']);
+    m._ts=Math.max(tL,tR);
+    if(!Array.isArray(m.reminders))m.reminders=[];
+    if(Array.isArray(m.timeLog))m.timeLog=m.timeLog.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,TIMELOG_MAX);
+    if(Array.isArray(m.log))m.log=m.log.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,LOG_HARD);
+    if(Array.isArray(m.bin))m.bin=m.bin.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,BIN_MAX);
+    if(_sj(m)!==_sj({...lp,pomo:undefined})){
+      STATE.planner=m;_goalDayMap=null;
       S.set(K.PLANNER,STATE.planner);changed=true;
     }
     /* Whichever device touched the timer last owns it, independently of the
@@ -4152,9 +4321,15 @@ function applyRemote(remote){
     const rp=remote.planner.pomo;
     if(rp&&typeof rp==='object'){
       const mine={sw:STATE.pomo.sw,tms:STATE.pomo.tms,gone:STATE.pomo.gone,twTs:STATE.pomo.twTs};
-      const remoteNewer=(rp._ts||0)>(STATE.pomo._ts||0);
-      const remoteRunningWeIdle=!!rp.running&&!STATE.pomo.running;
-      if(remoteNewer||remoteRunningWeIdle){
+      const lpo=STATE.pomo;
+      const remoteNewer=(rp._ts||0)>(lpo._ts||0);
+      /* A pause or reset pressed on one device beats any copy still running the
+         session it stopped (started before the press), whatever the stamps say:
+         a copy written later for bookkeeping must not undo it. */
+      const stoppedHere=!!rp.running&&!lpo.running&&(lpo.stopAt||0)>(rp.startedAt||0);
+      const stoppedThere=!rp.running&&!!lpo.running&&(rp.stopAt||0)>(lpo.startedAt||0);
+      const remoteRunningWeIdle=!!rp.running&&!lpo.running;
+      if((remoteNewer||remoteRunningWeIdle||stoppedThere)&&!stoppedHere){
         const mins=(STATE.pomo.day&&STATE.pomo.day===rp.day)?Math.max(STATE.pomo.minutesToday||0,rp.minutesToday||0):null;
         STATE.pomo={...STATE.pomo,...rp};
         // The day's tally of timer minutes only grows within the day.
@@ -4170,20 +4345,31 @@ function applyRemote(remote){
     }
   }
 
-  if(remote.streak_overrides){
+  /* STREAK OVERRIDES: one by one, like the notes. They decide how old days
+     are scored, so one set on one device and one cleared on another both
+     have to arrive. */
+  if(_isObj(remote.streak_overrides)){
     const ro=remote.streak_overrides, lo=STATE.streakOverrides||{};
-    let merged;
-    if(remoteIsNewer){
-      merged={...ro};
-    } else {
-      merged={...lo};
-      Object.entries(ro).forEach(([k,v])=>{if(lo[k]===undefined)merged[k]=v;});
-    }
-    if(JSON.stringify(merged)!==JSON.stringify(lo)){
+    const merged=_mergeMap(lo,ro,B&&B.ovr,remoteIsNewer);
+    if(_sj(merged)!==_sj(lo)){
       STATE.streakOverrides=merged;S.set(K.STREAK_OVR,STATE.streakOverrides);changed=true;
     }
   }
 
+  // Today's line in the history follows today, whatever the merge decided.
+  if(todayChanged||changed)refreshTodayEntry();
+  /* The first merge with no base keeps both sides whole, so this device may
+     now hold things the cloud lacks (a task, a day, a note): send them. */
+  if(!B&&before&&STATE.authed){
+    const after={p:_h({...(STATE.planner||{}),pomo:undefined,_ts:undefined}),d:_h(STATE.diary||{}),o:_h(STATE.streakOverrides||{}),
+      h:_h((STATE.history||[]).map(d=>d.date))};
+    const rpH=_h({...(remote.planner||{}),pomo:undefined,_ts:undefined}),rdH=_h(remote.diary||{}),roH=_h(remote.streak_overrides||{}),
+      rhH=_h((remote.history||[]).map(d=>d.date).sort((a,b)=>b.localeCompare(a)));
+    const hd=_h((STATE.history||[]).map(d=>d.date).sort((a,b)=>b.localeCompare(a)));
+    if((remote.planner&&after.p!==rpH)||after.d!==rdH||after.o!==roH||hd!==rhH)markUnsent(true);
+  }
+  // From now on, this is the copy both sides agree on.
+  storeSyncBase(syncBaseOf({...remote,user_id:SB.userId()}));
   return changed;
 }
 
@@ -4279,8 +4465,7 @@ async function _bgSync(){
     // Nothing can be sent before the cloud has been read once, and if that first look failed, the sending
     // below would be refused for good: read it now, folding it in by the same rules.
     if(!SB.pulledOk){
-      const first=await SB.pull();
-      if(first&&applyRemote(first))_redrawOwed=true;
+      await SB.serial(async()=>{const first=await SB.pull();if(first&&applyRemote(first))_redrawOwed=true;});
     }
     // Ours first, theirs second — never the other way round while we owe a push.
     if(STATE._unsent&&!await flushUnsent())return;
@@ -4290,8 +4475,7 @@ async function _bgSync(){
       const seen=await SB.peek();
       if(seen===null||seen===SB.lastSavedAt)return;
     }
-    const remote=await SB.pull();
-    if(applyRemote(remote))_redrawOwed=true;
+    await SB.serial(async()=>{const remote=await SB.pull();if(applyRemote(remote))_redrawOwed=true;});
     if(_redrawOwed&&!isEditing()){_redrawOwed=false;render();}
   }catch(e){/* silent — will retry next cycle */}
 }
@@ -5063,7 +5247,9 @@ function closeDayIfOver(){
     completed:0,target:0,morningCompleted:false,flagCompleted:false,
     pomodoros:0,penalties:[],
     sleep:{sleepDuration:0,napDuration:0,sleptEarly:false,earlyBedStreak:STATE.today.sleep?.earlyBedStreak||0},
-    work:{workDuration:0},_date:nd,_ts:CLOCK.now(),
+    /* Untouched: an empty day this device just opened is not newer than the
+       same day already lived on another one. Its first real change stamps it. */
+    work:{workDuration:0},_date:nd,_ts:0,
     _pomoCfg:STATE.today._pomoCfg||pomoCfgFrom(STATE.pomo)
   };
   S.set(K.TODAY,STATE.today);
@@ -5200,7 +5386,7 @@ function catchUpPomodoro(){
         :`While you were away, the pomodoro carried on by itself (🔁 or stopwatch) and finished ${n} pomodoros (${fmtDur(mins)} of focus). Add them to today?\n\nOK = add · Cancel = discard`);
       _catchAsking=false;
       if(!ok){
-        p.running=false;p.startedAt=0;p.elapsed=0;p.phase='focus';p.legAuto=false;
+        p.running=false;p.startedAt=0;p.elapsed=0;p.phase='focus';p.legAuto=false;p.stopAt=CLOCK.now();
         savePomo();render();return;
       }
     }
@@ -5269,13 +5455,13 @@ function pomoDropBreak(){
 function pomoPause(){
   const p=STATE.pomo;
   if(!p.running)return;
-  p.elapsed=pomoElapsed(p);p.running=false;p.startedAt=0;
+  p.elapsed=pomoElapsed(p);p.running=false;p.startedAt=0;p.stopAt=CLOCK.now();
   // Bank the focused minutes done so far, so pausing never loses real work.
   savePomo();
 }
 function pomoReset(){
   const p=STATE.pomo;
-  p.running=false;p.startedAt=0;p.elapsed=0;savePomo();
+  p.running=false;p.startedAt=0;p.elapsed=0;p.stopAt=CLOCK.now();savePomo();
 }
 /* Ends the current leg and always moves on to the next one — focus to
    whichever break the cycle calls for next, either break back to focus.
@@ -7564,11 +7750,22 @@ function renderPomoCard(){
    (gone), so no device that still has it running can bring it back. */
 function tmKey(m){return m.id||('legacy:'+m.rid);}
 function saveTimers(){STATE.pomo.twTs=CLOCK.now();savePomo();}
+/* Timer by timer: one started on each device stays on both; the same timer on both goes by the side that
+   touched its timers last; a saved one (gone) never comes back. Only one may run, so a second running one
+   from the older side arrives paused, with its time kept. */
 function mergeTimers(mine,theirs){
   const a=mine.twTs||0,b=theirs.twTs||0;
+  const newer=b>a?theirs:mine,older=b>a?mine:theirs;
   const gone=[...new Set([...(mine.gone||[]),...(theirs.gone||[])])].slice(-80);
-  const from=b>a?theirs:mine;
-  return{...(from.sw?{sw:{...from.sw}}:{}),tms:(from.tms||[]).filter(m=>!gone.includes(tmKey(m))).map(m=>({...m})),gone,twTs:Math.max(a,b)};
+  const seen=new Set(),tms=[],fromNewer=new Set((newer.tms||[]).map(tmKey));
+  [...(newer.tms||[]),...(older.tms||[])].forEach(m=>{
+    const k=tmKey(m);if(seen.has(k)||gone.includes(k))return;seen.add(k);tms.push({...m});
+  });
+  const runsNewer=tms.some(m=>m.running&&fromNewer.has(tmKey(m)))||!!(newer.sw&&newer.sw.running);
+  tms.forEach(m=>{
+    if(m.running&&!fromNewer.has(tmKey(m))&&runsNewer){m.ms=tmMs(m);m.running=false;m.startedAt=0;}
+  });
+  return{...(newer.sw?{sw:{...newer.sw}}:{}),tms,gone,twTs:Math.max(a,b)};
 }
 function swState(){const p=STATE.pomo;return p.sw||(p.sw={running:false,startedAt:0,elapsed:0,ms:0});}
 /* Milliseconds are the truth; `elapsed` (whole seconds) is kept beside it for
@@ -9795,7 +9992,7 @@ function renderReminderRow(r,tk,opts){
    what stays out, so a key added tomorrow (a session token, say) can never travel by being forgotten.
    The session lives in AUTH_TOKEN / REFRESH_TOKEN and stays on the device. */
 const BACKUP_KEYS=['st_hist','st_today','st_diary','st_planner','st_streak_ovr','st_theme','st_lang','st_tz','st_view',
-  'st_pomo','st_pomopage','st_milestones','st_flame','st_flagfx','st_tlrange','st_tlflags','st_caldaytags','st_chrange','st_wk_seen','st_tut_hint','st_rescue','st_rescue_days'];
+  'st_pomo','st_pomopage','st_milestones','st_flame','st_flagfx','st_tlrange','st_tlflags','st_caldaytags','st_chrange','st_wk_seen','st_tut_hint','st_rescue','st_rescue_days','st_rescue_diary'];
 function downloadBackupJson(){
   const dump={};
   BACKUP_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)dump[k]=v;});
@@ -15037,6 +15234,7 @@ function renderSyncPanel(){
         if(remote.streak_overrides) STATE.streakOverrides=remote.streak_overrides;
         S.set(K.HIST,STATE.history);S.set(K.TODAY,STATE.today);
         S.set(K.DIARY,STATE.diary);S.set(K.STREAK_OVR,STATE.streakOverrides);
+        storeSyncBase(syncBaseOf({...remote,user_id:SB.userId()}));
         refresh();alert(t('pull-ok'));
       } else alert(t('pull-fail'));
     }));
