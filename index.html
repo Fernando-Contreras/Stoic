@@ -2366,7 +2366,7 @@ en:{
   'sel-morning':'Morning','sel-unmorning':'Not morning','sel-done':'Complete','sel-undone':'Mark as not done','sel-repeat':'🔁 Repeat…','sel-repeat-done':'{r} applied to {n}','sel-undo':'Undo',
   'sel-nest':'Nest under…','sel-nest-ask':'Nest them under which task? Type a few letters of its name:',
   'sel-nest-none':'No task found matching {q}.','sel-nest-some':'{n} could not be nested: a task with subtasks of its own cannot become one.',
-  'unsent-bar':'Your latest changes are NOT in the cloud. They are only on this device.','unsent-retry':'Retry','why-lbl':'Reason','why-never-pulled':'The cloud could not be read yet.','why-would-shrink':'This device has fewer days than the cloud.','why-cloud-unreadable':'The cloud could not be read.','why-merge-failed':'Could not merge with the cloud copy.','why-session':'Your session expired: sign out and in again.','why-offline':'No internet, or the cloud is not answering.','why-http':'The cloud answered with error {n}.','sc-missing':'Missing: {x}','morn-none':'No task has 🌅 today. Mark your morning tasks with 🌅 and this fills itself.','sel-tag-del':'Remove tag','sel-tag-add':'+ tag','sel-goal-add':'🎯 In service of…',
+  'unsent-bar':'Your latest changes are NOT in the cloud. They are only on this device.','unsent-retry':'Retry','why-lbl':'Reason','why-never-pulled':'The cloud could not be read yet.','why-would-shrink':'This device has fewer days than the cloud.','why-cloud-unreadable':'The cloud could not be read.','why-merge-failed':'Could not merge with the cloud copy.','why-session':'Your session expired: sign out and in again.','why-offline':'No internet, or the cloud is not answering.','why-http':'The cloud answered with error {n}.','sc-missing':'Missing: {x}','morn-none':'No task has 🌅 today. Mark your morning tasks with 🌅 and this fills itself.','sync-pending':'⏳ Not sent yet','sel-tag-del':'Remove tag','sel-tag-add':'+ tag','sel-goal-add':'🎯 In service of…',
   'edit-tap-out':'Tap anywhere off it to keep changes · Esc to discard',
   'rem-morning':'Morning routine',
   'rem-bin-h':'Deleted','rem-bin-kids':'subtasks','rem-bin-undo':'Put it back',
@@ -2749,7 +2749,7 @@ es:{
   'sel-morning':'Rutina','sel-unmorning':'Quitar rutina','sel-done':'Completar','sel-undone':'Marcar como no hechas','sel-repeat':'🔁 Repetir…','sel-repeat-done':'{r}: aplicado a {n}','sel-undo':'Deshacer',
   'sel-nest':'Anidar en…','sel-nest-ask':'¿Dentro de qué tarea? Escribe unas letras de su nombre:',
   'sel-nest-none':'No encontré ninguna tarea que coincida con {q}.','sel-nest-some':'{n} no se pudieron anidar: una tarea que ya tiene subtareas no puede volverse una.',
-  'unsent-bar':'Lo último que hiciste NO está en la nube. Solo está en este aparato.','unsent-retry':'Reintentar','why-lbl':'Motivo','why-never-pulled':'Aún no se ha podido leer la nube.','why-would-shrink':'Este aparato tiene menos días que la nube.','why-cloud-unreadable':'No se pudo leer la nube.','why-merge-failed':'No se pudo juntar con la copia de la nube.','why-session':'Tu sesión venció: sal y vuelve a entrar.','why-offline':'Sin internet, o la nube no responde.','why-http':'La nube respondió con error {n}.','sc-missing':'Falta: {x}','morn-none':'Ninguna tarea tiene 🌅 hoy. Marca tus tareas de la mañana con 🌅 y esto se llena solo.','sel-tag-del':'Quitar etiqueta','sel-tag-add':'+ etiqueta','sel-goal-add':'🎯 Al servicio de…',
+  'unsent-bar':'Lo último que hiciste NO está en la nube. Solo está en este aparato.','unsent-retry':'Reintentar','why-lbl':'Motivo','why-never-pulled':'Aún no se ha podido leer la nube.','why-would-shrink':'Este aparato tiene menos días que la nube.','why-cloud-unreadable':'No se pudo leer la nube.','why-merge-failed':'No se pudo juntar con la copia de la nube.','why-session':'Tu sesión venció: sal y vuelve a entrar.','why-offline':'Sin internet, o la nube no responde.','why-http':'La nube respondió con error {n}.','sc-missing':'Falta: {x}','morn-none':'Ninguna tarea tiene 🌅 hoy. Marca tus tareas de la mañana con 🌅 y esto se llena solo.','sync-pending':'⏳ Por enviar','sel-tag-del':'Quitar etiqueta','sel-tag-add':'+ etiqueta','sel-goal-add':'🎯 Al servicio de…',
   'edit-tap-out':'Toca fuera para guardar · Esc descarta',
   'rem-morning':'Rutina matutina',
   'rem-bin-h':'Eliminadas','rem-bin-kids':'subtareas','rem-bin-undo':'Devolver a la lista',
@@ -4151,6 +4151,7 @@ function applyRemote(remote){
        able to hide a session that is genuinely counting down right now. */
     const rp=remote.planner.pomo;
     if(rp&&typeof rp==='object'){
+      const mine={sw:STATE.pomo.sw,tms:STATE.pomo.tms,gone:STATE.pomo.gone,twTs:STATE.pomo.twTs};
       const remoteNewer=(rp._ts||0)>(STATE.pomo._ts||0);
       const remoteRunningWeIdle=!!rp.running&&!STATE.pomo.running;
       if(remoteNewer||remoteRunningWeIdle){
@@ -4159,6 +4160,12 @@ function applyRemote(remote){
         // The day's tally of timer minutes only grows within the day.
         if(mins!==null)STATE.pomo.minutesToday=mins;
         S.set('st_pomo',STATE.pomo);changed=true;
+      }
+      // Whatever happened to the pomodoro above, the stopwatches are settled by their own clock.
+      if(mine.twTs||rp.twTs){
+        const tw=mergeTimers(mine,rp),was=JSON.stringify([STATE.pomo.sw,STATE.pomo.tms]);
+        Object.assign(STATE.pomo,tw);S.set('st_pomo',STATE.pomo);
+        if(was!==JSON.stringify([STATE.pomo.sw,STATE.pomo.tms]))changed=true;
       }
     }
   }
@@ -5111,13 +5118,16 @@ const POMO_UNIT=25; // minutes that make up one pomodoro, whatever your session 
    each run their own timer and bank the minutes twice.
    startedAt is an absolute timestamp, so a running timer resumes correctly
    wherever it is picked up. */
-function savePomo(){
+/* `auto`: the timer moving itself on (a leg ending, a catch-up). It is saved and sent, but does not mark
+   the day as changed — a phone left behind with a clock running did that every 25 minutes, and so passed
+   for the newest copy of everything. */
+function savePomo(auto){
   STATE.pomo._ts=CLOCK.now();
   S.set('st_pomo',STATE.pomo);
   // The breaks the day is lived with set what it may spend (see freeMinsFor), and
   // the Chrome/Edge extension reads them from here.
   STATE.today._pomoCfg=pomoCfgFrom(STATE.pomo);
-  commit();
+  if(auto===true)save();else commit();
 }
 function pomoPhaseLen(p){
   if(p.phase==='focus')return Math.max(1,p.focus)*60;
@@ -5211,7 +5221,7 @@ function catchUpPomodoro(){
     // leg's elapsed instead of starting it fresh from right now, so its
     // remaining time keeps meaning what it says.
     if(p.running)p.startedAt=CLOCK.now()-backlog*1000;
-    savePomo();
+    savePomo(true);
     /* This runs on every beat, so it is almost always the one that sees a leg run
        out — a second before the branch that used to ring for it ever looks. It
        took the end, moved the timer on and said nothing: no chime, no notification,
@@ -5253,7 +5263,7 @@ function pomoStart(){
 function pomoDropBreak(){
   const p=STATE.pomo;
   if(!p||!p.running||p.phase==='focus'||!workClockOn())return false;
-  p.phase='focus';p.elapsed=0;p.startedAt=CLOCK.now();p.legAuto=false;savePomo();
+  p.phase='focus';p.elapsed=0;p.startedAt=CLOCK.now();p.legAuto=false;savePomo(true);
   return true;
 }
 function pomoPause(){
@@ -5318,7 +5328,7 @@ function pomoFinishPhase(auto,atMs){
   p.legAuto=!!(p.running&&auto);
   p.startedAt=p.running?CLOCK.now():0;
   p.elapsed=0;
-  savePomo();
+  savePomo(!!auto);
 }
 /* Tab 1 only ever ADDS to tab 2's pomodoro count — it can never subtract,
    so a number you typed by hand in tab 2 is never reduced by the timer. */
@@ -5333,7 +5343,7 @@ function addPomodoroMinutes(mins,live){
   const now=Math.max(0,STATE.today.pomodoros||0);
   STATE.today.pomodoros=Math.round((now+add)*10)/10; // one decimal, never more
   markManual('pomodoros'); // the sum is the truth from here on
-  commit();
+  if(live)commit();else save();   // a leg nobody started is not news about the day
 }
 function fmtClock(secs){
   const m=Math.floor(secs/60),s=secs%60;
@@ -7549,6 +7559,17 @@ function renderPomoCard(){
    It rides in the timer's own state (p.sw), so it travels with it: started on
    the phone, it is the same stopwatch on the desktop. Time is read off the wall
    clock, so a locked phone keeps counting. ═══════════════════════════════ */
+/* The stopwatches travel inside the pomodoro's record but are NOT decided by its clock: only pressing
+   something on them moves twTs. A task timer that is saved or thrown away is also written down by its key
+   (gone), so no device that still has it running can bring it back. */
+function tmKey(m){return m.id||('legacy:'+m.rid);}
+function saveTimers(){STATE.pomo.twTs=CLOCK.now();savePomo();}
+function mergeTimers(mine,theirs){
+  const a=mine.twTs||0,b=theirs.twTs||0;
+  const gone=[...new Set([...(mine.gone||[]),...(theirs.gone||[])])].slice(-80);
+  const from=b>a?theirs:mine;
+  return{...(from.sw?{sw:{...from.sw}}:{}),tms:(from.tms||[]).filter(m=>!gone.includes(tmKey(m))).map(m=>({...m})),gone,twTs:Math.max(a,b)};
+}
 function swState(){const p=STATE.pomo;return p.sw||(p.sw={running:false,startedAt:0,elapsed:0,ms:0});}
 /* Milliseconds are the truth; `elapsed` (whole seconds) is kept beside it for
    anything that only ever knew seconds. Pausing keeps the fraction, so a
@@ -7559,11 +7580,11 @@ function swMs(){
   return s.running?base+Math.max(0,CLOCK.now()-s.startedAt):base;
 }
 function swSeconds(){return Math.floor(swMs()/1000);}
-function swStart(){const s=swState();if(s.running)return;if(s.ms==null)s.ms=(s.elapsed||0)*1000;s.running=true;s.startedAt=CLOCK.now();savePomo();pomoWithWork();}
-function swPause(){const s=swState();if(!s.running)return;s.ms=swMs();s.elapsed=Math.floor(s.ms/1000);s.running=false;s.startedAt=0;savePomo();}
-function swReset(){const s=swState();s.running=false;s.startedAt=0;s.elapsed=0;s.ms=0;s.rid=null;savePomo();}
+function swStart(){const s=swState();if(s.running)return;if(s.ms==null)s.ms=(s.elapsed||0)*1000;s.running=true;s.startedAt=CLOCK.now();saveTimers();pomoWithWork();}
+function swPause(){const s=swState();if(!s.running)return;s.ms=swMs();s.elapsed=Math.floor(s.ms/1000);s.running=false;s.startedAt=0;saveTimers();}
+function swReset(){const s=swState();s.running=false;s.startedAt=0;s.elapsed=0;s.ms=0;s.rid=null;saveTimers();}
 // The Reset button: back to zero and running at once, from any state.
-function swRestart(){const s=swState();s.ms=0;s.elapsed=0;s.running=true;s.startedAt=CLOCK.now();savePomo();}
+function swRestart(){const s=swState();s.ms=0;s.elapsed=0;s.running=true;s.startedAt=CLOCK.now();saveTimers();}
 // The clock is two spans — the time and its thousandths — so a frame only
 // rewrites text and never rebuilds anything.
 /* There is one clock on the card: a task's timer when there is one (the running one,
@@ -7648,7 +7669,7 @@ function tmOf(rid){return tmList().find(m=>m.rid===rid)||null;}
 function tmMs(m){return m.running?m.ms+Math.max(0,CLOCK.now()-m.startedAt):m.ms;}
 function tmSecs(m){return Math.floor(tmMs(m)/1000);}
 function tmTask(m){return reminders().find(r=>r.id===m.rid)||null;}
-function tmPause(m){if(!m.running)return;m.ms=tmMs(m);m.running=false;m.startedAt=0;savePomo();}
+function tmPause(m){if(!m.running)return;m.ms=tmMs(m);m.running=false;m.startedAt=0;saveTimers();}
 /* Only one of them runs at a time: the day's time is a log of hours, and two
    clocks going together count the same hour twice. Starting or resuming one
    saves whichever was running, straight onto its own task — no completing, no
@@ -7688,7 +7709,7 @@ function goTaskTime(rid,all){
 }
 function tmResume(m){
   if(m.running)return;
-  tmPauseOthers(m);m.running=true;m.startedAt=CLOCK.now();savePomo();
+  tmPauseOthers(m);m.running=true;m.startedAt=CLOCK.now();saveTimers();
   pomoWithWork();
 }
 /* Working is what a focus stretch is for, so starting a stopwatch starts the
@@ -7701,7 +7722,7 @@ function pomoWithWork(){
   if(p.phase!=='focus'){p.phase='focus';p.elapsed=0;}
   unlockAudio();pomoStart();
 }
-function tmRestart(m){tmPauseOthers(m);m.ms=0;m.running=true;m.startedAt=CLOCK.now();savePomo();}
+function tmRestart(m){tmPauseOthers(m);m.ms=0;m.running=true;m.startedAt=CLOCK.now();saveTimers();}
 function tmStart(r){
   const l=tmList();
   /* One stopwatch: the free one, if it has something on it, is asked about before
@@ -7711,7 +7732,7 @@ function tmStart(r){
     if(!confirm(t('sw-replace').replace('{t}',fmtSecs(swSeconds()))))return false;
     swReset();
   }
-  const m={rid:r.id,ms:0,startedAt:0,running:false};
+  const m={id:'t'+CLOCK.now().toString(36)+Math.random().toString(36).slice(2,6),rid:r.id,ms:0,startedAt:0,running:false};
   l.push(m);
   tmResume(m);
   return true;
@@ -7730,11 +7751,12 @@ function tsLine(a){
 function tmSave(m){
   const r=tmTask(m),sec=tmSecs(m),l=tmList();
   l.splice(l.indexOf(m),1);
-  savePomo();
+  STATE.pomo.gone=[...(STATE.pomo.gone||[]),tmKey(m)].slice(-80);
+  saveTimers();
   if(!r){
     if(sec>0){
       const s=swState();
-      if(!s.running&&swSeconds()===0){s.ms=m.ms;s.elapsed=sec;s.running=false;s.startedAt=0;savePomo();}
+      if(!s.running&&swSeconds()===0){s.ms=m.ms;s.elapsed=sec;s.running=false;s.startedAt=0;saveTimers();}
       else logTime(sec,null,t('tm-gone'));
     }
     return null;
@@ -8019,7 +8041,7 @@ function renderSwPick(){
       // Nothing is logged and the clock is not touched: only whose it is.
       if(!r)return;
       if(r.id!==reM.rid&&tmOf(r.id)){flashToast(t('tm-has'));return;}   // it already has a timer of its own
-      reM.rid=r.id;savePomo();
+      reM.rid=r.id;saveTimers();
       STATE.swPick=false;STATE.swRe=false;render();
       flashToast('→ '+r.title);
       return;
@@ -10123,7 +10145,7 @@ function reconcileTimerPomodoros(){
     td.pomodoros=Math.round(((td.pomodoros||0)+(want-td.pomoBanked))*10)/10;
     td.pomoBanked=want;fix=true;
   }
-  if(fix){markManual('pomodoros');commit();}
+  if(fix){markManual('pomodoros');save();}
 }
 function enforcePomodoroFloor(){
   const td=STATE.today;if(!td)return;
@@ -11041,7 +11063,7 @@ function renderApp(){
   // fact that the good copy is safe in the cloud and can be pulled down.
   const held=cloudOn&&SB.blocked==='would-shrink';
   const broken=cloudOn&&SB.status==='error'&&!held;
-  const lastSync=!cloudOn?t('Local'):held?t('sync-held'):broken?t('sync-broken'):t('Synced');
+  const lastSync=!cloudOn?t('Local'):held?t('sync-held'):broken?t('sync-broken'):STATE._unsent?t('sync-pending'):t('Synced');
   sind.innerHTML=`<span class="sdot"></span><span>${t('Auto-saved')} · ${lastSync}</span>`;
   // The indicator IS the control: clicking it opens the sync panel. A separate
   // cloud button next to a cloud indicator was one cloud too many.
