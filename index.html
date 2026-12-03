@@ -12707,6 +12707,18 @@ function chGap(n){
   const avail=Math.min(window.innerWidth-70,760);
   return Math.max(0,Math.min(2,Math.floor(avail/Math.max(1,n)-2)))+'px';
 }
+/* The same rule, worked out from the chart's OWN width once it is on the page. The window's width says
+   nothing about it: three charts share a wide screen, so each is far narrower than the window, and a gap
+   sized for 760px swallowed every bar (186 days x 2px is more than a 530px chart). The first guess
+   stands until the chart has a width; it is then corrected, and again whenever the chart is resized. */
+function chFit(cols,n){
+  cols.style.gap=chGap(n);
+  if(typeof ResizeObserver==='undefined')return;
+  new ResizeObserver(()=>{
+    const w=cols.clientWidth;
+    if(w>0)cols.style.gap=Math.max(0,Math.min(2,Math.floor(w/Math.max(1,n)-2)))+'px';
+  }).observe(cols);
+}
 // The app's own four, and the one neutral ink the trend line is drawn in.
 function chColor(s){return{red:'var(--cr)',yellow:'var(--cy)',green:'var(--cg)',purple:'var(--cp)'}[s]||'var(--b2)';}
 // The badges already name the four colours; this asks them rather than
@@ -12948,7 +12960,7 @@ function renderCharts(sc,isEs){
     const hi=Math.max(1,...vals);
     const plot=dv('ch-plot');plot.style.height=H+'px';
     const cols=dv('ch-cols');cols.style.height=H+'px';
-    cols.style.gap=chGap(win.length);
+    chFit(cols,win.length);
     win.forEach((d,i)=>{
       const c=dv('ch-col');
       const bar=dv('ch-bar');
@@ -13001,7 +13013,7 @@ function renderCharts(sc,isEs){
        that the separator has to give way to the data: a year of days is a
        dense field by nature, and a 0.5px bar beside a 2px gap is a chart of
        its own gaps. */
-    cols.style.gap=chGap(win.length);
+    chFit(cols,win.length);
     win.forEach(d=>{
       const c=dv('ch-col');
       const bar=dv('ch-bar'+(d.pts<0?' neg':''));
