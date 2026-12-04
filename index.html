@@ -6619,7 +6619,14 @@ function renderPlanner(){
   foldL.appendChild(sp('ctit dim',t('rem-title')+(featureOn('pomodoro')?' · '+t('pomo-title'):'')));
   foldBar.appendChild(foldL);
   if(topFold){
-    const foldR=dv('row gap8');
+    const foldR=dv('row gap8');foldBar.style.flexWrap='wrap';
+    foldR.style.cssText+=';flex-wrap:wrap;justify-content:flex-end;margin-left:auto;column-gap:14px';
+    // At a glance: the day's colour, the flags and the morning routine (only if there are any), the count, the timer.
+    foldR.appendChild(sbadge(dayStatus));
+    const mark=(ico,done,of,tip)=>{if(!of)return;const m=sp('sm mo w7',`${ico} ${done}/${of}`);m.title=tip;
+      m.style.color=done===of?'var(--cg)':'var(--t2)';foldR.appendChild(m);};
+    mark('🏁',s.flagsDone,s.flagsTotal,t('goals-ann'));
+    if(featureOn('morning'))mark('🌅',s.mornDone,s.mornTotal,t('morning-routine'));
     foldR.appendChild(sp('sm mo ac w7',`${s.done}/${s.total} (${dayPct}%)`));
     if(featureOn('pomodoro')){
       const pp=STATE.pomo;
