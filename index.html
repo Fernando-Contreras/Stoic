@@ -202,8 +202,10 @@ button{cursor:pointer;font-family:var(--ff);font-size:15px;font-weight:600;borde
 /* #8: flag glow overlay */
 .cal-flag-ring{position:absolute;inset:0;border-radius:6px;border:2px solid gold;box-shadow:inset 0 0 8px rgba(255,200,0,.3),0 0 8px rgba(255,200,0,.4);pointer-events:none;z-index:2}
 .cal-flag-ico{position:absolute;top:1px;right:2px;font-size:14px;z-index:3;line-height:1}
-.cal-note{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--ac);pointer-events:none}
+.cal-note{font-size:11px;line-height:1;margin-top:2px;pointer-events:none}   /* in the flow, under the points: the corners are the medal's and the flag's */
 .cal-medal{position:absolute;top:1px;left:2px;font-size:12px;z-index:3;line-height:1;filter:drop-shadow(0 0 4px rgba(255,255,255,.25))}
+/* A phone's cell is about 40px wide: taller cells, so the corner marks get a strip of their own above the number. */
+@media(max-width:480px){.cal-medal{font-size:9px;top:2px;left:1px}.cal-flag-ico{font-size:9px;top:2px;right:1px}.cal-c{aspect-ratio:.62;padding-top:9px}.cal-note{font-size:9px;margin-top:1px}}
 .cal-hd{text-align:center;font-size:9px;color:var(--t3);padding:3px 0;text-transform:uppercase;letter-spacing:.05em}
 
 /* ── GOAL TILES ──
@@ -12243,12 +12245,12 @@ function renderCalendar(onPick){
         cell.appendChild(mk);
       }
       const num=sp('cal-num',String(d));num.style.color=bg.txt;cell.appendChild(num);
-      if((STATE.diary[key]||'').trim()){const dot=sp('cal-note','');dot.title=t('diary-has');cell.appendChild(dot);}
       // #5: always show pts if entry exists
       if(isToday||entry){
         const val=isToday?liveToday.total:CALC.liveScore(entry,STATE.history);
         const pts=sp('cal-pts',String(val));pts.style.color=bg.txt;cell.appendChild(pts);
       }
+      if((STATE.diary[key]||'').trim()){const nt=sp('cal-note','📓');nt.title=t('diary-has');cell.appendChild(nt);}
       cell.onclick=()=>{STATE.calSel=key===STATE.calSel?null:key;build();if(onPick)onPick();};
       cg.appendChild(cell);
     }
