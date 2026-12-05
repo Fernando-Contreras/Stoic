@@ -8,47 +8,41 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 `tocar` = hay que presionar justo lo resaltado · `formulario` = vive dentro del formulario de nueva tarea (Atrás recorre solo esos pasos).
 
 **Reglas que conviene recordar**
+- Un tour de una sola burbuja no trae Pausar, y la última burbuja de cualquier tour dice «Entendido».
 - Pestañas: Plan · Puntaje · Estadísticas · Diario. El calendario del mes, la nota de cada día y Editar Historial viven en Diario.
 - Parte 1 se lanza sola con una cuenta nueva o invitado. Al terminar (o al saltarla) queda todo abierto y se prenden los tours.
 - Los tours salen la primera vez que se toca cada lugar. Saltar un tour lo cuenta como visto. Se pueden apagar desde el 🎓 (dentro de 🏛️ Stoic).
-- La primera tarea (💧💧💧 / nota «Tomar agua») se repite cada 8 h: al detener su ⏱ se marca hecha sola. Por eso `colour` cambia de texto (alt) y `tick` se salta.
-- La 🏁 de la parte 1 queda a ~5 h: `vHide` la muestra escondida; en la noche (si nada está lo bastante lejos) usa el texto alterno.
+- La primera tarea (💧💧💧 / nota «Tomar un vaso de agua») se repite **cada día**: al detener su ⏱ se marca hecha y vuelve mañana, así el día pasa a 🟡 de verdad. (Antes era cada 8 h y el día seguía en rojo aunque la burbuja dijera amarillo.) Por eso `colour` usa su texto alterno y `tick`/`half` se saltan.
+- El tutorial cuenta una tarea como hecha con la misma regla que el color del día (`plannerTodayStats`): marcada hoy y sin otra vuelta pendiente hoy.
+- Cada burbuja trae una barrita de avance debajo del título: se ve cuánto falta sin leer números.
+- La parte 1 ya no enseña los botones de vista ni pide desmarcar la 🏁: lo primero es el tour «Tu lista»; para metas, el tour de Metas crea su propio paso 🏁 si no hay uno abierto (`tutHasStep`).
 - Las partes 2 y 3 largas siguen en el código (`TUT_STAGES[2]`, `[3]`) solo como fuente de los pasos de los tours.
 
-## Parte 1 · Lo esencial
+## Parte 1 · Lo esencial (20 pasos; antes 27)
 
 | Paso | Cómo avanza | Texto |
 |---|---|---|
-| `hi` | Siguiente | Te damos la bienvenida a Stoic 🏛️ ⏎ Aquí rindes más y ves tus estadísticas crecer. ⏎ Tu día es una lista de tareas y un color. ⏎ Te lo explico paso a paso. |
-| `howto` | Siguiente | ¿Con prisa? ⏎ ⏸ Pausar: usa la app y sigue después. ⏎ Saltar: brinca esto. ⏎ ← Atrás: vuelve a leer. |
+| `hi` | Siguiente | Te damos la bienvenida a Stoic 🏛️ ⏎ Tu día = una lista de tareas y un color. ⏎ Lo esencial toma 2 minutos. *(sale sobre Plan, arriba)* |
 | `plus` | hacer | Hagamos tu lista. Toca ＋. |
-| `type` | formulario | Ejemplo listo: 💧💧💧 es el título y «Tomar agua» la nota. Los emojis dejan leer la tarea de un vistazo. Dale Siguiente. |
-| `time` | formulario | Te sugerí una hora. Cámbiala o dale Siguiente. |
-| `rep` | formulario | Esta tarea se repite cada 8 horas: vuelve sola. Dale Siguiente. |
+| `type` | formulario | Te dejé un ejemplo: 💧💧💧 = tomar un vaso de agua. ⏎ Con emojis, tus tareas se leen de un vistazo. |
+| `time` | formulario | Te sugerí una hora. Cámbiala si quieres. |
+| `rep` | formulario | Se repite cada día: mañana vuelve sola. |
 | `addIt` | formulario | Toca «Agregar». |
-| `doIt` | hacer | Ahora hazla de verdad. Toca su ⏱, hazla y vuelve. |
-| `stopIt` | hacer | Toca ⏹ para detener el reloj. El tiempo se guarda y, como se repite, la tarea se marca hecha. |
+| `doIt` | hacer | Ahora hazla de verdad: toca ⏱, hazla y regresa. |
+| `stopIt` | hacer | Toca ⏹. Tu tiempo se guarda y la tarea queda hecha ✅. |
 | `plus2` | hacer | Ahora lo más importante de hoy. Toca ＋. |
-| `flag` | formulario | Prende 🏁 Meta del día: lo que más importa hoy. |
-| `type2` | formulario | Otro ejemplo: 🏃🏃🏃 con la nota «Salir a correr». Dale Siguiente. |
-| `time2` | formulario | Te puse una hora dentro de 5 horas, para que aún no estorbe. Cámbiala o dale Siguiente. |
+| `flag` | formulario | Prende 🏁 Meta del día. |
+| `type2` | formulario | Otro ejemplo: 🏃🏃🏃 (nota: «Salir a correr»). |
+| `time2` | formulario | Te la puse más tarde. Cámbiala si quieres. |
 | `addIt2` | formulario | Toca «Agregar». |
-| `vScope` | tocar | «Todos» muestra todo lo pendiente. «Este día», solo ese día y lo atrasado. Toca uno. |
-| `vLayout` | hacer | Toca ▦ para ver cuadritos. |
-| `vGrid` | Siguiente | Así cabe más. Dale Siguiente y regreso tu lista a ☰. |
-| `vSort` | tocar | Aquí cambias el orden. Toca 📅↓: lo más nuevo primero. |
-| `vSorted` | Siguiente | Tu lista cambió de orden. Se queda así y tus puntos no cambian. |
-| `vHide` | Siguiente | Tu 🏁 tiene hora y falta mucho, así que no se ve. Las tareas con hora aparecen unas horas antes (aquí eliges cuántas). *(alt: … Ahora ninguna tuya está lo bastante lejos.)* |
-| `flagged` | Siguiente | Metas por exterminar: las metas largas (semana, trimestre o año) a las que apunta tu 🏁. Aún no tienes, por eso sale ⚠️. Las crearás después. |
-| `colour` | Siguiente | Este es tu día. En rojo no has hecho nada. Meta: salir del rojo. *(alt si ya hay 1 hecha: Mitad hecha: amarillo 🟡 y se prende la vela 🕯️…)* |
+| `flagged` | Siguiente | Aquí salen tus metas grandes (semana, trimestre, año). ⏎ Tu 🏁 aún no tiene, por eso el ⚠️. La creas después. |
+| `colour` | Siguiente | Este es tu día. Rojo = nada hecho. ⏎ La meta: salir del rojo. *(alt con 1 hecha: Mitad hecha: amarillo 🟡 y se prende la vela 🕯️. ⏎ Cada día sin rojo suma a tu racha.)* |
 | `tick` | hacer | Marca esta tarea como hecha. *(se salta si el ⏱ ya la marcó)* |
-| `half` | Siguiente | Mitad hecha: amarillo 🟡 y se prende la vela 🕯️. Cada día sin rojo suma a tu racha. *(se salta si `colour` ya lo dijo)* |
-| `tick2` | hacer | Ahora marca tu 🏁 meta del día. |
-| `end` | Siguiente | Tu color depende de cuánto termines: 🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100%. Mejor color, más puntos. Terminar todas tus 🏁 sube un color. Meta: salir del rojo. |
-| `untick` | hacer | ¿Marcaste una por error? Se desmarca igual. Desmarca tu 🏁 para ligarla después a una meta. |
-| `prefs` | Siguiente | Toca 🏛️ Stoic para ver las reglas, cambiar el color o el idioma, y abrir el 🎓 tutorial. |
-| `next1` | Siguiente | Eso es lo esencial ✅ ⏎ Todo Stoic está abierto: juega. Cuando toques algo nuevo, te lo explico. |
-
+| `half` | Siguiente | (mismo texto que el alt de `colour`; se salta si ya salió) |
+| `tick2` | hacer | Ahora marca tu 🏁. |
+| `end` | Siguiente | Todo hecho: 🟣 100% 🎉 ⏎ Tu color = cuánto terminas: ⏎ 🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100% ⏎ Mejor color, más puntos. |
+| `prefs` | Siguiente | Toca 🏛️ Stoic para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial. |
+| `next1` | Siguiente | ¡Listo! Ya sabes lo esencial ✅ ⏎ Todo Stoic está abierto. Cuando toques algo nuevo, te lo explico en corto. |
 ## Tours
 
 | Tour | Se dispara | Pasos (ids) |
@@ -57,9 +51,10 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 | Pomodoro `pomo` | Al tocar algo dentro de la tarjeta del Pomodoro | pomoNote |
 | Cronómetro `sw` | Al tocar algo dentro de la tarjeta del Cronómetro | swGo, swStop, swAdd, swPick |
 | Estadísticas `stats` | Al abrir Estadísticas | balance, stats, tlCard, tlRow, tlEntry, statsIn |
-| Metas `goals` | Al abrir tus Metas | goalAdd, goalGo, stepPlus, stepType, stepGo, goalBack, goalLink, goalPick, goalDone, goalHow |
+| Metas `goals` | Al abrir tus Metas (goalBack: «Toca un cuadrito para volver a tus metas.») | goalAdd, goalGo, stepPlus, stepType, stepGo, goalBack, goalLink, goalPick, goalDone, goalHow |
 | Diario `diary` | Al abrir la pestaña Diario | month, diary, dTitle, dTpl, dSaved, dHist, dHistIn |
 | Tu semana `week` | Al abrir 📊 Tu semana | weekIn |
+| Tu lista `list` | Al tocar los botones de la lista (Este día/Todos, ☰▦✜, orden, horas) | listNote: «Estos botones solo cambian cómo ves tu lista… Tus puntos no cambian.» (un solo paso, botón Entendido) |
 | Cuadrantes `quad` | Al elegir ✜ cuadrantes | quadIn, quadPlus, fQuad, quadAdd, quadEnd (crea una tarea nueva con cuadrante) |
 | Formulario completo `form` | Al abrir ＋ después de la parte 1 | fNlp, fNlpGo, fQuad, fTags, fRep, fMorn, fAdd |
 | Calendario del día `cal` | Al abrir 📅 | dayIn, dayMove, dayOff, dayOrder, dayDone |
