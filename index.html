@@ -13845,7 +13845,7 @@ function renderBalance(sc){
     },16);
   };
   // What each side is made of, always in view. The rewards go one by one, dearest first.
-  const side=(cls,rows)=>{const c=dv(cls);c.appendChild(dv('bal-h xs w7 up',t(cls==='bal-l'?'bal-left':'bal-right')));rows.filter(r=>r[1]).forEach(([lbl,v])=>{
+  const side=(cls,rows)=>{const c=dv(cls);c.appendChild(dv('bal-h xs w7 up',t(cls==='bal-l'?'bal-left':'bal-right')));rows.filter(r=>r[1]).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).forEach(([lbl,v])=>{
     const row=dv('rowb gap8');row.appendChild(sp('xs dimmer bal-k',lbl));row.appendChild(sp('xs mo bal-v',n(Math.abs(v))));c.appendChild(row);});return c;};
   const rewRows=Object.keys(b.rew).filter(id=>b.rew[id]<0).sort((x,y)=>b.rew[x]-b.rew[y])
     .map(id=>{const r=rewardById(id);return[r?rewardLabel(r):t('bal-left'),b.rew[id]];});
