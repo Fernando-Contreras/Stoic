@@ -4512,6 +4512,7 @@ function sp(c,t){const s=el('span',c);if(t!==undefined)s.textContent=t;return s}
    with it. What matters is where the press STARTED: begin inside, and the
    gesture belongs to the panel however far it wanders. */
 function closeOnBackdrop(ov,close){
+  ov._close=close;   // Escape closes it the same way (see the Escape handler near the end)
   let downOn=null;
   const mark=e=>{downOn=e.target;};
   ov.addEventListener('mousedown',mark);
@@ -15588,6 +15589,18 @@ document.addEventListener('keydown',e=>{
   // Its own line, because closing it can throw a half-written task away and so
   // it goes through the same question the ✕ and the backdrop ask.
   if(STATE.showAddForm){closeAddForm();return;}
+  /* Any window drawn with closeOnBackdrop closes on Escape exactly as it does when
+     the page behind it is pressed — every one, including any added later, without
+     having to be listed here. The one on top goes first. During the tutorial the
+     same rule as the backdrop: the window it is walking stays. */
+  const ovs=[...document.querySelectorAll('.ovl')].filter(o=>typeof o._close==='function');
+  if(ovs.length){
+    if(STATE.taskTree||!(TUT.run&&!TUT.run.paused)){
+      const top=ovs.reduce((a,b)=>(parseInt(getComputedStyle(b).zIndex)||0)>=(parseInt(getComputedStyle(a).zIndex)||0)?b:a);
+      e.preventDefault();top._close();
+    }
+    return;
+  }
   const open=['showReset','showRewards','restoreList','taskTree','dayDetail','histDay','showTZ','showRules','showSyncPanel','showGoals','showFlags','showStatsDetail','showDebug','showDelAcct','showCal'].find(k=>STATE[k]);
   if(!open){
     /* A chart's own expand popup lives outside STATE (see openChartExpand) so
