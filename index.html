@@ -6586,6 +6586,26 @@ function renderPlanner(){
         row.appendChild(cb);
         const ttl=sp('sm f1 flag-ttl',GOAL_ICON[goal.kind]+' '+goal.title);
         if(goal.doneOn){ttl.classList.add('dim');ttl.style.textDecoration='line-through';}
+        // Click the words to rewrite the goal, as with a task: same deadline, only the wording changes.
+        ttl.style.cursor='text';ttl.title=t('goal-edit');
+        ttl.onclick=e=>{
+          e.stopPropagation();
+          if(String(getSelection()||'').length)return;   // a sweep to select, not a click to edit
+          const inp=ip('text','',goal.title,'');inp.className='f1 flag-ttl';inp.style.minWidth='0';
+          let left=false;   // Escape: the blur that follows the redraw must not save
+          const put=()=>{
+            if(left)return;left=true;
+            const v=inp.value.trim(),g=goals().find(x=>x.id===goal.id);
+            if(g&&v&&v!==g.title){g.title=v;g._ts=CLOCK.now();savePlanner();}
+            render();
+          };
+          inp.onkeydown=ev=>{
+            if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();put();}
+            else if(ev.key==='Escape'){ev.stopPropagation();left=true;render();}
+          };
+          inp.onblur=put;
+          ttl.replaceWith(inp);inp.focus();inp.select();
+        };
         row.appendChild(ttl);
         /* What it pays, beside it: done, what it earned; open, what it is worth today (the same
            number the goals window shows, and it drops a point a day as the deadline nears). */
