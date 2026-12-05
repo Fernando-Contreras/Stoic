@@ -2548,7 +2548,7 @@ en:{
   'tut2-tlrow':'Tap a task to see each time you timed it.',
   'tut2-tlentry':'Each time lives here. ✎ fixes its day or minutes, ↪ moves it to another task, ✕ deletes it.',
   'tut2-goals':'Your 🏁 today is surely a step toward something bigger: a goal for the week, the quarter or the year. Let\'s set it. Tap here.',
-  'tut2-goaladd':'Write a goal for this week, specific and measurable: "Run 5 km on Saturday".',
+  'tut2-goaladd':'Write a measurable goal for this week: "40 pomodoros" or "Run 5 km on Saturday".',
   'tut2-goalgo':'Tap "+ Add goal".',
   'tut2-stepplus':'Goals are reached in steps. Make the first one, for today: tap the ＋.',
   'tut2-steptype':'Write a small step you will really do today. I already gave it a 🏁.',
@@ -2695,7 +2695,7 @@ en:{
   'rem-bad-parent':'That cannot be its parent.',
   'rem-parent-is':'Subtask of','rem-parent-search':'Nest under… (type to search)','rem-parent-none':'Nothing matches',
   'goals-title':'Goals','goal-week':'📅 Weekly','goal-quarter':'📈 Quarterly','goal-year':'🏆 Yearly',
-  'goal-new':'A goal that excites you','goal-add':'+ Add goal','goal-day':'day left','goal-days':'days left',
+  'goal-new':'A measurable goal','goal-idea':'💡 Your Stoic numbers work as goals: more 🍅, earlier bedtime, less social media.','goal-add':'+ Add goal','goal-day':'day left','goal-days':'days left',
   'goal-earned':'earned from goals','goal-daily':'Goals to annihilate','flags-today':'Goals of the day','goal-none-for':'No goal scheduled for:','goal-daily-none':'No goals flagged for today.',
   'cap-note':'Your positive runs pay by square root — 100 days is ×{n} — so they never stop growing. Reward runs reach ×{p}.',
   'src-title':'Where your points come from','src-tasks':'Tasks','src-morning':'Morning','src-flags':'Goals',
@@ -2931,7 +2931,7 @@ es:{
   'tut2-tlrow':'Toca una tarea para ver cada vez que la cronometraste.',
   'tut2-tlentry':'Cada vez queda aquí. ✎ corrige el día o los minutos, ↪ lo pasa a otra tarea y ✕ lo borra.',
   'tut2-goals':'Tu 🏁 de hoy seguro es un paso hacia algo más grande: una meta de la semana, del trimestre o del año. Vamos a ponerla. Toca aquí.',
-  'tut2-goaladd':'Escribe una meta de esta semana, específica y medible: «Correr 5 km el sábado».',
+  'tut2-goaladd':'Escribe una meta medible para esta semana: «40 pomodoros» o «Correr 5 km el sábado».',
   'tut2-goalgo':'Toca «+ Agregar meta».',
   'tut2-stepplus':'Las metas se cumplen con pasos. Crea el primero, para hoy: toca el ＋.',
   'tut2-steptype':'Escribe un paso chiquito que sí vayas a hacer hoy. Ya le puse 🏁.',
@@ -3078,7 +3078,7 @@ es:{
   'rem-bad-parent':'Esa no puede ser su tarea padre.',
   'rem-parent-is':'Subtarea de','rem-parent-search':'Meterla bajo… (escribe para buscar)','rem-parent-none':'Nada coincide',
   'goals-title':'Metas','goal-week':'📅 Semanales','goal-quarter':'📈 Trimestrales','goal-year':'🏆 Anuales',
-  'goal-new':'Una meta que te emocione','goal-add':'+ Agregar meta','goal-day':'día restante','goal-days':'días restantes',
+  'goal-new':'Una meta medible','goal-idea':'💡 Tus números de Stoic sirven de meta: más 🍅, dormir temprano, menos redes.','goal-add':'+ Agregar meta','goal-day':'día restante','goal-days':'días restantes',
   'goal-earned':'ganados en metas','goal-daily':'Metas por exterminar','flags-today':'Metas del día','goal-none-for':'Sin meta programada para:','goal-daily-none':'No hay metas del día marcadas.',
   'cap-note':'Tus rachas positivas pagan por raíz cuadrada — 100 días valen ×{n} — así que nunca dejan de crecer. Las de recompensa llegan hasta ×{p}.',
   'src-title':'De dónde salen tus puntos','src-tasks':'Tareas','src-morning':'Mañanas','src-flags':'Metas',
@@ -7645,6 +7645,8 @@ function buildGoals(redraw){
     }else card.appendChild(dv('xs dimmer ctr mt8',t('goal-full')));
     grid.appendChild(card);
   });
+  // Said once, over the three columns: what the app already counts is a goal ready to measure.
+  wrap.appendChild(dv('xs dim ctr mb8',t('goal-idea')));
   wrap.appendChild(grid);
   wrap.appendChild(dv('xs dimmer ctr mt8',t('goal-note')));
   return wrap;
