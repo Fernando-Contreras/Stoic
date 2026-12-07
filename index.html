@@ -682,9 +682,13 @@ html.zoomed *{touch-action:auto!important}
 @media(max-width:700px){
   #sw-pill{right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px))}
   #sw-pill.stack{bottom:calc(156px + env(safe-area-inset-bottom,0px))}
+  /* The bubbles float over the end of the page. With one out, the page gets that much
+     more room at its end, so its last row can always be scrolled clear of them. */
+  body:has(#sw-pill.on) #root,body:has(#pomo-pill.on) #root{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+  body:has(#sw-pill.on.stack) #root{padding-bottom:calc(210px + env(safe-area-inset-bottom,0px))}
 }
 @media(prefers-reduced-motion:reduce){#sw-pill{transition:none}#sw-pill .sp-dot{animation:none}}
-.sw-on{color:var(--ac);font-weight:700;font-variant-numeric:tabular-nums;border:1px solid var(--acb);border-radius:99px;padding:2px 8px}
+.sw-on{color:var(--ac);font-weight:700;font-variant-numeric:tabular-nums;border:1px solid var(--acb);border-radius:99px;padding:2px 8px;white-space:nowrap}
 
 /* A phone held on its side is wider than the phone rule below but no taller than
    a sliver, and the sticky bar there slid out of place while the page scrolled,
@@ -7372,7 +7376,7 @@ function renderWeekReviewModal(){
     const c2=sp('sm mo w7',f(x));c2.style.cssText='flex:1;text-align:right';
     const c3=sp('sm mo dimmer',f(y));c3.style.cssText='flex:1;text-align:right';
     // Sleep says over how many of the seven days it was averaged, if not all of them.
-    if(label===t('wk-sleep'))[[c2,a.nSleep],[c3,b.nSleep]].forEach(([c,k])=>{if(k<7)c.appendChild(dv('xs dimmer',t('slp-of').replace('{n}',k).replace('{m}',7)));});
+    if(label===t('wk-sleep'))[[c2,a.nSleep],[c3,b.nSleep]].forEach(([c,k])=>{if(k<7){const n=dv('xs dimmer',t('slp-of').replace('{n}',k).replace('{m}',7));n.style.cssText='font-family:var(--ff);line-height:1.25';c.appendChild(n);}});
     const diff=x-y;
     const c4=sp('sm w7',diff===0?'=':(diff>0?'▲':'▼'));
     c4.style.cssText='flex:.4;text-align:right;color:'+(diff===0||good===0?'var(--t3)':((diff>0)===(good>0)?'var(--cg)':'var(--ng)'));
@@ -8454,21 +8458,24 @@ function renderTimeLogCard(){
   if(!['today','week','month','all'].includes(range))range='week';
   const hd=dv('rowb mb8');hd.style.flexWrap='wrap';hd.style.gap='6px';
   hd.appendChild(sp('ctit',t('tl-title')));
-  const chips=dv('row gap4');
+  // Wraps, and no label breaks: on a narrow phone "30 días" went over two lines.
+  const chips=dv('row gap4');chips.style.cssText='flex-wrap:wrap;row-gap:6px';
   [['today','tl-today'],['week','tl-week'],['month','tl-month'],['all','tl-all']].forEach(([k,lbl])=>{
     const b=bt(range===k?'btn-ac btn-xs':'btn-ghost btn-xs',t(lbl),()=>{
       try{localStorage.setItem('st_tlrange',k);}catch(e){}
       STATE.tlOpen=null;render();
     });
+    b.style.whiteSpace='nowrap';
     chips.appendChild(b);
   });
   /* Only what went to the flags: each flag with its own total, and the sum of
      them all in the tile. */
   let onlyFlags=false;try{onlyFlags=localStorage.getItem('st_tlflags')==='1';}catch(e){}
-  chips.appendChild(bt(onlyFlags?'btn-ac btn-xs':'btn-ghost btn-xs',t('tl-only-flags'),()=>{
+  const fb=bt(onlyFlags?'btn-ac btn-xs':'btn-ghost btn-xs',t('tl-only-flags'),()=>{
     try{localStorage.setItem('st_tlflags',onlyFlags?'0':'1');}catch(e){}
     STATE.tlOpen=null;render();
-  }));
+  });
+  fb.style.whiteSpace='nowrap';chips.appendChild(fb);
   hd.appendChild(chips);
   card.appendChild(hd);
   // The window that moves an entry to another task; it can be opened from here.
@@ -9393,9 +9400,12 @@ function remChip(r,tk,redraw,peeking){
     /* Its ⏱ rides the meta line, which has the room: the title row is already
        fighting the box, the flag and the quadrant for width. */
     if(!doneToday&&!peeking&&!STATE.selecting){
-      const line=dv('row gap4');line.style.cssText='align-items:center;flex-wrap:nowrap;justify-content:space-between';
-      m.style.cssText+=';min-width:0;flex:1';
-      const tb=swTaskBtn(r,true,true);tb.style.cssText+=';flex:none;padding:0 6px;font-size:12px';
+      /* Wraps: on a narrow chip a running timer (⏸ 0:07 ⏹) is wider than the room
+         beside the words, and squeezed onto one line it crushed them to a word per
+         line and sat on top of them. When it does not fit it drops to its own line. */
+      const line=dv('row gap4');line.style.cssText='align-items:center;flex-wrap:wrap;justify-content:space-between';
+      m.style.cssText+=';min-width:0;flex:1 1 auto;overflow-wrap:anywhere';
+      const tb=swTaskBtn(r,true,true);tb.style.cssText+=';flex:none;padding:0 6px;font-size:12px;margin-left:auto';
       line.appendChild(m);line.appendChild(tb);
       cell.appendChild(line);
     }else cell.appendChild(m);
@@ -12476,7 +12486,8 @@ document.addEventListener('mousemove',e=>{if(_sumTip&&!(e.target&&e.target.close
 function renderDayPanel(){
   const wrap=dv('card day-panel');
   const key=STATE.calSel;
-  const hd=dv('rowb mb12');
+  // Wraps: on a narrow phone the buttons squeezed the date to a word per line.
+  const hd=dv('rowb mb12');hd.style.cssText='flex-wrap:wrap;gap:8px';
   hd.appendChild(sp('ctit',key
     ? capFirst(new Date(key+'T12:00:00').toLocaleDateString(STATE.lang==='es'?'es-MX':'en-US',{weekday:'long',day:'numeric',month:'long'}))
     : t('day-panel')));
@@ -12486,7 +12497,7 @@ function renderDayPanel(){
        log is not a flourish, it is the repair you reach for most. */
     const eb=bt('btn-ghost btn-sm',t('edit-hist'),()=>{STATE.histDay=key;render();});
     eb.style.whiteSpace='nowrap';eb.dataset.tut='hist-edit';
-    const acts=dv('row gap6');
+    const acts=dv('row gap6');acts.style.marginLeft='auto';
     if(key===todayKey()||histMap().get(key)){
       const sb_=bt('btn-ghost btn-sm','📝',()=>{});
       sb_.dataset.tut='day-summary';bindSummaryButton(sb_,key);acts.appendChild(sb_);
