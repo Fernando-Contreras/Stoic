@@ -2722,7 +2722,7 @@ en:{
   'goal-earned':'earned from goals','goal-daily':'Goals to annihilate','flags-today':'Goals of the day','goal-none-for':'No goal scheduled for:','goal-daily-none':'No goals flagged for today.',
   'cap-note':'Your positive runs pay by square root — 100 days is ×{n} — so they never stop growing. Reward runs reach ×{p}.',
   'src-title':'Where your points come from','src-tasks':'Tasks','src-morning':'Morning','src-flags':'Goals',
-  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
+  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','rem-search':'🔍 Search tasks','rem-nohit':'No open tasks with that.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
   'src-rewards':'Rewards','src-late':'Late nights','src-gaps':'Days not logged','src-none':'Log a few days first.',
   'goal-nudge':'Your biggest goals are your compass',
   'goal-week-none':'No weekly goal right now',
@@ -3105,7 +3105,7 @@ es:{
   'goal-earned':'ganados en metas','goal-daily':'Metas por exterminar','flags-today':'Metas del día','goal-none-for':'Sin meta programada para:','goal-daily-none':'No hay metas del día marcadas.',
   'cap-note':'Tus rachas positivas pagan por raíz cuadrada — 100 días valen ×{n} — así que nunca dejan de crecer. Las de recompensa llegan hasta ×{p}.',
   'src-title':'De dónde salen tus puntos','src-tasks':'Tareas','src-morning':'Mañanas','src-flags':'Metas',
-  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','src-colred':'Días rojos','src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
+  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','rem-search':'🔍 Buscar pendiente','rem-nohit':'No hay pendientes con eso.','src-colred':'Días rojos','src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
   'src-rewards':'Recompensas','src-late':'Trasnoches','src-gaps':'Días sin registrar','src-none':'Registra unos días primero.',
   'goal-nudge':'Tus metas más grandes son tu brújula',
   'goal-week-none':'Sin meta semanal',
@@ -7073,18 +7073,43 @@ function renderPlanner(){
     const grid=lay==='grid'&&tops.length;
     const quad=lay==='quad'&&tops.length;
     if(STATE.selecting)card.appendChild(renderBulkBar((grid||quad)?tops.map(r=>r.id):[...shownIds]));
-    if(quad)card.appendChild(renderQuadrants(tops,tk,null,peek>0));
-    else if(grid)card.appendChild(renderCompactGrid(tops,tk,null,peek>0));
-    else fillCard(card,tops,kidsFor,peek>0);
+    /* The search looks through every open task, whatever the day, tags or view on screen. While
+       there is something typed, its results stand in for the list. Not while picking several: the
+       bulk bar acts on the list, which would be out of sight. */
+    const body=dv('');
+    if(!STATE.selecting){
+      const q=ip('search','',STATE.remQ||'',t('rem-search'));
+      q.className=(q.className+' mb8').trim();q.style.width='100%';q.dataset.remq='1';
+      const hits=dv('s6');
+      const find=()=>{
+        STATE.remQ=q.value;hits.innerHTML='';
+        const want=foldText(q.value.trim());
+        body.style.display=want?'none':'';
+        hits.style.display=want?'':'none';
+        if(!want)return;
+        const found=list.filter(r=>!r.done&&foldText([r.title,r.note,...tagsOf(r)].join(' ')).includes(want)).sort(order);
+        if(!found.length){hits.appendChild(dv('sm dimmer ctr',t('rem-nohit')));return;}
+        found.slice(0,50).forEach(r=>hits.appendChild(renderReminderRow(r,tk,{prevTop:null})));
+        if(found.length>50)hits.appendChild(dv('xs dimmer ctr',t('diary-more').replace('{n}',found.length-50)));
+      };
+      q.oninput=find;
+      q.onkeydown=e=>{if(e.key==='Escape'){q.value='';find();}};
+      q.onpointerdown=e=>e.stopPropagation();   // dragging over the words is not a swipe to another day
+      card.appendChild(q);card.appendChild(hits);find();
+    }
+    card.appendChild(body);
+    if(quad)body.appendChild(renderQuadrants(tops,tk,null,peek>0));
+    else if(grid)body.appendChild(renderCompactGrid(tops,tk,null,peek>0));
+    else fillCard(body,tops,kidsFor,peek>0);
     /* What is doing the hiding. With no tag picked, the only thing that can
        hide a row is the scope, so "later ones" was true. With one picked, most
        of what is missing is missing because of the filter — and blaming the
        dates for it sends you looking for a bug that is not there. */
     const hiddenElse=hidden-nTimeHidden;
-    if(hiddenElse>0)card.appendChild(dv('xs dimmer ctr mt8',
+    if(hiddenElse>0)body.appendChild(dv('xs dimmer ctr mt8',
       F.length?`${hiddenElse} ${hiddenElse===1?t('view-hidden-f-1'):t('view-hidden-f')}`
               :`${hiddenElse} ${hiddenElse===1?t('view-hidden-1'):t('view-hidden')}`));
-    if(nTimeHidden>0)card.appendChild(dv('xs dimmer ctr mt8',
+    if(nTimeHidden>0)body.appendChild(dv('xs dimmer ctr mt8',
       `${nTimeHidden} ${nTimeHidden===1?t('view-timegate-1'):t('view-timegate')}`));
   }
   wrap.appendChild(card);
