@@ -40,7 +40,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 | `tick` | hacer | Marca esta tarea como hecha. *(se salta si el ⏱ ya la marcó)* |
 | `half` | Siguiente | (mismo texto que el alt de `colour`; se salta si ya salió) |
 | `tick2` | hacer | Ahora marca tu 🏁. |
-| `end` | Siguiente | Todo hecho: 🟣 100% 🎉 ⏎ Tu color = cuánto terminas: ⏎ 🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100% ⏎ Mejor color, más puntos. |
+| `end` | Siguiente | Todo hecho: 🟣 100% 🎉 ⏎ Tu color = cuánto terminas: ⏎ 🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100% ⏎ Mejor color, más puntos. El rojo resta un poco. |
 | `prefs` | Siguiente | Toca 🏛️ Stoic para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial. |
 | `next1` | Siguiente | ¡Listo! Ya sabes lo esencial ✅ ⏎ Todo Stoic está abierto. Cuando toques algo nuevo, te lo explico en corto. |
 ## Tours
@@ -64,6 +64,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `index.html`.
 
 ## Reglas (pop-up de 🏛️ Stoic)
+- El color paga con una racha por nivel (`colorTier`): 🟡 días sin rojo · 🟢 verde o más · 🟣 solo morado · 🔴 rojos seguidos. Base: 🟣 +100 · 🟢 +40 · 🟡 +10 · 🔴 −10, por la raíz de su racha.
 - Viven en `renderRules` en `index.html`. Cada cambio de puntos, restas, pomodoro o balanza se actualiza ahí: corto, simple y para dummies.
 
 ## Pendiente / por revisar juntos
