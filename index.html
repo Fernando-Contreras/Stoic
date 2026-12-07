@@ -7034,6 +7034,8 @@ function renderPlanner(){
       lft2.appendChild(back);
       // Its name is the way home: the same as pressing "This day", which is what that does from here.
       const lbl2=sp('sm ac w6','🔮 '+dayLbl);
+      // A fixed width, so ‹ and › stay where they are however long the name of the day is: click, click, click.
+      lbl2.style.cssText+=';display:inline-block;width:14em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
       lbl2.style.cursor='pointer';lbl2.title=t('peek-home');
       lbl2.onclick=()=>{V.peek=0;saveView();render();};
       lft2.appendChild(lbl2);
