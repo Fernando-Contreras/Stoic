@@ -7091,7 +7091,7 @@ function renderPlanner(){
         body.style.display=want?'none':'';
         hits.style.display=want?'':'none';
         if(!want)return;
-        const found=list.filter(r=>!r.done&&foldText([r.title,r.note,...tagsOf(r)].join(' ')).includes(want)).sort(order);
+        const found=list.filter(r=>!r.done&&foldText([r.title,r.notes,...tagsOf(r)].join(' ')).includes(want)).sort(order);
         if(!found.length){hits.appendChild(dv('sm dimmer ctr',t('rem-nohit')));return;}
         found.slice(0,50).forEach(r=>hits.appendChild(renderReminderRow(r,tk,{prevTop:null})));
         if(found.length>50)hits.appendChild(dv('xs dimmer ctr',t('diary-more').replace('{n}',found.length-50)));
@@ -11754,7 +11754,7 @@ function ptsLine(pts,streakDays,status){
 }
 // The names of what is still waiting: up to three, by title (a title is what you know a task by), then a count.
 function missingNames(list){
-  const nm=r=>((r.title||'').trim()||(r.note||'').trim()||'—').slice(0,40);
+  const nm=r=>((r.title||'').trim()||(r.notes||'').trim()||'—').slice(0,40);
   const shown=list.slice(0,3).map(nm).join(' · ');
   return shown+(list.length>3?' +'+(list.length-3):'');
 }
