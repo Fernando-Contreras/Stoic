@@ -847,8 +847,20 @@ window._SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF
 
 const S={
   get(k,fb=null){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fb}catch{return fb}},
-  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+  // A full browser used to swallow the write without a word. It is remembered
+  // now, so the app can say so instead of quietly keeping the old copy.
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){S.full=true;}}
 };
+/* How much of this browser's ~5 million characters the app has used. Past
+   80% (or the first refused write) a banner says so. Nothing is deleted. */
+const LS_LIMIT=5000000;
+let _lsAt=0,_lsPct=0;
+function lsUsedPct(){
+  if(Date.now()-_lsAt<30000)return _lsPct;   // render runs often; this walks every key
+  _lsAt=Date.now();
+  try{let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||'').length;}
+    return _lsPct=Math.round(n/LS_LIMIT*100);}catch{return 0;}
+}
 const K={TODAY:'st_today',HIST:'st_hist',AUTH:'st_auth',DIARY:'st_diary',THEME:'st_theme',STREAK_OVR:'st_streak_ovr',PLANNER:'st_planner'};
 
 /* ── WHO HAS ALREADY COME IN ─────────────────────────────────────────────────
@@ -2710,7 +2722,7 @@ en:{
   'goal-earned':'earned from goals','goal-daily':'Goals to annihilate','flags-today':'Goals of the day','goal-none-for':'No goal scheduled for:','goal-daily-none':'No goals flagged for today.',
   'cap-note':'Your positive runs pay by square root — 100 days is ×{n} — so they never stop growing. Reward runs reach ×{p}.',
   'src-title':'Where your points come from','src-tasks':'Tasks','src-morning':'Morning','src-flags':'Goals',
-  'src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
+  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
   'src-rewards':'Rewards','src-late':'Late nights','src-gaps':'Days not logged','src-none':'Log a few days first.',
   'goal-nudge':'Your biggest goals are your compass',
   'goal-week-none':'No weekly goal right now',
@@ -3093,7 +3105,7 @@ es:{
   'goal-earned':'ganados en metas','goal-daily':'Metas por exterminar','flags-today':'Metas del día','goal-none-for':'Sin meta programada para:','goal-daily-none':'No hay metas del día marcadas.',
   'cap-note':'Tus rachas positivas pagan por raíz cuadrada — 100 días valen ×{n} — así que nunca dejan de crecer. Las de recompensa llegan hasta ×{p}.',
   'src-title':'De dónde salen tus puntos','src-tasks':'Tareas','src-morning':'Mañanas','src-flags':'Metas',
-  'src-colred':'Días rojos','src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
+  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','src-colred':'Días rojos','src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
   'src-rewards':'Recompensas','src-late':'Trasnoches','src-gaps':'Días sin registrar','src-none':'Registra unos días primero.',
   'goal-nudge':'Tus metas más grandes son tu brújula',
   'goal-week-none':'Sin meta semanal',
@@ -11353,6 +11365,14 @@ function renderApp(){
     ub.appendChild(bt('btn-ac btn-sm',t('unsent-retry'),async()=>{await bgSync();render();}));
     wrap.appendChild(ub);
   }
+  // The device is running out of room (or already refused a save): said once it matters, not before.
+  const usedPct=lsUsedPct();
+  if(S.full||usedPct>=80){
+    const qb=dv('card2 sm');
+    qb.style.cssText='border:1px solid var(--cr);padding:8px 12px;margin:6px 0 4px';
+    qb.appendChild(dv('w6 cr','⚠️ '+t(S.full?'quota-full':'quota-near').replace('{n}',usedPct)));
+    wrap.appendChild(qb);
+  }
   if(STATE.showSyncPanel)wrap.appendChild(renderSyncModal());
 
   /* The rules open over whichever tab you are on. They sit here, above the
@@ -13004,6 +13024,31 @@ function renderCharts(sc,isEs){
   const win=STATE.chRange?days.slice(-STATE.chRange):days;
   const fmtDay=d=>capFirst(new Date(d+'T12:00:00').toLocaleDateString(isEs?'es-MX':'en-US',{day:'numeric',month:'short'}));
   const fmtFull=d=>capFirst(new Date(d+'T12:00:00').toLocaleDateString(isEs?'es-MX':'en-US',{weekday:'short',day:'numeric',month:'short'}));
+  /* Years of days do not fit a bar each: past ~400 the bars are thinner than a
+     pixel and the chart is a smear. Nothing is dropped — the days are only
+     drawn in groups (weeks, then months), each bar the average per day of its
+     group. The table, the totals and every other chart still read the days. */
+  const GROUP=win.length<=400?1:win.length<=2100?7:30;
+  const grouped=GROUP>1;
+  const bwin=!grouped?win:(()=>{
+    const out=[];
+    for(let end=win.length;end>0;end-=GROUP){
+      const g=win.slice(Math.max(0,end-GROUP),end),k=g.length;
+      const avg=f=>g.reduce((s,d)=>s+(d[f]||0),0)/k;
+      const r1=f=>Math.round(avg(f)*10)/10;
+      const cnt={};g.forEach(d=>cnt[d.status]=(cnt[d.status]||0)+1);
+      const status=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+      out.unshift({date:g[0].date,date2:g[k-1].date,n:k,gap:false,status,
+        pts:Math.round(avg('pts')),pomodoros:r1('pomodoros'),workMin:Math.round(avg('workMin')),
+        sleepMin:Math.round(avg('sleepMin')),tasksDone:r1('tasksDone'),procMin:Math.round(avg('procMin')),
+        drugsCount:r1('drugsCount'),orgCount:r1('orgCount'),
+        sleptEarly:g.filter(d=>d.sleptEarly).length>k/2,sleptLate:g.filter(d=>d.sleptLate).length>k/2});
+    }
+    return out;
+  })();
+  const groupNote=grouped?(isEs?` Cada barra = ${GROUP} días (promedio por día).`:` Each bar = ${GROUP} days (average per day).`):'';
+  // A bar's name: the day, or the stretch it stands for.
+  const lab=d=>d.n>1?fmtDay(d.date)+' – '+fmtDay(d.date2):fmtFull(d.date);
   // Opens the same day detail every bar and every table row already opens —
   // one place, so a day clicked from anywhere on this page reads the same.
   const openDay=d=>{STATE.calSel=d.date;STATE.dayDetail=d.date;render();};
@@ -13011,12 +13056,12 @@ function renderCharts(sc,isEs){
      just a number logged per day (sleep, pomodoros, work…) rather than typed
      out three times with the same plumbing and a different field name. */
   function barChart({id,title,sub,H=110,valueOf,barColor,legend,tableCol,tableVal}){
-    const vals=win.map(valueOf);
+    const vals=bwin.map(valueOf);
     const hi=Math.max(1,...vals);
     const plot=dv('ch-plot');plot.style.height=H+'px';
     const cols=dv('ch-cols');cols.style.height=H+'px';
-    chFit(cols,win.length);
-    win.forEach((d,i)=>{
+    chFit(cols,bwin.length);
+    bwin.forEach((d,i)=>{
       const c=dv('ch-col');
       const bar=dv('ch-bar');
       const v=vals[i];
@@ -13024,7 +13069,7 @@ function renderCharts(sc,isEs){
       bar.style.top=(H-h)+'px';bar.style.height=h+'px';
       bar.style.background=typeof barColor==='function'?barColor(d):barColor;
       c.appendChild(bar);
-      chHover(c,`<b>${fmtFull(d.date)}</b><br>${tableVal(d)}`);
+      chHover(c,`<b>${lab(d)}</b><br>${tableVal(d)}`);
       c.style.cursor='pointer';
       c.onclick=()=>openDay(d);
       cols.appendChild(c);
@@ -13033,9 +13078,9 @@ function renderCharts(sc,isEs){
     const xs=dv('ch-x');
     xs.appendChild(sp('',fmtDay(win[0].date)));xs.appendChild(sp('',fmtDay(win[win.length-1].date)));
     const holder=dv('');holder.appendChild(plot);holder.appendChild(xs);
-    return chCard(title,sub,holder,legend||null,
-      ()=>chTable([isEs?'Día':'Day',tableCol],[...win].reverse().map(d=>[fmtFull(d.date),tableVal(d)]),
-        i=>openDay([...win].reverse()[i])),id);
+    return chCard(title,sub+groupNote,holder,legend||null,
+      ()=>chTable([isEs?'Día':'Day',tableCol],[...bwin].reverse().map(d=>[lab(d),tableVal(d)]),
+        i=>openDay([...bwin].reverse()[i])),id);
   }
 
   /* ── 1. Day by day ──────────────────────────────────────────────────────
@@ -13047,7 +13092,7 @@ function renderCharts(sc,isEs){
      the same data with the noise taken out. */
   _chartBuilders.dayByDay=function(){
     const H=150;
-    const vals=win.map(d=>d.pts);
+    const vals=bwin.map(d=>d.pts);
     const hi=Math.max(0,...vals),lo=Math.min(0,...vals);
     const span=(hi-lo)||1;
     const y=v=>H-((v-lo)/span)*H;               // pixels from the top
@@ -13068,8 +13113,8 @@ function renderCharts(sc,isEs){
        that the separator has to give way to the data: a year of days is a
        dense field by nature, and a 0.5px bar beside a 2px gap is a chart of
        its own gaps. */
-    chFit(cols,win.length);
-    win.forEach(d=>{
+    chFit(cols,bwin.length);
+    bwin.forEach(d=>{
       const c=dv('ch-col');
       const bar=dv('ch-bar'+(d.pts<0?' neg':''));
       const top=d.pts>=0?y(d.pts):zero, bot=d.pts>=0?zero:y(d.pts);
@@ -13077,7 +13122,7 @@ function renderCharts(sc,isEs){
       bar.style.height=Math.max(1,bot-top)+'px';
       bar.style.background=chColor(d.status);
       c.appendChild(bar);
-      chHover(c,`<b>${fmtFull(d.date)}</b><br>${d.pts>=0?'+':'−'}${Math.abs(d.pts).toLocaleString()} ${t('pts-s')}<br><span style="color:var(--t3)">${chStatusName(d.status)}${d.gap?' · '+t('gap-warn'):''}</span>`);
+      chHover(c,`<b>${lab(d)}</b><br>${d.pts>=0?'+':'−'}${Math.abs(d.pts).toLocaleString()} ${t('pts-s')}${d.n>1?(isEs?' / día':' / day'):''}<br><span style="color:var(--t3)">${chStatusName(d.status)}${d.gap?' · '+t('gap-warn'):''}</span>`);
       // Every bar opens the same day detail the table twin's rows already
       // do — one day, whichever way you happened to be looking at it.
       c.style.cursor='pointer';
@@ -13086,7 +13131,7 @@ function renderCharts(sc,isEs){
     });
     plot.appendChild(cols);
     // The seven-day average, as one path over the columns.
-    if(win.length>=7){
+    if(win.length>=7&&!grouped){   // grouped bars are already averages
       const ns='http://www.w3.org/2000/svg';
       const svg=document.createElementNS(ns,'svg');
       svg.setAttribute('class','ch-line');
@@ -13117,18 +13162,18 @@ function renderCharts(sc,isEs){
     const holder=dv('');holder.appendChild(plot);holder.appendChild(xs);
     // Only the colours this stretch actually contains: a legend entry for a
     // colour that never appears is a key to nothing.
-    const present=CH_ORDER.filter(s=>win.some(d=>d.status===s));
+    const present=CH_ORDER.filter(s=>bwin.some(d=>d.status===s));
     const lg=chLegend([...present.map(s=>[chColor(s),chStatusName(s)]),
-                       ['var(--t1)',isEs?'Promedio de 7 días':'7-day average',true]]);
+                       ...(grouped?[]:[['var(--t1)',isEs?'Promedio de 7 días':'7-day average',true]])]);
     return chCard(
       isEs?'Día por día':'Day by day',
-      isEs?`El alto es lo que pagó el día; el color, cómo cerró. ${win.length} días.`
-          :`Height is what the day paid; colour is how it closed. ${win.length} days.`,
+      (isEs?`El alto es lo que pagó el día; el color, cómo cerró. ${win.length} días.`
+          :`Height is what the day paid; colour is how it closed. ${win.length} days.`)+groupNote,
       holder,lg,
       ()=>{
-        const rev=[...win].reverse();
+        const rev=[...bwin].reverse();
         return chTable([isEs?'Día':'Day',t('pts-s'),isEs?'Color':'Colour'],
-          rev.map(d=>[fmtFull(d.date),d.pts.toLocaleString(),chStatusName(d.status)]),
+          rev.map(d=>[lab(d),d.pts.toLocaleString(),chStatusName(d.status)]),
           i=>openDay(rev[i]));
       },'dayByDay');
   };
