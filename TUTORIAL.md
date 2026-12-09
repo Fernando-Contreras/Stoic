@@ -72,3 +72,4 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 - Probar todo en celular (burbuja, ventanas, scroll).
 - Quién decide qué tour sale primero si dos coinciden (hoy: el orden de la tabla).
 - El tour de Cuadrantes siempre crea una tarea nueva; no pide editar una existente.
+- Prueba desde la nube (sin la PC de Juan) hecha el 2026-12-09: la app cargó sin errores y este cambio se subió desde la nube.
