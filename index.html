@@ -908,7 +908,11 @@ function bootAuthed(){
    stage 1 with the tutorial. An account that already has tasks or days is never
    put there — see seedOnboarding. */
 const ONBOARDING_PUBLIC=true;
-const DEBUG_EMAILS=['juan.salinas@saei.mx'];
+/* The author's account, kept as a hash and not as the address: this file is
+   public, and an e-mail written here in plain text is an e-mail anyone can read. */
+const DEBUG_EMAIL_HASHES=['7ebcd2131883a'];
+function emailHash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(16);}
+function isAuthor(){const e=jwtEmail();return !!e&&DEBUG_EMAIL_HASHES.includes(emailHash(e));}
 /* For now a guest gets the debug panel too, so the whole tutorial can be walked
    from a clean browser without making accounts. To be switched off before the
    app goes to the store. */
@@ -938,7 +942,7 @@ function debugAllowed(){
   const h=location.hostname;
   if(h==='localhost'||h==='127.0.0.1'||h==='[::1]')return true;
   if(DEBUG_FOR_GUESTS&&!hasSession()&&guestChosen())return true;
-  return DEBUG_EMAILS.includes(jwtEmail());
+  return isAuthor();
 }
 function onboardStage(){
   // A stage picked in the debug panel wins, and lives only on this device.
@@ -1792,7 +1796,7 @@ function seedOnboarding(){
   if(cloud&&!SB.pulledOk)return;
   const brandNew=!reminders().length&&noPastDays()&&(!cloud||SB.lastSavedAt===null);
   P.onboardSeeded=true;
-  if(brandNew&&!P.onboard&&!DEBUG_EMAILS.includes(jwtEmail()))P.onboard={stage:1,on:true,done:{}};
+  if(brandNew&&!P.onboard&&!isAuthor())P.onboard={stage:1,on:true,done:{}};
   S.set(K.PLANNER,P);
 }
 // Run every few seconds, and when a stage ends: begins the stage an account is at, or the next one once it is finished.
