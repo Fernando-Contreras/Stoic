@@ -10,6 +10,8 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - 2026-12-09: probado que desde la nube se puede descargar, probar (modo invitado) y subir a `main`.
   Lo único que la nube no ve es la memoria local de la PC; por eso existe este archivo.
 
+- 2026-12-09: se reescribió el historial una sola vez, con permiso de Juan, para quitar su correo de los commits viejos. El contenido de cada commit quedó idéntico. Si tienes una copia vieja del repo, vuelve a bajarla (`git fetch` + `git reset --hard origin/main`, solo si no tienes cambios tuyos sin subir). La regla de nunca forzar la subida sigue en pie.
+
 ### Cómo trabajar con Juan
 - Aplica los cambios directo, sin pedir permiso, pero demuestra que no rompiste nada (prueba antes de subir).
 - Haz commit y push sin preguntar, después de revisar qué entra.

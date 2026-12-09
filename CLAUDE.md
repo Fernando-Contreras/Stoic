@@ -22,9 +22,9 @@ Antes de empezar y antes de subir:
 3. Sube con `git push origin main`. Si te rechaza porque alguien subió antes: repite el paso 1 y vuelve a subir.
 - **Nunca** `git push --force`. Nunca borres ramas ni archivos ajenos a tu cambio.
 - Haz cambios pequeños y súbelos pronto: menos choques con otras sesiones.
-- Autor de cada commit: `Fernando-Contreras <Fernando-Contreras@users.noreply.github.com>` (el correo anónimo de GitHub).
+- Autor de cada commit: `Fernando-Contreras <114432251+Fernando-Contreras@users.noreply.github.com>` (el correo anónimo de GitHub).
   Nunca un correo real de Juan, ni el personal ni el del trabajo: los commits de un repo público se ven.
-  Si hace falta: `git config user.name Fernando-Contreras` y `git config user.email Fernando-Contreras@users.noreply.github.com`.
+  Si hace falta: `git config user.name Fernando-Contreras` y `git config user.email 114432251+Fernando-Contreras@users.noreply.github.com`.
 - Nunca escribas un correo en el código. Para reconocer la cuenta de Juan (panel de debug), `index.html` guarda una huella
   (`DEBUG_EMAIL_HASHES`, `emailHash`), no el correo.
 - Si en la nube no te dejan subir a `main`, sube una rama y dile a Juan.
