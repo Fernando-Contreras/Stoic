@@ -1089,8 +1089,8 @@ const TUT_STAGES={
     {id:'rep',     ...tutForm(1), target:'[data-tut="add-rep"]',   soft:true, manual:true, text:'tut1-rep', done:c=>c.count()>=1},
     {id:'addIt',   ...tutForm(1), target:'[data-tut="add-go"]',    soft:true, text:'tut1-add',  done:c=>c.count()>=1},
     // Then it is done for real, against the clock: start the task's ⏱, go and do it, come back and stop it.
-    {id:'doIt',    tab:'plan', target:c=>c.timerBtn(), latch:true, text:'tut1-doit',   done:c=>c.timerStarted()},
-    {id:'stopIt',  tab:'plan', target:c=>c.stopBtn(),  latch:true, text:'tut1-stopit', done:c=>c.timerEnded()},
+    {id:'doIt',    tab:'plan', target:c=>c.timerBtn(), latch:true, text:'tut1-doit',   done:c=>c.timerStarted(), clear:tutTaskRow},
+    {id:'stopIt',  tab:'plan', target:c=>c.stopBtn(),  latch:true, text:'tut1-stopit', done:c=>c.timerEnded(),   clear:tutTaskRow},
     {id:'plus2',   tab:'plan', target:'[data-tut="add"]',   text:'tut1-plus2', done:c=>STATE.showAddForm||c.count()>=2},
     {id:'flag',    ...tutForm(2), target:'[data-tut="add-flag"]',  soft:true, text:'tut1-flag',
                    done:c=>c.count()>=2||!!(document.querySelector('[data-tut="add-flag"] input')||{}).checked},
@@ -1590,6 +1590,8 @@ function tutPaint(step){
   b.appendChild(tx);b.appendChild(row);
 }
 
+// The row of the task whose ⏱ a step lights: its name must stay in view.
+function tutTaskRow(){const b=TUT.run&&TUT.run.ctx&&TUT.run.ctx.timerBtn();return b?b.closest('.rem-row'):null;}
 function tutTick(){
   const run=TUT.run,L=TUT.L;if(!run||!L||run.entering)return;
   // Out of the way of whatever else has the screen: a medal, the login, a recovery, a task
@@ -1705,11 +1707,15 @@ function tutTick(){
   const bar=document.querySelector('.tabbar');
   const barB=bar&&!document.querySelector('.ovl')&&getComputedStyle(bar).position==='sticky'?bar.getBoundingClientRect():null;
   const safe=barB&&barB.top<=1?barB.bottom-oy+8:0;
+  // On a phone the tab bar is fixed at the bottom: what sits under it is hidden too, and a finger
+  // aimed there lands on a tab and leaves the step. Such a target is scrolled up like one off screen.
+  const barF=bar&&!document.querySelector('.ovl')&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect():null;
+  const low=barF&&barF.top-oy>vh/2?barF.top-oy-8:vh;
   // A few tries: a tab change puts its own scroll back right after this one.
   // A target taller than the screen is fine once its top is in view: chasing its bottom made the page
   // pull up and down whenever the colour (and with it the card's height) changed.
   const tallT=r.height>vh*.6;
-  if((tallT?(r.top<safe||r.top>vh*.4):(r.top<safe||r.bottom>vh))&&run.scrollTries<4&&Date.now()>=run.scrollNext){
+  if((tallT?(r.top<safe||r.top>vh*.4):(r.top<safe||r.bottom>low))&&run.scrollTries<4&&Date.now()>=run.scrollNext){
     run.scrollTries++;run.scrollNext=Date.now()+400;
     // At once, not smooth: a redraw halfway would stop it short, with the light off screen.
     el.scrollIntoView({block:(r.height>vh*.6?'start':'center')});
@@ -1753,7 +1759,10 @@ function tutTick(){
   }else if(h.t>=need){                    // above: pointing down
     hand.style.display='';hand.textContent='👇';hand.className='tut-hand dn';
     hand.style.left=Math.round(Math.max(8,Math.min(cx-15,vw-40)))+'px';hand.style.top=(h.t-40)+'px';
-    place(cx-bw/2,h.t-46-bh);
+    // If the step names what must stay seen (the task whose ⏱ is lit), the bubble goes over that instead.
+    const kp=!cxOv&&step.clear&&step.clear();
+    const kt=kp&&kp.getClientRects().length?rectOf(kp).top:null;
+    place(cx-bw/2,kt!==null&&kt<h.t&&kt>=bh+16?kt-bh-10:h.t-46-bh);
   }else{                                  // no room either way: the bubble takes the emptier end of the screen
     hand.style.display='none';
     const keep=step.clear&&step.clear();
