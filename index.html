@@ -1571,9 +1571,11 @@ function tutPaint(step){
     tx.textContent=tutText(step)+(run.replay&&step.id==='hi'?'\n\n'+t('tut-replay-note'):'');
     if(step.choice)btn('btn-ghost btn-sm',t('tut-later'),tutLater);
     else{
-      // A one-bubble tour has nothing to come back to: no pause.
-      if(!(run.tour&&run.steps.length===1))btn('btn-ghost btn-sm',t('tut-pause'),()=>tutPause(true));
-      btn('btn-ghost btn-sm',t('tut-skip'),()=>{run.skipping=true;run.shown='';tutTick();});
+      // A one-bubble tour has nothing to come back to: no pause. Neither has the welcome
+      // (nothing started yet) nor the last bubble (nothing left: no pause, no skip either).
+      const firstOrLast=step.id==='hi'||step.endsLater;
+      if(!(run.tour&&run.steps.length===1)&&!firstOrLast)btn('btn-ghost btn-sm',t('tut-pause'),()=>tutPause(true));
+      if(!step.endsLater)btn('btn-ghost btn-sm',t('tut-skip'),()=>{run.skipping=true;run.shown='';tutTick();});
     }
     // The first thing a new person reads has to be able to change language: the header's
     // button is behind the layer. tutTick repaints this bubble when the language changes.

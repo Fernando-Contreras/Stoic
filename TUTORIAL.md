@@ -9,6 +9,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 
 **Reglas que conviene recordar**
 - Un tour de una sola burbuja no trae Pausar, y la última burbuja de cualquier tour dice «Entendido».
+- La bienvenida (`hi`) no trae Pausar (aún no empieza nada; Saltar sí se queda). La última burbuja de la parte 1 (`next1`) no trae Pausar ni Saltar: solo ← Atrás y ¡Listo!.
 - Pestañas: Plan · Puntaje · Estadísticas · Diario. El calendario del mes, la nota de cada día y Editar Historial viven en Diario.
 - Parte 1 se lanza sola con una cuenta nueva o invitado. Al terminar (o al saltarla) queda todo abierto y se prenden los tours.
 - Los tours salen la primera vez que se toca cada lugar. Saltar un tour lo cuenta como visto. Se pueden apagar desde el 🎓 (dentro de 🏛️ Stoic).
