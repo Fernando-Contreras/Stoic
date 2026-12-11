@@ -2412,7 +2412,7 @@ en:{
   'eg-time':'e.g. 45m, 1h30m',
   'enter-time':'Enter time','add-btn':'+ Add',
   'base-lbl':'base','streak-lbl':'streak',
-  'set-btn':'Set','eg-work':'e.g. 3h, 90m, 2h30m',
+  'set-btn':'Set','eg-work':'e.g. 3h, 90m, 2h30m','work-auto':'Timed on your 💼 tasks: {n}','work-del':'Remove this entry',
   'main-sleep':'Main Sleep','nap-lbl':'Nap','slept-early':'Slept Early',
   'slept-late':'Slept Late','total-sleep':'Total sleep',
   'streaks-title':'Streaks','pos-streaks':'✅ Positive Streaks','rew-streaks':'🤤 Reward Streaks',
@@ -2605,7 +2605,7 @@ en:{
   'tut2-next':'Done ✅\nStill to come: calendars, diary, stats and more. Now or tomorrow?',
   'tut3-hi':'Last part 🏛️\nYour day and your history: calendar, diary, stats and the full form.',
   'tut2-sleep':'Write how long you slept last night, like 7h30m. Sleep adds points; a late night takes them away.',
-  'tut2-work':'Write your hours of work today, like 2.5h. Every 25 minutes counts as a pomodoro.',
+  'tut2-work':'Add your hours of work today, like 2.5h; each one stacks. Time you time on tasks tagged 💼🧑‍💼 is added by itself. Every 25 minutes counts as a pomodoro.',
   'tut2-rew2':'💊 Stimulants: anything you put in your body for a kick. Coffee, sugar, alcohol, junk food, weed.\n🌐 Procrastination: time on social media.\n💦 Orgasms: any orgasm, alone or with someone.',
   'tut2-rewgear':'They are suggestions, and they are yours: ⚙ edits them. Tap it.',
   'tut2-rewin':'Here you change their name and icon, drop the ones you do not use, or add your own, up to 5.',
@@ -2795,7 +2795,7 @@ es:{
   'eg-time':'ej. 45m, 1h30m',
   'enter-time':'Ingresa tiempo','add-btn':'+ Agregar',
   'base-lbl':'base','streak-lbl':'racha',
-  'set-btn':'Guardar','eg-work':'ej. 3h, 90m, 2h30m',
+  'set-btn':'Guardar','eg-work':'ej. 3h, 90m, 2h30m','work-auto':'Cronometrado en tus tareas 💼: {n}','work-del':'Quitar esta entrada',
   'main-sleep':'Horas Dormidas','nap-lbl':'Siesta','slept-early':'Dormí Temprano',
   'slept-late':'Dormí Tarde','total-sleep':'Sueño total',
   'streaks-title':'Rachas','pos-streaks':'✅ Rachas Positivas','rew-streaks':'🤤 Rachas de Recompensas',
@@ -2988,7 +2988,7 @@ es:{
   'tut2-next':'Listo ✅\nFalta: calendarios, diario, estadísticas y más. ¿Ahora o mañana?',
   'tut3-hi':'Última parte 🏛️\nTu día y tu historia: calendario, diario, estadísticas y el formulario completo.',
   'tut2-sleep':'Apunta cuánto dormiste anoche, como 7h30m. Dormir suma puntos; desvelarte los quita.',
-  'tut2-work':'Apunta tus horas de trabajo de hoy, como 2.5h. Cada 25 minutos cuentan como un pomodoro.',
+  'tut2-work':'Agrega tus horas de trabajo de hoy, como 2.5h; se van sumando. El tiempo que cronometres en tareas con el tag 💼🧑‍💼 se suma solo. Cada 25 minutos cuentan como un pomodoro.',
   'tut2-rew2':'💊 Estimulantes: lo que le metes a tu cuerpo para prenderte. Café, azúcar, alcohol, comida chatarra, marihuana.\n🌐 Procrastinación: tiempo en redes sociales.\n💦 Orgasmos: cualquier orgasmo, solo o acompañado.',
   'tut2-rewgear':'Son sugerencias, y son tuyas: ⚙ las edita. Tócalo.',
   'tut2-rewin':'Aquí les cambias nombre e ícono, quitas las que no uses o agregas las tuyas, hasta 5.',
@@ -4991,8 +4991,26 @@ const TAG_STARTERS=[
   {name:'5️⃣⏱️',es:'🩳 Cortas',en:'🩳 Quick',old:['🩳🩳🩳'],
    hint:{es:'5 mins: tareas que con 5 minutos ya se pueden tachar. Ideales para huecos entre cosas.',en:'5 mins: tasks that five minutes is enough to tick off. Good for the gaps between things.'}},
   {name:'☝🏼⏳',es:'☝🏼⏳ Una vez a la semana',en:'☝🏼⏳ Once a week',
-   hint:{es:'Una vez a la semana: lo que toca una sola vez a la semana.',en:'Once a week: what comes up just once a week.'}}
+   hint:{es:'Una vez a la semana: lo que toca una sola vez a la semana.',en:'Once a week: what comes up just once a week.'}},
+  // The one tag that means something: time timed on a task carrying it is added to Work by itself.
+  {name:'💼🧑‍💼',es:'💼🧑‍💼 Trabajo',en:'💼🧑‍💼 Work',
+   hint:{es:'Trabajo: el tiempo que cronometres en estas tareas se suma solo a tu Trabajo del día.',en:'Work: the time you time on these tasks is added to your Work for the day by itself.'}}
 ];
+const WORK_STARTER=TAG_STARTERS[TAG_STARTERS.length-1];
+/* Work timed on tasks marked with the work tag: read from the time log, never stored as typed,
+   so fixing or deleting a timed entry fixes the day's Work with it. A subtask counts through its parent. */
+function isWorkTask(rid){
+  if(!rid)return false;
+  const rs=reminders(),r=rs.find(x=>x.id===rid);if(!r)return false;
+  const has=x=>tagsOf(x).some(tg=>isStarterTag(WORK_STARTER,tg));
+  if(has(r))return true;
+  const p=r.parent&&rs.find(x=>x.id===r.parent);
+  return !!(p&&has(p));
+}
+function workAutoMin(day){
+  const sec=timeLog().filter(e=>e.date===day&&e.sec>0&&isWorkTask(e.rid)).reduce((s,e)=>s+e.sec,0);
+  return Math.round(sec/60);
+}
 function starterTagName(s){return s.name;}
 function isStarterTag(s,tg){return tg===s.name||tg===s.es||tg===s.en||(s.old||[]).includes(tg);}
 /* The quick tag changed its name, so accounts that already have it are moved to
@@ -5425,8 +5443,16 @@ function syncPlannerToToday(){
      ticked it by hand. */
   if(s.mornTotal>0&&!manualHolds('morningCompleted'))STATE.today.morningCompleted=s.morningDone;
 
+  /* WORK — what was typed (a list of entries, like the rewards) plus what the timers counted on
+     work-tagged tasks. Work before this existed was a single number: it becomes the first entry. */
+  const w=STATE.today.work||(STATE.today.work={workDuration:0});
+  if(!Array.isArray(w.ents))w.ents=(w.workDuration>0)?[{id:uid(),min:w.workDuration,at:CLOCK.now()}]:[];
+  const wAuto=workAutoMin(todayKey()),wTot=w.ents.reduce((a,e)=>a+(e.min||0),0)+wAuto;
+  let workMoved=false;
+  if(w.auto!==wAuto||w.workDuration!==wTot){w.auto=wAuto;w.workDuration=wTot;workMoved=true;}
+
   // The day's best colour so far, which sets its ceiling on free time (see ratchetBest).
-  const raised=ratchetBest(STATE.today);
+  const raised=ratchetBest(STATE.today)||workMoved;
   const changed=raised||before!==JSON.stringify([STATE.today.target,STATE.today.completed,STATE.today.flagCompleted,STATE.today.morningCompleted]);
   if(changed)S.set(K.TODAY,STATE.today);
   return changed;
@@ -12181,12 +12207,27 @@ function renderWorkCard(sk_,todayStatus){
   // This showed the raw minute count with the streak's day-length tacked on
   // as if it were the point value — never the actual, multiplied points.
   card.appendChild(sp('xs dim mb8',ptsLine(STATE.today.work.workDuration,sk_.workStreak,todayStatus)));
+  // What made it up: the timers on work-tagged tasks, and each thing typed, each with its ✕.
+  const w=STATE.today.work;
+  const parts=dv('s4 mb6');
+  if(w.auto>0)parts.appendChild(dv('xs dim','⏱ '+t('work-auto').replace('{n}',fmtDur(w.auto))));
+  (w.ents||[]).forEach(en=>{
+    const r=dv('rowb');r.style.alignItems='center';
+    r.appendChild(sp('xs dim','✍️ '+fmtDur(en.min)));
+    const x=bt('btn-icon','✕',()=>{w.ents=w.ents.filter(z=>z.id!==en.id);w.workDuration=w.ents.reduce((a,z)=>a+(z.min||0),0)+(w.auto||0);commitAndRefresh();});
+    x.title=t('work-del');r.appendChild(x);parts.appendChild(r);
+  });
+  if(parts.childNodes.length)card.appendChild(parts);
   const errD=dv('xs ng mt4');
   const wi=ip('text','','',t('eg-work'));
   function doSet(){
     const r=parseDur(wi.value);if(r.v===null){errD.textContent=r.err;return;}
-    if(overDayLimit('work',r.v)){errD.textContent=t('dur-day-max');return;}
-    STATE.today.work.workDuration=r.v;
+    const add=r.v,total=(w.workDuration||0)+add;
+    if(overDayLimit('work',total)){errD.textContent=t('dur-day-max');return;}
+    if(!Array.isArray(w.ents))w.ents=[];
+    w.ents.push({id:uid(),min:add,at:CLOCK.now()});
+    w.workDuration=total;
+    r.v=total;
     /* Focused work does not happen in one unbroken block with zero pomodoros
        to show for it — 25 minutes is one, by the same unit the timer itself
        uses. The count only ever rises to meet this floor; it never drops one
@@ -12197,7 +12238,7 @@ function renderWorkCard(sk_,todayStatus){
     wi.value='';errD.textContent='';commitAndRefresh();
   }
   wi.onkeydown=e=>{if(e.key==='Enter')doSet();};
-  const row=dv('row gap8 mt8');row.appendChild(wi);row.appendChild(bt('btn-ac btn-sm',t('set-btn'),doSet));
+  const row=dv('row gap8 mt8');row.appendChild(wi);row.appendChild(bt('btn-ac btn-sm',t('add-btn'),doSet));
   card.appendChild(row);card.appendChild(errD);return card;
 }
 
@@ -15087,7 +15128,7 @@ function renderRules(onClose){
   const cl=CLEAN_IDS.map(id=>`${escapeHtml(rewardById(id).icon||'')} ${n('+'+cleanBase(id))}`).join(' · ');
   const sections=es?[
     ['🎯 La idea','',['Lo que haces suma. Tus gustos restan.','Los puntos son para gastar: busca el equilibrio.']],
-    ['💰 Sumas','ac',[`✅ Tarea ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Trabajo y 😴 sueño ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,
+    ['💰 Sumas','ac',[`✅ Tarea ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Trabajo y 😴 sueño ${n('+1')} por minuto`,`⏱ El tiempo cronometrado en tareas con el tag 💼🧑‍💼 se suma solo a tu Trabajo; también puedes agregar horas a mano, y se suman`,`🌅 Rutina de la mañana ${n('+25')}`,
       `🏁 Todas las metas del día ${n('+100')} (antes de las 10:30, hasta ${n('+'+FLAG_EXTRA_MAX)} más)`,`🏆 Meta larga ${n('+1,000')} por cada día que te sobre`,`✨ Un día sin: ${cl}. Se suman al día siguiente.`]],
     ['🎨 Tu color','',['<span class="cr w6">🔴 menos de 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> de tus tareas','Termina todas tus 🏁: subes un color.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Cada color tiene su racha: 🟡 días sin rojo · 🟢 días en verde o más · 🟣 días en morado · 🔴 días rojos seguidos (resta más).']],
     ['🔥 Rachas','',['Días seguidos haciendo algo. Multiplican tus puntos.',`9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))} · 400 días ${n('×'+multAt(400))}`,'Se rompen si un día no lo haces.']],
@@ -15098,7 +15139,7 @@ function renderRules(onClose){
     ['⚖️ Balanza','',['En Estadísticas: lo que suma contra lo que resta.','Pesa más Recompensas: a enfocarse. Pesa más Disciplina: date un gusto.']]
   ]:[
     ['🎯 The idea','',['What you do adds up. Your treats take away.','Points are for spending: aim for balance.']],
-    ['💰 You earn','ac',[`✅ Task ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Work and 😴 sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,
+    ['💰 You earn','ac',[`✅ Task ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Work and 😴 sleep ${n('+1')} per minute`,`⏱ Time you time on tasks tagged 💼🧑‍💼 is added to your Work by itself; you can also add hours by hand, and they stack`,`🌅 Morning routine ${n('+25')}`,
       `🏁 All goals of the day ${n('+100')} (before 10:30, up to ${n('+'+FLAG_EXTRA_MAX)} more)`,`🏆 Long goal ${n('+1,000')} for each day left over`,`✨ A day without: ${cl}. Added the next day.`]],
     ['🎨 Your colour','',['<span class="cr w6">🔴 under 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> of your tasks','Finish all your 🏁: up one colour.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Each colour has its own run: 🟡 days without red · 🟢 days green or better · 🟣 purple days · 🔴 red days in a row (costs more).']],
     ['🔥 Runs','',['Days in a row doing something. They multiply your points.',`9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))} · 400 days ${n('×'+multAt(400))}`,'Skip a day and the run ends.']],

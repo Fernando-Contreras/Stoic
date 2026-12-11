@@ -81,3 +81,9 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
   - las vistas ☰ ▦ ✜;
   - las ventanas.
 - Las burbujas flotantes (cronómetro y pomodoro) dan espacio extra al final de la página.
+
+### Trabajo automático (2026-12-11)
+- Tag de arranque `💼🧑‍💼` (`WORK_STARTER`). `isWorkTask(rid)` (también por el padre) y `workAutoMin(día)` suman el `timeLog` de esas tareas.
+- `STATE.today.work = {workDuration, ents:[{id,min,at}], auto}`; `syncPlannerToToday` deja `workDuration = suma(ents) + auto`. Lo viejo (un solo número) pasa a ser la primera entrada.
+- La tarjeta de Trabajo AGREGA (antes sobrescribía) y cada entrada se quita con ✕. Editar Historial de días cerrados sigue usando un solo total.
+- Limitación: si se edita el cronómetro de un día ya cerrado, su Trabajo no se recalcula.
