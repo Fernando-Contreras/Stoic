@@ -926,7 +926,8 @@ const DEBUG_FOR_GUESTS=true;
    at the top of the plan), and "show everything" is always offered. */
 const FEATURE_STAGE={
   taskTimer:1,   // a task's own ⏱: part 1 teaches it on the first task\n  tabScore:2, tabStats:2, streaks:2, sleep:2, work:2, rewards:2, pomodoro:2, stopwatch:2, goals:2,
-  quadrants:3, morning:3, tags:3, weekReview:3,
+  // tags from the start: the goal of the day (part 1) is the 🏁🏆🏁 tag.
+  quadrants:3, morning:3, weekReview:3,
   monthCal:3, dayCal:3, diary:3, stats:3, charts:3, alerts:3, bulk:3
 };
 function jwtEmail(){
@@ -1096,8 +1097,9 @@ const TUT_STAGES={
     {id:'doIt',    tab:'plan', target:c=>c.timerBtn(), latch:true, text:'tut1-doit',   done:c=>c.timerStarted(), clear:tutTaskRow},
     {id:'stopIt',  tab:'plan', target:c=>c.stopBtn(),  latch:true, text:'tut1-stopit', done:c=>c.timerEnded(),   clear:tutTaskRow},
     {id:'plus2',   tab:'plan', target:'[data-tut="add"]',   text:'tut1-plus2', done:c=>STATE.showAddForm||c.count()>=2},
-    {id:'flag',    ...tutForm(2), target:'[data-tut="add-flag"]',  soft:true, text:'tut1-flag',
-                   done:c=>c.count()>=2||!!(document.querySelector('[data-tut="add-flag"] input')||{}).checked},
+    // The goal of the day is a tag: the 🏁🏆🏁 chip, waiting among the tags until it is picked.
+    {id:'flag',    ...tutForm(2), target:'[data-tut="add-tags"] [data-tut="tag-goal"]',  soft:true, text:'tut1-flag',
+                   done:c=>c.count()>=2||!!document.querySelector('[data-tut="add-tags"] [data-tut="tag-goal"][data-on="1"]')},
     {id:'type2',   ...tutForm(2), target:'[data-tut="add-title"]', soft:true, manual:true, enter:tutExample('tut1-ex2','tut1-ex2n'), text:'tut1-type2', done:c=>c.count()>=2},
     {id:'time2',   ...tutForm(2), target:'[data-tut="add-time"]',  soft:true, manual:true, enter:tutSuggest(5), text:'tut1-time2', done:c=>c.count()>=2},
     {id:'addIt2',  ...tutForm(2), target:'[data-tut="add-go"]',    soft:true, text:'tut1-add',  done:c=>c.count()>=2},
@@ -1194,7 +1196,7 @@ const TUT_STAGES={
     {id:'fQuad',   target:'[data-tut="add-quad"]',    ...tutForm(4), soft:true, manual:true, text:'tut3-fquad'},
     {id:'fTags',   target:'[data-tut="add-tags"]',    ...tutForm(4), soft:true, manual:true, text:'tut3-ftags'},
     {id:'fRep',    target:'[data-tut="add-rep"]',     ...tutForm(4), soft:true, manual:true, text:'tut3-frep'},
-    {id:'fMorn',   target:'[data-tut="add-marks"]',   ...tutForm(4), soft:true, manual:true, text:'tut3-fmorn'},
+    {id:'fMorn',   target:'[data-tut="add-tags"] [data-tut="tag-morning"]',   ...tutForm(4), soft:true, manual:true, text:'tut3-fmorn'},
     {id:'fAdd',    target:'[data-tut="add-go"]',      ...tutForm(4), soft:true, text:'tut1-add', done:c=>c.count()>=1},
     // Looking ahead only exists on "Today".
     {id:'vSwipe',  tab:'plan', target:'[data-tut="list-card"]', latch:true, swipe:'l', text:'tut3-swipe', done:()=>(STATE.view.peek||0)>0,
@@ -2557,7 +2559,7 @@ en:{
   'tut1-time':'I suggested a time. Change it if you like.',
   'tut1-add':'Tap "Add".',
   'tut1-plus2':'Now the most important thing today. Tap ＋.',
-  'tut1-flag':'Turn on 🏁 Goal of the day.',
+  'tut1-flag':'Tap the 🏁🏆🏁 tag: it makes this your Goal of the day.',
   'tut1-type2':'Another example: 🏃🏃🏃 (note: "Go for a run").',
   'tut1-vscope':'"All" shows everything pending. "This day", only that day and what is late. Tap one.',
   'tut1-vlayout':'Tap ▦ for squares.',
@@ -2596,7 +2598,7 @@ en:{
   'tut2-goaladd':'Write a measurable goal for this week: "40 pomodoros" or "Run 5 km on Saturday".',
   'tut2-goalgo':'Tap "+ Add goal".',
   'tut2-stepplus':'Goals are reached in steps. Make the first one, for today: tap the ＋.',
-  'tut2-steptype':'Write a small step you will really do today. I already gave it a 🏁.',
+  'tut2-steptype':'Write a small step you will really do today. I already gave it the 🏁🏆🏁 tag.',
   'tut2-goalback':'Tap a box to go back to your goals.',
   'tut2-goalhow':'Your goal is now in Goals to annihilate, with its step beside it.\nTick the step in the list. This box is for the day you reach the goal.',
   'tut2-link':'This ＋ links tasks to your goal. Tap it.',
@@ -2627,10 +2629,10 @@ en:{
   'tut3-dayorder':'Tasks with no time wait here. Tap 🪄 Lay out: it shares them out over your day, what matters most first.',
   'tut3-dayplaced':'Done. Play with it for a while, moving tasks around: ↩️ Undo takes back anything you do here.',
   'tut3-more':'The ＋ now does more. Tap it.',
-  'tut3-fquad':'Pick a quadrant: 🚨1️⃣ urgent and important · 👑2️⃣ important · 🤖3️⃣ urgent · 🤏🏼4️⃣ neither.',
-  'tut3-ftags':'Tags group tasks so you can filter them. Pure emoji: 🌞🌻 morning · 5️⃣⏱️ five minutes. Pick one if you like.',
+  'tut3-fquad':'Pick a quadrant (its tag changes with it): 🚨1️⃣ urgent and important · 👑2️⃣ important · 🤖3️⃣ urgent · 🤏🏼4️⃣ neither.',
+  'tut3-ftags':'Tags group tasks so you can filter them. The first ones are special:\n🏁🏆🏁 goal of the day · 🌞🌻 morning · 💼🧑‍💼 work · 🚨1️⃣👑2️⃣🤖3️⃣🤏🏼4️⃣ quadrant.',
   'tut3-frep':'Repeat: when you finish it, the task returns on its next date. Timing it with its ⏱ finishes it for you.',
-  'tut3-fmorn':'🏁 Goal of the day and 🌅 Morning routine: each one has its own streak. When all your 🌅 tasks are done, the routine ticks itself.',
+  'tut3-fmorn':'🌞🌻 = morning routine, with its own run. When all your 🌞🌻 tasks are done, the routine ticks itself.',
   'tut3-fnlp':'Now a full task. Example: 📞👩 tomorrow 5pm = call mom. It understands dates. Press Next.','tut3-fnlp-ex':'📞👩 tomorrow 5pm',
   'tut3-fnlpgo':'Tap here and it fills in the date and time.',
   'tut3-swipe':'Slide this list to the left to see the next day. With a mouse, drag it.',
@@ -2683,7 +2685,7 @@ en:{
   'rem-filter-all':'· must have all of them',
   'tagmgr-open':'Rename or delete a tag everywhere','tagmgr-title':'Manage tags',
   'ext-measured':'Measured by the Stoic Block extension. Delete it to dismiss what it measured so far.',
-  'tagmgr-none':'No tags yet.','tagmgr-suggest':'💡 Suggested','tagmgr-add':'+ Add','tagmgr-add-all':'Add all','tagmgr-one':'reminder','tagmgr-count':'reminders',
+  'tagmgr-none':'No tags yet.','tagmgr-locked':'Special tag: it does something, so it cannot be renamed or deleted.','tagmgr-suggest':'💡 Suggested','tagmgr-add':'+ Add','tagmgr-add-all':'Add all','tagmgr-one':'reminder','tagmgr-count':'reminders',
   'tagmgr-rename-ask':'Rename "{tg}" to:',
   'tagmgr-del-warn':'Remove "{tg}" from {n} reminder(s)? This only drops the tag — the reminders themselves stay.',
   'rem-subtask':'subtask','rem-subtask-ask':'Subtask of "{t}":',
@@ -2940,7 +2942,7 @@ es:{
   'tut1-time':'Te sugerí una hora. Cámbiala si quieres.',
   'tut1-add':'Toca «Agregar».',
   'tut1-plus2':'Ahora lo más importante de hoy. Toca ＋.',
-  'tut1-flag':'Prende 🏁 Meta del día.',
+  'tut1-flag':'Toca el tag 🏁🏆🏁: así esta es tu Meta del día.',
   'tut1-type2':'Otro ejemplo: 🏃🏃🏃 (nota: «Salir a correr»).',
   'tut1-vscope':'«Todos» muestra todo lo pendiente. «Este día», solo ese día y lo atrasado. Toca uno.',
   'tut1-vlayout':'Toca ▦ para ver cuadritos.',
@@ -2979,7 +2981,7 @@ es:{
   'tut2-goaladd':'Escribe una meta medible para esta semana: «40 pomodoros» o «Correr 5 km el sábado».',
   'tut2-goalgo':'Toca «+ Agregar meta».',
   'tut2-stepplus':'Las metas se cumplen con pasos. Crea el primero, para hoy: toca el ＋.',
-  'tut2-steptype':'Escribe un paso chiquito que sí vayas a hacer hoy. Ya le puse 🏁.',
+  'tut2-steptype':'Escribe un paso chiquito que sí vayas a hacer hoy. Ya le puse el tag 🏁🏆🏁.',
   'tut2-goalback':'Toca un cuadrito para volver a tus metas.',
   'tut2-goalhow':'Tu meta ya salió en Metas por exterminar, con su paso al lado.\nEl paso se marca en Pendientes. Esta casilla es para el día que cumplas la meta.',
   'tut2-link':'Este ＋ liga tareas a tu meta. Tócalo.',
@@ -3010,10 +3012,10 @@ es:{
   'tut3-dayorder':'Las tareas sin hora esperan aquí. Toca 🪄 Acomodar: las reparte en tu día, lo más importante primero.',
   'tut3-dayplaced':'Listo. Juega un rato moviendo tareas: ↩️ Deshacer regresa lo que hagas aquí.',
   'tut3-more':'El ＋ ahora trae más. Tócalo.',
-  'tut3-fquad':'Elige un cuadrante: 🚨1️⃣ urgente e importante · 👑2️⃣ importante · 🤖3️⃣ urgente · 🤏🏼4️⃣ ninguno.',
-  'tut3-ftags':'Las etiquetas agrupan tareas para filtrarlas. Son puro emoji: 🌞🌻 mañana · 5️⃣⏱️ cinco minutos. Elige una si quieres.',
+  'tut3-fquad':'Elige un cuadrante (su tag cambia con él): 🚨1️⃣ urgente e importante · 👑2️⃣ importante · 🤖3️⃣ urgente · 🤏🏼4️⃣ ninguno.',
+  'tut3-ftags':'Los tags agrupan tareas para filtrarlas. Los primeros son especiales:\n🏁🏆🏁 meta del día · 🌞🌻 mañana · 💼🧑‍💼 trabajo · 🚨1️⃣👑2️⃣🤖3️⃣🤏🏼4️⃣ cuadrante.',
   'tut3-frep':'Repetir: al terminarla, la tarea regresa en su siguiente fecha. Si la cronometras con su ⏱, se termina sola.',
-  'tut3-fmorn':'🏁 Meta del día y 🌅 Rutina matutina: cada una tiene su propia racha. Cuando todas tus 🌅 estén hechas, la rutina se marca sola.',
+  'tut3-fmorn':'🌞🌻 = rutina de la mañana, con su propia racha. Cuando todas tus 🌞🌻 estén hechas, la rutina se marca sola.',
   'tut3-fnlp':'Ahora una tarea completa. Ejemplo: 📞👩 mañana 5pm = llamar a mamá. Entiende fechas. Dale Siguiente.','tut3-fnlp-ex':'📞👩 mañana 5pm',
   'tut3-fnlpgo':'Toca aquí y llena la fecha y la hora sola.',
   'tut3-swipe':'Desliza esta lista a la izquierda para ver el día siguiente. Con mouse, arrástrala.',
@@ -3066,7 +3068,7 @@ es:{
   'rem-filter-all':'· deben tener todas',
   'tagmgr-open':'Renombrar o borrar una etiqueta en todos lados','tagmgr-title':'Administrar etiquetas',
   'ext-measured':'Medido por la extensión Stoic Block. Bórralo para descartar lo que midió hasta ahora.',
-  'tagmgr-none':'Todavía no hay etiquetas.','tagmgr-suggest':'💡 Sugeridas','tagmgr-add':'+ Añadir','tagmgr-add-all':'Añadir todas','tagmgr-one':'pendiente','tagmgr-count':'pendientes',
+  'tagmgr-none':'Todavía no hay etiquetas.','tagmgr-locked':'Tag especial: hace algo, por eso no se puede renombrar ni borrar.','tagmgr-suggest':'💡 Sugeridas','tagmgr-add':'+ Añadir','tagmgr-add-all':'Añadir todas','tagmgr-one':'pendiente','tagmgr-count':'pendientes',
   'tagmgr-rename-ask':'Renombrar "{tg}" a:',
   'tagmgr-del-warn':'¿Quitar "{tg}" de {n} pendiente(s)? Solo se quita la etiqueta — los pendientes se quedan igual.',
   'rem-subtask':'subtarea','rem-subtask-ask':'Subtarea de "{t}":',
@@ -4976,7 +4978,11 @@ function tagLib(){return STATE.planner.tagLib||(STATE.planner.tagLib=[]);}
 function allTags(){
   const set=new Set(normTags(tagLib()));
   reminders().forEach(r=>tagsOf(r).forEach(tg=>set.add(tg)));
-  return [...set].sort((a,b)=>a.localeCompare(b));
+  // The special tags are always there (each once, under whichever name you already use), and always first.
+  const kinds=new Set([...set].map(specialKind).filter(Boolean));
+  SPECIAL_NAMES().forEach(nm=>{if(!kinds.has(specialKind(nm)))set.add(nm);});
+  const rank=tg=>{const i=SPECIAL_ORDER.indexOf(specialKind(tg));return i<0?99:i;};
+  return [...set].sort((a,b)=>(rank(a)-rank(b))||a.localeCompare(b));
 }
 /* The suggested set: what a new person starts with, and what the manager offers
    to anyone who does not have them. Each one says what it is for — the whole
@@ -4986,7 +4992,7 @@ function allTags(){
    names (es/en) are what the first accounts were given, so those still count. */
 const TAG_STARTERS=[
   {name:'🌞🌻',es:'🌞🌻 Mañana',en:'🌞🌻 Morning',
-   hint:{es:'Mañana: parte de tu rutina de la mañana, lo primero que haces en el día.',en:'Morning: part of your morning routine, the first things you do in the day.'}},
+   hint:{es:'Rutina de la mañana: lo primero que haces en el día. Lleva 🌅 y su propia racha.',en:'Morning routine: the first things you do in the day. Gets 🌅 and its own run.'}},
   // Was 🩳🩳🩳 ("shorts"): said nothing about what it is. Five minutes is the whole rule — see migrateQuickTag.
   {name:'5️⃣⏱️',es:'🩳 Cortas',en:'🩳 Quick',old:['🩳🩳🩳'],
    hint:{es:'5 mins: tareas que con 5 minutos ya se pueden tachar. Ideales para huecos entre cosas.',en:'5 mins: tasks that five minutes is enough to tick off. Good for the gaps between things.'}},
@@ -4994,9 +5000,18 @@ const TAG_STARTERS=[
    hint:{es:'Una vez a la semana: lo que toca una sola vez a la semana.',en:'Once a week: what comes up just once a week.'}},
   // The one tag that means something: time timed on a task carrying it is added to Work by itself.
   {name:'💼🧑‍💼',es:'💼🧑‍💼 Trabajo',en:'💼🧑‍💼 Work',
-   hint:{es:'Trabajo: el tiempo que cronometres en estas tareas se suma solo a tu Trabajo del día.',en:'Work: the time you time on these tasks is added to your Work for the day by itself.'}}
+   hint:{es:'Trabajo: el tiempo que cronometres en estas tareas se suma solo a tu Trabajo del día.',en:'Work: the time you time on these tasks is added to your Work for the day by itself.'}},
+  // The goal of the day and the four quadrants are tags too: the tag is what marks them (see syncSpecial).
+  {name:'🏁🏆🏁',es:'🏁🏆🏁 Meta del día',en:'🏁🏆🏁 Goal of the day',
+   hint:{es:'Meta del día: lo más importante de hoy. Lleva 🏁 y su propia racha.',en:'Goal of the day: the most important thing today. Gets 🏁 and its own run.'}},
+  {name:'🚨1️⃣',es:'🚨1️⃣',en:'🚨1️⃣',quad:1,hint:{es:'Cuadrante 1: urgente e importante.',en:'Quadrant 1: urgent and important.'}},
+  {name:'👑2️⃣',es:'👑2️⃣',en:'👑2️⃣',quad:2,hint:{es:'Cuadrante 2: importante, no urgente.',en:'Quadrant 2: important, not urgent.'}},
+  {name:'🤖3️⃣',es:'🤖3️⃣',en:'🤖3️⃣',quad:3,hint:{es:'Cuadrante 3: urgente, no importante.',en:'Quadrant 3: urgent, not important.'}},
+  {name:'🤏🏼4️⃣',es:'🤏🏼4️⃣',en:'🤏🏼4️⃣',quad:4,hint:{es:'Cuadrante 4: ni urgente ni importante.',en:'Quadrant 4: neither urgent nor important.'}}
 ];
-const WORK_STARTER=TAG_STARTERS[TAG_STARTERS.length-1];
+const WORK_STARTER=TAG_STARTERS.find(s=>s.name==='💼🧑‍💼');
+const MORNING_STARTER=TAG_STARTERS.find(s=>s.name==='🌞🌻');
+const GOAL_STARTER=TAG_STARTERS.find(s=>s.name==='🏁🏆🏁');
 /* Work timed on tasks marked with the work tag: read from the time log, never stored as typed,
    so fixing or deleting a timed entry fixes the day's Work with it. A subtask counts through its parent. */
 function isWorkTask(rid){
@@ -5013,6 +5028,68 @@ function workAutoMin(day){
 }
 function starterTagName(s){return s.name;}
 function isStarterTag(s,tg){return tg===s.name||tg===s.es||tg===s.en||(s.old||[]).includes(tg);}
+/* ═══ SPECIAL TAGS ═══
+   The goal of the day (🏁🏆🏁), the morning routine (🌞🌻), work (💼🧑‍💼) and the
+   four quadrants used to be boxes on the task, and people tagged the same tasks
+   by hand as well — two marks for one thing. Now the tag is the mark. The old
+   fields (flagged, morning, priority) stay on the task because everything that
+   scores, sorts and draws reads them, but they are kept in step with the tags
+   here, in one place. A special tag cannot be renamed or deleted. */
+const QUAD_TAG={1:'🚨1️⃣',2:'👑2️⃣',3:'🤖3️⃣',4:'🤏🏼4️⃣'};
+// Compared without the invisible joiners, keycaps and skin tones, so 🚨1 and 🚨1️⃣ are the same tag.
+function tagKey(tg){return String(tg||'').replace(/[️⃣‍\s]|\uD83C[\uDFFB-\uDFFF]/g,'');}
+function isGoalTag(tg){return isStarterTag(GOAL_STARTER,tg)||tagKey(tg)===tagKey(GOAL_STARTER.name);}
+function isMorningTag(tg){return isStarterTag(MORNING_STARTER,tg)||tagKey(tg)===tagKey(MORNING_STARTER.name);}
+function isWorkTag(tg){return isStarterTag(WORK_STARTER,tg)||tagKey(tg)===tagKey(WORK_STARTER.name);}
+function quadOfTag(tg){const k=tagKey(tg);for(const q of [1,2,3,4])if(k===tagKey(QUAD_TAG[q]))return q;return 0;}
+function specialKind(tg){
+  if(isGoalTag(tg))return 'goal';if(isMorningTag(tg))return 'morning';if(isWorkTag(tg))return 'work';
+  const q=quadOfTag(tg);return q?'q'+q:'';
+}
+function isSpecialTag(tg){return !!specialKind(tg);}
+// In the order they are offered: always first, before the tags you made.
+const SPECIAL_NAMES=()=>[GOAL_STARTER.name,MORNING_STARTER.name,WORK_STARTER.name,QUAD_TAG[1],QUAD_TAG[2],QUAD_TAG[3],QUAD_TAG[4]];
+const SPECIAL_ORDER=['goal','morning','work','q1','q2','q3','q4'];
+/* Brings a task's tags and its fields into agreement. `src` says what was just
+   set: the tags (the tags win), or a field (its tag follows). With neither — a
+   task from an older copy of the app, or from another device — nothing is lost:
+   a field that is on gains its tag, and a tag that is there turns its field on.
+   Returns whether anything changed. */
+function syncSpecial(r,src){
+  src=src||{};
+  const before=JSON.stringify([tagsOf(r),!!r.flagged,!!r.morning,quadOf(r)]);
+  let tags=tagsOf(r).slice();
+  const one=(field,test,name)=>{
+    const has=tags.some(test);
+    if(src.tags)r[field]=has;
+    else if(src[field]){if(r[field]&&!has)tags.push(name);if(!r[field]&&has)tags=tags.filter(x=>!test(x));}
+    else{if(r[field]&&!has)tags.push(name);else if(has)r[field]=true;}
+  };
+  one('flagged',isGoalTag,GOAL_STARTER.name);
+  one('morning',isMorningTag,MORNING_STARTER.name);
+  // One quadrant at most. Picked as a tag, the last one added is the choice.
+  const qs=tags.map(quadOfTag).filter(Boolean),cur=quadOf(r),last=qs.length?qs[qs.length-1]:0;
+  const q=src.tags?last:src.priority?cur:(qs.length?(qs.includes(cur)?cur:last):cur);
+  let kept=false;
+  tags=tags.filter(x=>{const k=quadOfTag(x);if(!k)return true;if(k===q&&!kept){kept=true;return true;}return false;});
+  if(q&&!kept)tags.push(QUAD_TAG[q]);
+  if(quadOf(r)!==q)r.priority=q;
+  if(JSON.stringify([normTags(tags),!!r.flagged,!!r.morning,quadOf(r)])===before)return false;
+  r.tags=normTags(tags);delete r.tag;
+  return true;
+}
+/* Tasks written before the tags were the mark — or by a device still running an
+   older copy — are brought into step. Only after the cloud copy has been pulled,
+   like migrateQuickTag: this edits real tasks. Nothing is ever taken away. */
+function reconcileSpecialTags(){
+  const P=STATE.planner;
+  if(!P||!STATE.authed)return;
+  const cloud=SB.init();
+  if(cloud&&!SB.pulledOk)return;
+  let n=0;
+  reminders().forEach(r=>{if(syncSpecial(r)){r._ts=CLOCK.now();n++;}});
+  if(n)savePlanner();
+}
 /* The quick tag changed its name, so accounts that already have it are moved to
    the new one — on the tasks, in the library and in an active filter — once.
    Only after the cloud copy has been pulled: this edits real tasks, and on a
@@ -5029,7 +5106,8 @@ function migrateQuickTag(){
   if(!moved)S.set(K.PLANNER,P);else savePlanner();
 }
 function tagHint(tg){
-  const s=TAG_STARTERS.find(x=>isStarterTag(x,tg));
+  const k=specialKind(tg);
+  const s=TAG_STARTERS.find(x=>isStarterTag(x,tg)||(k&&specialKind(x.name)===k));
   return s?s.hint[STATE.lang==='es'?'es':'en']:'';
 }
 /* A brand-new account starts with the suggested set already made. Only ever for
@@ -5113,8 +5191,11 @@ function deleteTagEverywhere(tg){
 
 /* A tag box: type a new one, or click one you already use. Used by both the
    create form and the editor so they never drift apart. */
-function tagPicker(initial){
-  const sel=normTags(initial);
+function tagPicker(initial,onChange){
+  let sel=normTags(initial);
+  const changed=()=>{if(onChange)onChange(normTags(sel));};
+  // The goal and morning chips carry a handle the tutorial can point at.
+  const mark=(c,tg)=>{const k=specialKind(tg);if(k==='goal'||k==='morning')c.dataset.tut='tag-'+k;};
   const wrap=dv('');
   const row=dv('row gap6');
   const inp=ip('text','','',t('rem-tag-ph'));inp.setAttribute('list','st-tags');inp.style.flex='1';
@@ -5123,7 +5204,7 @@ function tagPicker(initial){
   const add=()=>{
     const v=inp.value.trim();
     if(v&&!sel.includes(v))sel.push(v);
-    inp.value='';draw();
+    inp.value='';draw();changed();
   };
   inp.onkeydown=e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();add();}};
   row.appendChild(inp);
@@ -5131,20 +5212,37 @@ function tagPicker(initial){
   function draw(){
     chosen.innerHTML='';
     sel.forEach(tg=>{
-      const c=bt('tagchip',tg+' ✕',()=>{sel.splice(sel.indexOf(tg),1);draw();});
-      c.style.cursor='pointer';chosen.appendChild(c);
+      const c=bt('tagchip',tg+' ✕',()=>{sel.splice(sel.indexOf(tg),1);draw();changed();});
+      c.style.cursor='pointer';c.dataset.on='1';mark(c,tg);
+      const hint=tagHint(tg);if(hint)c.title=hint;
+      chosen.appendChild(c);
     });
     pool.innerHTML='';
-    allTags().filter(tg=>!sel.includes(tg)).forEach(tg=>{
-      const c=bt('tagchip',tg,()=>{sel.push(tg);draw();});
-      c.style.cssText+=';opacity:.5;cursor:pointer';
+    // A special tag already chosen under another of its names is not offered twice.
+    const kinds=new Set(sel.map(specialKind).filter(Boolean));
+    allTags().filter(tg=>!sel.includes(tg)&&!(specialKind(tg)&&kinds.has(specialKind(tg)))).forEach(tg=>{
+      const c=bt('tagchip',tg,()=>{sel.push(tg);draw();changed();});
+      c.style.cssText+=';opacity:.5;cursor:pointer';mark(c,tg);
       const hint=tagHint(tg);if(hint)c.title=hint;
       pool.appendChild(c);
     });
   }
   draw();
   wrap.appendChild(row);wrap.appendChild(chosen);wrap.appendChild(pool);
-  return{el:wrap,get:()=>normTags(sel)};
+  return{el:wrap,get:()=>normTags(sel),set:arr=>{sel=normTags(arr);draw();}};
+}
+/* The quadrant box on a form and the quadrant tags are one choice shown twice:
+   pick one and the other follows. A second quadrant tag replaces the first. */
+function linkQuadBox(picker,pi){
+  pi.addEventListener('change',()=>{
+    const q=parseInt(pi.value)||0,rest=picker.get().filter(x=>!quadOfTag(x));
+    picker.set(q?[...rest,QUAD_TAG[q]]:rest);
+  });
+  return tags=>{
+    const qs=tags.map(quadOfTag).filter(Boolean),q=qs.length?qs[qs.length-1]:0;
+    if(qs.length>1){let seen=false;picker.set([...tags].reverse().filter(x=>{if(!quadOfTag(x))return true;if(seen)return false;seen=true;return true;}).reverse());}
+    pi.value=String(q);
+  };
 }
 /* How many times this was ticked today. Anything can be done once, but an
    hourly repeat can come round several times, and each of those is a real
@@ -5236,6 +5334,7 @@ function restoreFromLog(logId){
       repeat:entry.repeat||null,done:false,completedOn:null,
       created:CLOCK.now(),_ts:CLOCK.now()
     });
+    syncSpecial(reminders()[0]);
   }
   STATE.planner.log=completionLog().filter(x=>x.logId!==logId);
   savePlanner();
@@ -5274,6 +5373,10 @@ function reopenReminder(id){
 function addReminder(data){
   const parent=data.parent||null;
   const p=parent?reminders().find(x=>x.id===parent):null;
+  /* A subtask starts in its parent's groups, but not as a goal of the day, a part
+     of the morning or in a quadrant: those were never passed down, and as tags
+     they would be. */
+  const inherited=p?tagsOf(p).filter(tg=>{const k=specialKind(tg);return !k||k==='work';}):[];
   reminders().unshift({
     id:uid(),title:data.title,notes:(data.notes||'').trim(),
     // A date given wins; a subtask created without one starts on its parent's
@@ -5282,13 +5385,14 @@ function addReminder(data){
     time:data.time||'',
     priority:data.priority||0,flagged:!!data.flagged,morning:!!data.morning,
     // A subtask starts in its parent's groups unless it is given its own.
-    tags:normTags(data.tags&&data.tags.length?data.tags:(p?tagsOf(p):[])),
+    tags:normTags(data.tags&&data.tags.length?data.tags:inherited),
     parent:p?p.id:null,
     repeat:data.repeat||null, // subtasks keep their own rhythm, like any reminder
     ...(data.calDur?{calDur:data.calDur}:{}),   // how long the day calendar draws it
     done:false,completedOn:null,
     created:CLOCK.now(),_ts:CLOCK.now()
   });
+  syncSpecial(reminders()[0]);   // a 🏁 asked for gets its tag, a tag given turns its mark on
   savePlanner();
 }
 /* Everything about a reminder stays editable. Re-parenting is the only move
@@ -5310,6 +5414,8 @@ function updateReminder(id,patch){
     }
   }
   Object.assign(r,patch);
+  // Whatever was set decides: new tags move the marks, a mark set alone moves its tag.
+  syncSpecial(r,{tags:'tags' in patch,flagged:'flagged' in patch,morning:'morning' in patch,priority:'priority' in patch});
   r._ts=CLOCK.now();
   savePlanner();
   return{ok:!warn,warn};
@@ -7552,6 +7658,11 @@ function renderTagManagerModal(){
       const cnt=sp('xs dimmer',`${n} ${n===1?t('tagmgr-one'):t('tagmgr-count')}`);
       cnt.style.flex='1';
       row.appendChild(cnt);
+      // The special ones do something, so they stay as they are: no renaming, no deleting.
+      if(isSpecialTag(tg)){
+        const lk=sp('xs dimmer','🔒');lk.title=t('tagmgr-locked');lk.style.padding='0 8px';
+        row.appendChild(lk);box.appendChild(row);return;
+      }
       row.appendChild(bt('btn-ghost btn-xs','✏️',()=>{
         const nn=prompt(t('tagmgr-rename-ask').replace('{tg}',tg),tg);
         if(nn==null)return;
@@ -7572,7 +7683,7 @@ function renderTagManagerModal(){
     /* The suggested ones you do not have yet, each with what it is for. Adding
        one only puts the name in your library — no task is touched. */
     const have=new Set(tags);
-    const missing=TAG_STARTERS.filter(s=>!tags.some(tg=>isStarterTag(s,tg)));
+    const missing=TAG_STARTERS.filter(s=>!isSpecialTag(s.name)&&!tags.some(tg=>isStarterTag(s,tg)));
     if(missing.length){
       const sh=dv('rowb mt12 mb6');
       sh.appendChild(sp('xs dimmer up ls',t('tagmgr-suggest')));
@@ -9276,7 +9387,8 @@ function renderReminderEditor(r){
      row above, which read as two copies of one thing and left you guessing
      which copy counted. Click the name or the note where you read them; this
      box keeps only what genuinely needs a form. */
-  const picker=tagPicker(tagsOf(r));
+  let onTags=()=>{};
+  const picker=tagPicker(tagsOf(r),tags=>onTags(tags));
   picker.el.style.marginTop='6px';
   box.appendChild(gate(picker.el,'tags'));
 
@@ -9290,6 +9402,7 @@ function renderReminderEditor(r){
   const hi=ip('time','',r.time||'','');hi.style.cssText='flex:0 0 104px';hi.title=t('rem-time');
   const pi=sk('',QUAD.map(q=>[String(q),q?`${quadEmoji(q)} ${quadName(q)}`:quadName(0)]),String(quadOf(r)));
   pi.style.cssText='flex:1;min-width:120px';
+  onTags=linkQuadBox(picker,pi);
   r2.appendChild(di);r2.appendChild(hi);r2.appendChild(gate(pi,'quadrants'));box.appendChild(r2);
 
   /* Choosing a parent by searching. The indent arrow only reaches the row
@@ -9336,21 +9449,8 @@ function renderReminderEditor(r){
   const ri=sk('',[['','🔁 '+t('rep-none')],['hour',t('rep-hour')],['day',t('rep-day')],['week',t('rep-week')],['month',t('rep-month')],['year',t('rep-year')]],r.repeat?r.repeat.unit:'');
   ri.style.flex='1';ri.style.minWidth='110px';
   const ni=ip('number','',r.repeat?r.repeat.every:1,'');ni.min=1;ni.style.width='64px';
-  const fl=dv(`tog ${r.flagged?'on':''}`);fl.style.flex='1';fl.style.minWidth='130px';
-  const fc=ip('checkbox','');fc.checked=!!r.flagged;
-  const fw=dv('f1');fw.innerHTML=`<div class="tt">🏁 ${t('rem-flag')}</div>`;
-  fl.appendChild(fc);fl.appendChild(fw);
-  fl.onclick=e=>{if(e.target!==fc)fc.checked=!fc.checked;fl.classList.toggle('on',fc.checked);};
-  /* Part of the morning routine. Marked the same way a daily goal is marked,
-     because it answers the same kind of question — is this task one of a set
-     the day is scored on — and a tag could not: a tag is yours to invent and
-     Stoic cannot know which of them you meant. */
-  const ml=dv(`tog ${r.morning?'on':''}`);ml.style.flex='1';ml.style.minWidth='130px';
-  const mcb=ip('checkbox','');mcb.checked=!!r.morning;
-  const mw=dv('f1');mw.innerHTML=`<div class="tt">🌅 ${t('rem-morning')}</div>`;
-  ml.appendChild(mcb);ml.appendChild(mw);
-  ml.onclick=e=>{if(e.target!==mcb)mcb.checked=!mcb.checked;ml.classList.toggle('on',mcb.checked);};
-  r4.appendChild(ri);r4.appendChild(ni);r4.appendChild(gate(fl,'flags'));r4.appendChild(gate(ml,'morning'));box.appendChild(r4);
+  // 🏁 Goal of the day and 🌅 Morning routine are tags now (🏁🏆🏁, 🌞🌻): picked above, with the rest.
+  r4.appendChild(ri);r4.appendChild(ni);box.appendChild(r4);
 
   /* Which big goals this task is in service of. The weekly and yearly ones
      used to sit in their own window being no part of any day; naming one
@@ -9420,7 +9520,8 @@ function renderReminderEditor(r){
             ?{dom:new Date((di.value||r.due)+'T12:00:00').getDate()}:{})}:null;
     updateReminder(r.id,{
       tags:picker.get(),
-      due:nth?snapNthDue(di.value||r.due,rep):(di.value||r.due),time:hi.value,priority:parseInt(pi.value)||0,flagged:fc.checked,morning:mcb.checked,
+      // The tags carry the goal, the morning and the quadrant (see syncSpecial).
+      due:nth?snapNthDue(di.value||r.due,rep):(di.value||r.due),time:hi.value,
       // Kept whatever the flag is doing — see goalsServedBy.
       goal:picked.size?[...picked]:null,
       repeat:rep
@@ -10447,8 +10548,15 @@ function renderAddModal(){
   allTags().forEach(tg=>{const o=document.createElement('option');o.value=tg;dl.appendChild(o);});
   panel.appendChild(dl);
   // The filters on screen are what the list is showing, so what is made here belongs to it.
-  const picker=tagPicker(pf.tags||STATE.view.tags||[]);
+  // A goal asked for (the tutorial, the quick add) and a quadrant clicked into arrive as their tags.
+  const startTags=[...(pf.tags||STATE.view.tags||[])];
+  if(pf.flag&&!startTags.some(isGoalTag))startTags.push(GOAL_STARTER.name);
+  const q0=parseInt(STATE.addQuad)||0;
+  if(q0&&!startTags.some(x=>quadOfTag(x)===q0)){for(let i=startTags.length-1;i>=0;i--)if(quadOfTag(startTags[i]))startTags.splice(i,1);startTags.push(QUAD_TAG[q0]);}
+  let onTags=()=>{};
+  const picker=tagPicker(startTags,tags=>onTags(tags));
   picker.el.style.marginTop='8px';picker.el.dataset.tut='add-tags';
+  onTags=linkQuadBox(picker,pi);onTags(picker.get());
   // (A locked part is taken out of the page after it is drawn but its box still
   // holds its value, so the form reads exactly as before.)
   panel.appendChild(gate(picker.el,'tags'));
@@ -10458,21 +10566,8 @@ function renderAddModal(){
   ri.style.flex='1';ri.style.minWidth='120px';ri.dataset.tut='add-rep';
   const ni=ip('number','',1,'');ni.min=1;ni.style.width='70px';ni.title=t('rem-every');
   row3.appendChild(ri);row3.appendChild(ni);
-  const fl=dv('tog');fl.style.flex='1';fl.style.minWidth='140px';fl.dataset.tut='add-flag';
-  const fc=ip('checkbox','');fc.checked=!!pf.flag;
-  if(pf.flag)fl.classList.add('on');
-  const fi_=dv('f1');fi_.innerHTML=`<div class="tt">🏁 ${t('rem-flag')}</div>`;
-  fl.appendChild(fc);fl.appendChild(fi_);
-  fl.onclick=e=>{if(e.target!==fc)fc.checked=!fc.checked;fl.classList.toggle('on',fc.checked);};
-  const ml=dv('tog');ml.style.flex='1';ml.style.minWidth='140px';ml.dataset.tut='add-morning';
-  const mcb=ip('checkbox','');mcb.checked=false;
-  const mi_=dv('f1');mi_.innerHTML=`<div class="tt">🌅 ${t('rem-morning')}</div>`;
-  ml.appendChild(mcb);ml.appendChild(mi_);
-  ml.onclick=e=>{if(e.target!==mcb)mcb.checked=!mcb.checked;ml.classList.toggle('on',mcb.checked);};
-  // Side by side: each keeps a streak of its own, and that is said of the two at once.
-  const marks=dv('row gap8');marks.style.cssText+=';flex:2 1 288px;flex-wrap:wrap';marks.dataset.tut='add-marks';
-  marks.appendChild(gate(fl,'flags'));marks.appendChild(gate(ml,'morning'));
-  row3.appendChild(marks);panel.appendChild(row3);
+  // 🏁 and 🌅 are no longer boxes here: they are the tags 🏁🏆🏁 and 🌞🌻, picked above.
+  panel.appendChild(row3);
   const wd=weekdayPicker([]);
   const md=monthdayPicker([]);
   wd.el.style.display='none';md.el.style.display='none';
@@ -10498,8 +10593,8 @@ function renderAddModal(){
         // never drags the date down permanently.
         ...(ri.value==='month'||ri.value==='year'
             ?{dom:new Date((di.value||todayKey())+'T12:00:00').getDate()}:{})}:null;
-    addReminder({title,notes:noi.value,due:nth?snapNthDue(di.value||todayKey(),rep):(di.value||todayKey()),time:hi.value,priority:parseInt(pi.value)||0,
-      flagged:fc.checked,morning:mcb.checked,tags:picker.get(),
+    addReminder({title,notes:noi.value,due:nth?snapNthDue(di.value||todayKey(),rep):(di.value||todayKey()),time:hi.value,
+      tags:picker.get(),   // goal, morning and quadrant ride on the tags
       // Only with a time: a length with no start is nothing to draw.
       calDur:pf.dur&&hi.value?Math.max(CAL_SNAP,Math.min(12*60,parseInt(du.value)||pf.dur)):0,
       repeat:rep});
@@ -10604,6 +10699,7 @@ function render(){
   enforcePomodoroFloor();
   seedStarterTags();
   migrateQuickTag();
+  reconcileSpecialTags();
   /* A dirty, unsaved note is written before the DOM under it is torn down.
      Its own 600ms debounce would normally catch it, but render() can be
      called for reasons that have nothing to do with the diary at all — a
@@ -15131,6 +15227,7 @@ function renderRules(onClose){
     ['💰 Sumas','ac',[`✅ Tarea ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Trabajo y 😴 sueño ${n('+1')} por minuto`,`⏱ El tiempo cronometrado en tareas con el tag 💼🧑‍💼 se suma solo a tu Trabajo; también puedes agregar horas a mano, y se suman`,`🌅 Rutina de la mañana ${n('+25')}`,
       `🏁 Todas las metas del día ${n('+100')} (antes de las 10:30, hasta ${n('+'+FLAG_EXTRA_MAX)} más)`,`🏆 Meta larga ${n('+1,000')} por cada día que te sobre`,`✨ Un día sin: ${cl}. Se suman al día siguiente.`]],
     ['🎨 Tu color','',['<span class="cr w6">🔴 menos de 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> de tus tareas','Termina todas tus 🏁: subes un color.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Cada color tiene su racha: 🟡 días sin rojo · 🟢 días en verde o más · 🟣 días en morado · 🔴 días rojos seguidos (resta más).']],
+    ['🏷️ Tags especiales','',['Ponle el tag a la tarea y listo:','🏁🏆🏁 Meta del día · 🌞🌻 Rutina de la mañana · 💼🧑‍💼 Trabajo','🚨1️⃣ 👑2️⃣ 🤖3️⃣ 🤏🏼4️⃣ Su cuadrante','🔒 No se pueden renombrar ni borrar.']],
     ['🔥 Rachas','',['Días seguidos haciendo algo. Multiplican tus puntos.',`9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))} · 400 días ${n('×'+multAt(400))}`,'Se rompen si un día no lo haces.']],
     ['🤤 Restas','ng',[rw,`Mientras más seguido, más caro: 7 días ${n('×7')} · 28 días ${n('×14')} · 100 días ${n('×'+Math.round(capPenStreak(100)))}.`,'Desvelarte resta.',`Día sin registrar: <span class="cr w6">−1,000</span>.`,'Un buen día cobra a precio normal: 🟡 lo ligero · 🟢 lo medio · 🟣 lo grande.']],
     ['🏖️ Vacación','',['Pagas puntos y el día sube un color: nunca es rojo ni "sin registrar".','Tus rachas buenas se pausan: no se rompen, pero tampoco suben.','Tus recompensas de ese día se cobran normal.',`Una semana cuesta lo que ahorraste en 30 días. Cada día seguido, 50% más. Solo con puntos que ya tienes (total positivo). Un día viejo suma lo que su racha te devolvería.`,`Botón 🏖️ en Puntaje: hoy y ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
@@ -15142,6 +15239,7 @@ function renderRules(onClose){
     ['💰 You earn','ac',[`✅ Task ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Work and 😴 sleep ${n('+1')} per minute`,`⏱ Time you time on tasks tagged 💼🧑‍💼 is added to your Work by itself; you can also add hours by hand, and they stack`,`🌅 Morning routine ${n('+25')}`,
       `🏁 All goals of the day ${n('+100')} (before 10:30, up to ${n('+'+FLAG_EXTRA_MAX)} more)`,`🏆 Long goal ${n('+1,000')} for each day left over`,`✨ A day without: ${cl}. Added the next day.`]],
     ['🎨 Your colour','',['<span class="cr w6">🔴 under 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> of your tasks','Finish all your 🏁: up one colour.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Each colour has its own run: 🟡 days without red · 🟢 days green or better · 🟣 purple days · 🔴 red days in a row (costs more).']],
+    ['🏷️ Special tags','',['Give the task the tag, that is all:','🏁🏆🏁 Goal of the day · 🌞🌻 Morning routine · 💼🧑‍💼 Work','🚨1️⃣ 👑2️⃣ 🤖3️⃣ 🤏🏼4️⃣ Its quadrant','🔒 They cannot be renamed or deleted.']],
     ['🔥 Runs','',['Days in a row doing something. They multiply your points.',`9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))} · 400 days ${n('×'+multAt(400))}`,'Skip a day and the run ends.']],
     ['🤤 You lose','ng',[rw,`The more often, the dearer: 7 days ${n('×7')} · 28 days ${n('×14')} · 100 days ${n('×'+Math.round(capPenStreak(100)))}.`,'Staying up late costs.',`A day not logged: <span class="cr w6">−1,000</span>.`,'A good day charges normal price: 🟡 light · 🟢 medium · 🟣 big.']],
     ['🏖️ Vacation','',['Pay points and the day goes up one colour: never red, never "not logged".','Your good runs pause: they do not break, but they do not grow.','Your rewards that day are charged as usual.',`A week costs what you saved in 30 days. Each day in a row, 50% more. Only with points you already have (positive total). An old day adds what its run would give back.`,`🏖️ button in Score: today and ${VAC_BACK} days back. Older days: Edit history.`]],

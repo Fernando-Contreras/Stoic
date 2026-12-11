@@ -38,6 +38,11 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
   - Ya hubo un bug por mezclar las dos cosas.
 - **Pomodoro.** Al iniciar el ⏱ de una tarea también arranca un pomodoro, y ese pomodoro sigue corriendo cuando la tarea se detiene. Es a propósito: Juan lo confirmó.
 - **La semana va de lunes a domingo** (`periodBounds`).
+- **Tags especiales** (desde 2026-12-11): 🏁🏆🏁 (meta del día), 🌞🌻 (mañana), 💼🧑‍💼 (trabajo) y 🚨1️⃣ 👑2️⃣ 🤖3️⃣ 🤏🏼4️⃣ (cuadrantes).
+  - El tag es la marca. `flagged`, `morning` y `priority` se derivan del tag en un solo lugar: `syncSpecial`, que se llama desde `addReminder` y `updateReminder`.
+  - `reconcileSpecialTags` corre en cada `render`, después del pull. Solo **agrega**: una marca sin su tag gana el tag, y un tag sin su marca prende la marca. Así nada se pierde, ni con aparatos que tengan la versión vieja.
+  - Las subtareas no heredan los especiales, salvo 💼.
+  - Si escribes código nuevo que cambie esas marcas, hazlo con `updateReminder`, nunca directo.
 
 ### Puntos: recompensas y comodín (2026-12-11)
 - Las rachas de recompensa suben ×1…×7 hasta el día 7 y después con raíz, sin tope (`capPenStreak`).

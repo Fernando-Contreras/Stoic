@@ -33,7 +33,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 | `doIt` | hacer | Ahora hazla de verdad: toca ⏱, hazla y regresa. |
 | `stopIt` | hacer | Toca ⏹. Tu tiempo se guarda y la tarea queda hecha ✅. |
 | `plus2` | hacer | Ahora lo más importante de hoy. Toca ＋. |
-| `flag` | formulario | Prende 🏁 Meta del día. |
+| `flag` | formulario | Toca el tag 🏁🏆🏁: así esta es tu Meta del día. *(señala el chip del tag; ya no hay casilla)* |
 | `type2` | formulario | Otro ejemplo: 🏃🏃🏃 (nota: «Salir a correr»). |
 | `time2` | formulario | Te la puse más tarde. Cámbiala si quieres. |
 | `addIt2` | formulario | Toca «Agregar». |
@@ -59,12 +59,19 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 | Tu semana `week` | Al abrir 📊 Tu semana | weekIn |
 | Tu lista `list` | Al tocar los botones de la lista (Este día/Todos, ☰▦✜, orden, horas) | listNote: «Estos botones solo cambian cómo ves tu lista… Tus puntos no cambian.» (un solo paso, botón Entendido) |
 | Cuadrantes `quad` | Al elegir ✜ cuadrantes | quadIn, quadPlus, fQuad, quadAdd, quadEnd (crea una tarea nueva con cuadrante) |
-| Formulario completo `form` | Al abrir ＋ después de la parte 1 | fNlp, fNlpGo, fQuad, fTags, fRep, fMorn, fAdd |
+| Formulario completo `form` | Al abrir ＋ después de la parte 1 | fNlp, fNlpGo, fQuad (el cuadrante y su tag cambian juntos), fTags (los primeros tags son especiales), fRep, fMorn (señala el tag 🌞🌻), fAdd |
 | Calendario del día `cal` | Al abrir 📅 | dayIn, dayMove, dayOff, dayOrder, dayDone |
 | Etiquetas `tags` | Al tocar una etiqueta | tagsNote |
 | Elegir varias `select` | Al activar ☑ | selIn |
 
 Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `index.html`.
+
+## Tags especiales (desde 2026-12-11)
+- 🏁🏆🏁 Meta del día · 🌞🌻 Rutina de la mañana · 💼🧑‍💼 Trabajo · 🚨1️⃣ 👑2️⃣ 🤖3️⃣ 🤏🏼4️⃣ cuadrantes.
+- El tag es la marca: ya no hay casillas 🏁 ni 🌅 en los formularios. El cuadrante se puede elegir en su cajita o con su tag, y los dos cambian juntos.
+- Siempre salen primero, con 🔒: no se pueden renombrar ni borrar.
+- Por dentro siguen `flagged`, `morning` y `priority`, que se calculan del tag (`syncSpecial`). Las tareas viejas recibieron su tag solas (`reconcileSpecialTags`), sin perder nada.
+- Los tags se ven desde la etapa 1, porque la parte 1 enseña la meta del día con su tag.
 
 ## Reglas (pop-up de 🏛️ Stoic)
 - El color paga con una racha por nivel (`colorTier`): 🟡 días sin rojo · 🟢 verde o más · 🟣 solo morado · 🔴 rojos seguidos. Base: 🟣 +100 · 🟢 +40 · 🟡 +10 · 🔴 −10, por la raíz de su racha.
