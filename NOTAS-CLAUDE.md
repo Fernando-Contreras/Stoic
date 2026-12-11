@@ -41,9 +41,9 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 
 ### Puntos: recompensas y comodín (2026-12-11)
 - Las rachas de recompensa suben ×1…×7 hasta el día 7 y después con raíz, sin tope (`capPenStreak`).
-- **Vacaciones 🏖️** (`vacBuy`, `vacPrice`, `vacUndo`; botón 🏖️ en Puntaje abre un pop-up; también en Editar historial): un día pagado no es rojo ni "sin registrar".
+- **Vacación 🏖️** (`vacBuy`, `vacPrice`, `vacUndo`; botón 🏖️ en Puntaje abre un pop-up; también en Editar historial): un día pagado no es rojo ni "sin registrar".
   - Las rachas buenas se pausan: se saltan ese día (no rompen ni suben). Las recompensas de ese día se cobran normal.
-  - Precio del primer día = `max(día bueno, ahorro de 30 días ÷ 17.5)`; cada día seguido +50%. Se paga con el ahorro de esos 30 días, no con el total.
+  - Precio del primer día = `max(día bueno, ahorro de 30 días ÷ 17.5)`; cada día seguido +50%. Se paga con el ahorro de los últimos 30 días contando desde HOY, sea el día que sea (así un mes en negativo no puede comprar días viejos). El día sube un color (`CALC.status(pct,flag,vac)`, se guarda `vacFrom` para deshacer); en el color no se cobra bono.
   - En el pop-up: hoy y 3 días atrás. En Editar historial: cualquier día pasado. No se compra por adelantado (Juan lo decidió: el precio cambiaría con su disciplina). Se puede quitar (un día sin registrar vuelve a ser −1,000).
   - Guarda `vac` y `vacCost` en el día; el costo se queda como se pagó.
   - Toda racha nueva que se agregue debe saltarse los días con `vac` (ver `streakAtDay(..., skipVac)` y las funciones de `CALC.streaks`).
