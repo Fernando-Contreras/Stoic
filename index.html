@@ -2744,7 +2744,7 @@ en:{
   'goal-earned':'earned from goals','goal-daily':'Goals to annihilate','flags-today':'Goals of the day','goal-none-for':'No goal scheduled for:','goal-daily-none':'No goals flagged for today.',
   'cap-note':'Your positive runs pay by square root — 100 days is ×{n} — so they never stop growing. Reward runs too: ×{p} at 7 days, and still growing.',
   'src-title':'Where your points come from','src-tasks':'Tasks','src-morning':'Morning','src-flags':'Goals',
-  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','vac-lbl':'🏖️ Vacation','src-vac':'Vacation','vac-title':'🏖️ Vacation','vac-what':'Pay points and the day goes up one colour: never red. Your runs pause: they neither break nor grow.','vac-2d':'2 days ago','vac-today':'Today','vac-yday':'Yesterday','vac-buy':'Buy · {n}','vac-undo':'Remove','vac-have':'🏖️ Bought · {n}','vac-short':'Not enough points: you saved {n} in 30 days.','vac-rule':'A week costs what you saved in your last 30 days. Each day in a row costs 50% more. For older days: Edit history.','vac-ok':'🏖️ Vacation for {d}: it costs {n} points. Buy it?','rem-search':'🔍 Search tasks','rem-nohit':'No open tasks with that.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
+  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','vac-lbl':'🏖️ Vacation','src-vac':'Vacation','vac-title':'🏖️ Vacation','vac-what':'Pay points and the day goes up one colour: never red. Your runs pause: they neither break nor grow.','vac-2d':'2 days ago','vac-today':'Today','vac-yday':'Yesterday','vac-buy':'Buy · {n}','vac-undo':'Remove','vac-have':'🏖️ Bought · {n}','vac-short':'Not enough: you have {n} points in total.','vac-rule':'Only bought with points you already have, like money. Each day in a row costs 50% more. An old day adds what its run would give back. For older days: Edit history.','vac-ok':'🏖️ Vacation for {d}: it costs {n} points. Buy it?','rem-search':'🔍 Search tasks','rem-nohit':'No open tasks with that.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
   'src-rewards':'Rewards','src-late':'Late nights','src-gaps':'Days not logged','src-none':'Log a few days first.',
   'goal-nudge':'Your biggest goals are your compass',
   'goal-week-none':'No weekly goal right now',
@@ -3127,7 +3127,7 @@ es:{
   'goal-earned':'ganados en metas','goal-daily':'Metas por exterminar','flags-today':'Metas del día','goal-none-for':'Sin meta programada para:','goal-daily-none':'No hay metas del día marcadas.',
   'cap-note':'Tus rachas positivas pagan por raíz cuadrada — 100 días valen ×{n} — así que nunca dejan de crecer. Las de recompensa también: ×{p} a los 7 días, y siguen subiendo.',
   'src-title':'De dónde salen tus puntos','src-tasks':'Tareas','src-morning':'Mañanas','src-flags':'Metas',
-  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','vac-lbl':'🏖️ Vacación','src-vac':'Vacación','vac-title':'🏖️ Vacación','vac-what':'Paga puntos y el día sube un color: nunca es rojo. Tus rachas se pausan: no se rompen ni suben.','vac-2d':'Antier','vac-today':'Hoy','vac-yday':'Ayer','vac-buy':'Comprar · {n}','vac-undo':'Quitar','vac-have':'🏖️ Comprado · {n}','vac-short':'Te faltan puntos: ahorraste {n} en 30 días.','vac-rule':'Una semana cuesta lo que ahorraste en tus últimos 30 días. Cada día seguido, 50% más caro. Para días más atrás: Editar historial.','vac-ok':'🏖️ Vacación para {d}: cuesta {n} puntos. ¿La compras?','rem-search':'🔍 Buscar pendiente','rem-nohit':'No hay pendientes con eso.','src-colred':'Días rojos','src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
+  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','vac-lbl':'🏖️ Vacación','src-vac':'Vacación','vac-title':'🏖️ Vacación','vac-what':'Paga puntos y el día sube un color: nunca es rojo. Tus rachas se pausan: no se rompen ni suben.','vac-2d':'Antier','vac-today':'Hoy','vac-yday':'Ayer','vac-buy':'Comprar · {n}','vac-undo':'Quitar','vac-have':'🏖️ Comprado · {n}','vac-short':'No te alcanza: tienes {n} puntos en total.','vac-rule':'Solo se compra con puntos que ya tienes, como el dinero. Cada día seguido cuesta 50% más. Un día viejo suma lo que su racha te devolvería. Para días más atrás: Editar historial.','vac-ok':'🏖️ Vacación para {d}: cuesta {n} puntos. ¿La compras?','rem-search':'🔍 Buscar pendiente','rem-nohit':'No hay pendientes con eso.','src-colred':'Días rojos','src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
   'src-rewards':'Recompensas','src-late':'Trasnoches','src-gaps':'Días sin registrar','src-none':'Registra unos días primero.',
   'goal-nudge':'Tus metas más grandes son tu brújula',
   'goal-week-none':'Sin meta semanal',
@@ -3257,12 +3257,34 @@ function vacSaved(k){
   return s;
 }
 // `good` is the scale's "good day" (balanceData): passed in, since it costs a pass over the whole history.
-function vacPrice(k,good){
+function vacPrice(k,good,tot0){
   // Always what you hold NOW (the 30 days up to yesterday), whatever the day: an old red day is not
   // cheaper because the month around it was better, and a month in the red cannot buy one.
   const saved=vacSaved(dayAdd(todayKey(),1));
   let run=0;for(let d=dayAdd(k,-1);vacOn(d);d=dayAdd(d,-1))run++;
-  return{price:Math.round(Math.max(good,saved/VAC_WEEK)*(1+0.5*run)),saved,run};
+  const base=Math.round(Math.max(good,saved/VAC_WEEK)*(1+0.5*run));
+  const tot=tot0===undefined?vacTotal(STATE.history):tot0;
+  const rescue=vacRescue(k);
+  return{price:base+rescue,saved:tot,run,rescue};
+}
+/* What you hold: every closed day added up. A vacation is only bought with points you really have,
+   like money — the last 30 days cannot pay for it, because its price is booked on an old day and
+   would never come off them. Today is left out: it is still moving. */
+function vacTotal(hist){return CALC.rangeTotal(hist,'0000-00-00',dayAdd(todayKey(),-1));}
+/* What a vacation on day k would give back by itself: the runs it keeps alive are recounted over every
+   day after it. That gift is added to the price, so rescuing a 90-day run costs what the run returns. */
+function vacRescue(k){
+  if(k>=todayKey())return 0;
+  const hist=STATE.history,e=hist.find(h=>h.date===k);
+  const from=(!e||e._gap)?'red':(e.status||'red');
+  const st={red:'yellow',yellow:'green',green:'purple',purple:'purple'}[from];
+  const blank={status:'red',todayPoints:0,completedTasks:0,totalTasks:0,pomodoros:0,penalties:[],streaks:[],
+    workDuration:0,sleepDuration:0,napDuration:0,sleptEarly:false,sleptLate:false};
+  const mine={...((!e||e._gap)?blank:e),date:k,vac:true,vacCost:0,vacFrom:from,status:st,_gap:false};
+  const hist2=[...hist.filter(h=>h.date!==k),mine].sort((a,b)=>a.date<b.date?-1:1);
+  // Days before k cannot change, so only k onward is added up, both ways.
+  const to=dayAdd(todayKey(),-1);
+  return Math.max(0,Math.round(CALC.rangeTotal(hist2,k,to)-CALC.rangeTotal(hist,k,to)));
 }
 function vacBuy(k,price){
   const tk=todayKey();
@@ -11969,7 +11991,7 @@ function renderVacModal(){
   card.appendChild(hd);
   card.appendChild(dv('xs dim mb10',t('vac-what')));
   ov.appendChild(card);
-  const tk=todayKey(),good=vacGood();
+  const tk=todayKey(),good=vacGood(),tot=vacTotal(STATE.history);
   const lang=STATE.lang==='es'?'es-MX':'en-US';
   const name=k=>k===tk?t('vac-today'):k===dayAdd(tk,-1)?t('vac-yday'):k===dayAdd(tk,-2)?t('vac-2d')
     :capFirst(new Date(k+'T12:00:00').toLocaleDateString(lang,{weekday:'short',day:'numeric',month:'short'}));
@@ -11985,7 +12007,7 @@ function renderVacModal(){
       r.appendChild(bt('btn-ghost btn-xs',t('vac-undo'),()=>{vacUndo(k);refresh();}));
       row.appendChild(r);
     }else{
-      const{price,saved}=vacPrice(k,good);
+      const{price,saved}=vacPrice(k,good,tot);
       if(saved>=price){
         row.appendChild(bt('btn-ghost btn-xs',t('vac-buy').replace('{n}',price.toLocaleString()),()=>{
           if(!confirm(t('vac-ok').replace('{d}',name(k).toLowerCase()).replace('{n}',price.toLocaleString())))return;
@@ -15068,7 +15090,7 @@ function renderRules(onClose){
     ['🎨 Tu color','',['<span class="cr w6">🔴 menos de 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> de tus tareas','Termina todas tus 🏁: subes un color.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Cada color tiene su racha: 🟡 días sin rojo · 🟢 días en verde o más · 🟣 días en morado · 🔴 días rojos seguidos (resta más).']],
     ['🔥 Rachas','',['Días seguidos haciendo algo. Multiplican tus puntos.',`9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))} · 400 días ${n('×'+multAt(400))}`,'Se rompen si un día no lo haces.']],
     ['🤤 Restas','ng',[rw,`Mientras más seguido, más caro: 7 días ${n('×7')} · 28 días ${n('×14')} · 100 días ${n('×'+Math.round(capPenStreak(100)))}.`,'Desvelarte resta.',`Día sin registrar: <span class="cr w6">−1,000</span>.`,'Un buen día cobra a precio normal: 🟡 lo ligero · 🟢 lo medio · 🟣 lo grande.']],
-    ['🏖️ Vacación','',['Pagas puntos y el día sube un color: nunca es rojo ni "sin registrar".','Tus rachas buenas se pausan: no se rompen, pero tampoco suben.','Tus recompensas de ese día se cobran normal.',`Una semana cuesta lo que ahorraste en 30 días. Cada día seguido, 50% más.`,`Botón 🏖️ en Puntaje: hoy y ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
+    ['🏖️ Vacación','',['Pagas puntos y el día sube un color: nunca es rojo ni "sin registrar".','Tus rachas buenas se pausan: no se rompen, pero tampoco suben.','Tus recompensas de ese día se cobran normal.',`Una semana cuesta lo que ahorraste en 30 días. Cada día seguido, 50% más. Solo con puntos que ya tienes (total positivo). Un día viejo suma lo que su racha te devolvería.`,`Botón 🏖️ en Puntaje: hoy y ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
     ['🌐 Redes gratis','',['Tus pomodoros te dan minutos.','Máximo según tu mejor color: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Lo que pases, resta.']],
     ['🍅 Pomodoro','',['Con un cronómetro prendido, sigue solo y sin descansos.','Con 🔁, sigue solo y con descansos.','Los que arrancan solos suman puntos, pero no suben su racha.','Los que pones a mano tampoco.']],
     ['⚖️ Balanza','',['En Estadísticas: lo que suma contra lo que resta.','Pesa más Recompensas: a enfocarse. Pesa más Disciplina: date un gusto.']]
@@ -15079,7 +15101,7 @@ function renderRules(onClose){
     ['🎨 Your colour','',['<span class="cr w6">🔴 under 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> of your tasks','Finish all your 🏁: up one colour.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Each colour has its own run: 🟡 days without red · 🟢 days green or better · 🟣 purple days · 🔴 red days in a row (costs more).']],
     ['🔥 Runs','',['Days in a row doing something. They multiply your points.',`9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))} · 400 days ${n('×'+multAt(400))}`,'Skip a day and the run ends.']],
     ['🤤 You lose','ng',[rw,`The more often, the dearer: 7 days ${n('×7')} · 28 days ${n('×14')} · 100 days ${n('×'+Math.round(capPenStreak(100)))}.`,'Staying up late costs.',`A day not logged: <span class="cr w6">−1,000</span>.`,'A good day charges normal price: 🟡 light · 🟢 medium · 🟣 big.']],
-    ['🏖️ Vacation','',['Pay points and the day goes up one colour: never red, never "not logged".','Your good runs pause: they do not break, but they do not grow.','Your rewards that day are charged as usual.',`A week costs what you saved in 30 days. Each day in a row, 50% more.`,`🏖️ button in Score: today and ${VAC_BACK} days back. Older days: Edit history.`]],
+    ['🏖️ Vacation','',['Pay points and the day goes up one colour: never red, never "not logged".','Your good runs pause: they do not break, but they do not grow.','Your rewards that day are charged as usual.',`A week costs what you saved in 30 days. Each day in a row, 50% more. Only with points you already have (positive total). An old day adds what its run would give back.`,`🏖️ button in Score: today and ${VAC_BACK} days back. Older days: Edit history.`]],
     ['🌐 Free social media','',['Your pomodoros give you minutes.','Cap by your best colour: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Anything past it costs.']],
     ['🍅 Pomodoro','',['With a stopwatch running, it carries on by itself, with no breaks.','With 🔁, it carries on by itself, with breaks.','Ones that start by themselves earn points but do not raise their run.','Neither do hand-typed ones.']],
     ['⚖️ Scale','',['In Stats: what adds against what takes away.','Rewards heavier: time to focus. Discipline heavier: treat yourself.']]
