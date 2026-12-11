@@ -59,7 +59,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 | Tu semana `week` | Al abrir 📊 Tu semana | weekIn |
 | Tu lista `list` | Al tocar los botones de la lista (Este día/Todos, ☰▦✜, orden, horas) | listNote: «Estos botones solo cambian cómo ves tu lista… Tus puntos no cambian.» (un solo paso, botón Entendido) |
 | Cuadrantes `quad` | Al elegir ✜ cuadrantes | quadIn, quadPlus, fQuad, quadAdd, quadEnd (crea una tarea nueva con cuadrante) |
-| Formulario completo `form` | Al abrir ＋ después de la parte 1 | fNlp, fNlpGo, fTags (qué es 🏁🏆🏁, 🌞🌻 y 💼👔), fQuad (qué es cada tag de cuadrante: hazla ya / agéndala / delégala / suéltala), fRep, fMorn (señala el tag 🌞🌻), fAdd |
+| Formulario completo `form` | Al abrir ＋ después de la parte 1 | fNlp, fNlpGo, fTags (qué es 🏁🏆🏁, 🌞🌻 y 👔💼), fQuad (qué es cada tag de cuadrante: hazla ya / agéndala / delégala / suéltala), fRep, fMorn (señala el tag 🌞🌻), fAdd |
 | Calendario del día `cal` | Al abrir 📅 | dayIn, dayMove, dayOff, dayOrder, dayDone |
 | Etiquetas `tags` | Al tocar una etiqueta | tagsNote |
 | Elegir varias `select` | Al activar ☑ | selIn |
@@ -67,7 +67,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `index.html`.
 
 ## Tags especiales (desde 2026-12-11)
-- 🏁🏆🏁 Meta del día · 🌞🌻 Rutina de la mañana · 💼👔 Trabajo · 🚨1️⃣ 👑2️⃣ 🤖3️⃣ 🤏🏼4️⃣ cuadrantes.
+- 🏁🏆🏁 Meta del día · 🌞🌻 Rutina de la mañana · 👔💼 Trabajo · 🚨1️⃣ 👑2️⃣ 🤖3️⃣ 🤏🏼4️⃣ cuadrantes.
 - El tag es la marca: en los formularios ya no hay casillas 🏁 ni 🌅, ni cajita de cuadrante. Todo se elige con su tag, y solo cabe un cuadrante (el segundo reemplaza al primero).
 - En compu, al pasar el mouse sobre un tag especial sale qué significa.
 - Siempre salen primero, con 🔒: no se pueden renombrar ni borrar.
@@ -86,4 +86,4 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 - El tour de Cuadrantes siempre crea una tarea nueva; no pide editar una existente.
 - Prueba desde la nube (sin la PC de Juan) hecha el 2026-12-09: la app cargó sin errores y este cambio se subió desde la nube.
 
-- 💼 Trabajo automático: el tag de arranque `💼👔` marca tareas de trabajo. El tiempo cronometrado en ellas (`timeLog`, `workAutoMin`) se suma solo al Trabajo del día; a mano se pueden agregar varias entradas (`work.ents`, cada una con ✕). `workDuration` = entradas + cronómetro. Solo el día de hoy se recalcula solo; los días cerrados quedan como se guardaron. Tutorial de Puntaje (`tut2-work`), reglas y hint del tag actualizados.
+- 💼 Trabajo automático: el tag de arranque `👔💼` marca tareas de trabajo. El tiempo cronometrado en ellas (`timeLog`, `workAutoMin`) se suma solo al Trabajo del día; a mano se pueden agregar varias entradas (`work.ents`, cada una con ✕). `workDuration` = entradas + cronómetro. Solo el día de hoy se recalcula solo; los días cerrados quedan como se guardaron. Tutorial de Puntaje (`tut2-work`), reglas y hint del tag actualizados.
