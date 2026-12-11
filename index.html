@@ -11995,7 +11995,7 @@ function renderVacModal(){
   const lang=STATE.lang==='es'?'es-MX':'en-US';
   const name=k=>k===tk?t('vac-today'):k===dayAdd(tk,-1)?t('vac-yday'):k===dayAdd(tk,-2)?t('vac-2d')
     :capFirst(new Date(k+'T12:00:00').toLocaleDateString(lang,{weekday:'short',day:'numeric',month:'short'}));
-  const list=dv('s6');
+  const list=dv('s6');let short=null;
   for(let i=0;i<=VAC_BACK;i++){
     const k=dayAdd(tk,-i);
     const row=dv('rowb');row.style.alignItems='center';
@@ -12014,13 +12014,15 @@ function renderVacModal(){
           vacBuy(k,price);refresh();
         }));
       }else{
-        const s=sp('xs dimmer',t('vac-short').replace('{n}',saved.toLocaleString()));s.style.textAlign='right';s.style.maxWidth='60%';
-        row.appendChild(s);
+        // The price, dimmed: the reason is said once, under the list.
+        row.appendChild(sp('xs mo dimmer','🔒 '+price.toLocaleString()));
+        short=saved;
       }
     }
     list.appendChild(row);
   }
   card.appendChild(list);
+  if(short!==null){const sm=dv('xs ng mt8',t('vac-short').replace('{n}',short.toLocaleString()));card.appendChild(sm);}
   card.appendChild(dv('xs dimmer mt8',t('vac-rule')));
   return ov;
 }
