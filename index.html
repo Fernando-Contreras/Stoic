@@ -9831,7 +9831,11 @@ function renderBulkBar(visibleIds,redraw){
       snapshot();bulkApply(r=>({tags:normTags([...tagsOf(r),v])}),rd);
     };
     ti.onkeydown=e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();addTag();}};
+    // Picking a tag from the list is enough; a new name is added with the ＋ button (or Enter).
+    ti.onchange=()=>{if(allTags().includes(ti.value.trim()))addTag();};
     bar.appendChild(ti);
+    const tiGo=bt('btn-ghost btn-sm','＋',addTag);tiGo.title=t('sel-tag-add');
+    bar.appendChild(tiGo);
 
     const worn=[...new Set(topRows.flatMap(r=>tagsOf(r)))];
     if(worn.length){
