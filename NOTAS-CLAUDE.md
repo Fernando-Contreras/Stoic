@@ -39,6 +39,15 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - **Pomodoro.** Al iniciar el ⏱ de una tarea también arranca un pomodoro, y ese pomodoro sigue corriendo cuando la tarea se detiene. Es a propósito: Juan lo confirmó.
 - **La semana va de lunes a domingo** (`periodBounds`).
 
+### Puntos: recompensas y comodín (2026-12-11)
+- Las rachas de recompensa suben ×1…×7 hasta el día 7 y después con raíz, sin tope (`capPenStreak`).
+- **Comodín 🏖️** (`vacBuy`, `vacPrice`, `vacUndo`; tarjeta en Puntaje): un día pagado no es rojo ni "sin registrar".
+  - Las rachas buenas se pausan: se saltan ese día (no rompen ni suben). Las recompensas de ese día se cobran normal.
+  - Precio del primer día = `max(día bueno, ahorro de 30 días ÷ 17.5)`; cada día seguido +50%. Se paga con el ahorro de esos 30 días, no con el total.
+  - Se compra hoy o hasta 3 días atrás; se puede quitar (un día sin registrar vuelve a ser −1,000).
+  - Guarda `vac` y `vacCost` en el día; el costo se queda como se pagó.
+  - Toda racha nueva que se agregue debe saltarse los días con `vac` (ver `streakAtDay(..., skipVac)` y las funciones de `CALC.streaks`).
+
 ### Sincronización (desde el commit bceccfa)
 - Ya no gana el último que guardó: se junta cosa por cosa, con merge de 3 vías.
 - `st_sync_base` guarda huellas de lo que tenía la nube la última vez que los dos aparatos estuvieron de acuerdo.
