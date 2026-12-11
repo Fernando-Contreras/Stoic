@@ -1235,7 +1235,7 @@ document.addEventListener('click',e=>{
   if(el.closest('[data-tut="sw-card"]'))TUT.poked.sw=true;
   if(el.closest('[data-tut="tag-bar"]'))TUT.poked.tags=true;
   if(el.closest('[data-tut="view-ctrl"]'))TUT.poked.list=true;
-  if(el.closest('[data-tut="vac-card"]'))TUT.poked.vac=true;
+  if(el.closest('[data-tut="vac-btn"]'))TUT.poked.vac=true;
 },true);
 /* After the first part everything is open, and what is new is explained when it is
    touched for the first time, not before: a short tour per place, started by the first
@@ -2547,7 +2547,7 @@ en:{
   'rem-title':'Reminders','rem-new':'New reminder','rem-what':'What needs doing?',
   'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-part':'Part {n} of {of}','tut-skip-q':'What would you like?','tut-skip-part':'Skip this part','tut-skip-all':'I already know Stoic: show everything','tut-back':'Back to the tutorial','tut-skipped':'Everything is open. The tutorial is under 🏛️ Stoic.','tut-replay':'Tutorial','tut-replay-note':'This is a replay: Next moves on without creating anything.','tut-done-replay':'Done. Replay it under 🏛️ Stoic.','tut-done-real':'Done. Replay it under 🏛️ Stoic.','tut-paused':'Paused. Come back from 🏛️ Stoic.','tut-prev':'← Back','tut-got-it':'Got it',
   'tut-later':'Tomorrow','tut-go-on':'Go on','tut-later-toast':'Until tomorrow. Cannot wait? Tap 🏛️ Stoic, then 🎓.','tut-wait':'There is more in Stoic: tomorrow, or now.','tut-wait-all':'Show everything',
-  'tut-p1':'The essentials','tut3-balance':'Your scale: what adds against what takes away. Tap it.','tutm-title':'Tutorial','tutm-sub':'The parts of the tutorial and which ones you have seen. Tap one to see it again.','tutm-see':'See','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-score':'When you open Score','tutm-vac':'When you touch the day off','tour-vac':'Day off','tour-vac-note':'Day off: pay points and a day does not count as a bad one.\nYour runs pause: they do not break, but they do not grow.\nA week costs what you saved in 30 days.','tutm-pomo':'When you touch the Pomodoro','tutm-sw':'When you touch the Stopwatch','tutm-stats':'When you open Stats','tutm-goals':'When you open your Goals','tutm-diary':'When you open the Diary tab','tutm-week':'When you open 📊 Your week','tutm-quad':'When you pick quadrants ✜','tutm-form':'When you open the ＋ form (after the first part)','tutm-cal':'When you open the 📅 day calendar','tutm-tags':'When you touch a tag','tutm-select':'When you turn on ☑ select','tutm-list':'When you touch the list buttons','tutm-busy':'Finish or pause the tutorial that is open first.','tutm-is-on':'Tours open by themselves the first time you touch each place.','tutm-is-off':'Tours are off: they only play from here.','tutm-turn-on':'Turn on tours','tutm-turn-off':'Turn off tours','tut1-ex1n':'Drink a glass of water','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Go for a run','tut1-rep':'It repeats every day: it comes back by itself tomorrow.','tour-quad-1':'Four boxes: do it now, schedule it, delegate it, postpone it. Tasks land by their quadrant. Press Next.','tour-quad-2':'Make a task with a quadrant. Tap ＋.','tour-quad-3':'Your task is in its box. ✏️ changes its quadrant any time. Try the other buttons.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
+  'tut-p1':'The essentials','tut3-balance':'Your scale: what adds against what takes away. Tap it.','tutm-title':'Tutorial','tutm-sub':'The parts of the tutorial and which ones you have seen. Tap one to see it again.','tutm-see':'See','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-score':'When you open Score','tutm-vac':'When you touch 🏖️ Vacation','tour-vac':'Vacation','tour-vac-note':'Vacation: pay points and a day does not count as a bad one.\nYour runs pause: they do not break, but they do not grow.\nA week costs what you saved in 30 days.','tutm-pomo':'When you touch the Pomodoro','tutm-sw':'When you touch the Stopwatch','tutm-stats':'When you open Stats','tutm-goals':'When you open your Goals','tutm-diary':'When you open the Diary tab','tutm-week':'When you open 📊 Your week','tutm-quad':'When you pick quadrants ✜','tutm-form':'When you open the ＋ form (after the first part)','tutm-cal':'When you open the 📅 day calendar','tutm-tags':'When you touch a tag','tutm-select':'When you turn on ☑ select','tutm-list':'When you touch the list buttons','tutm-busy':'Finish or pause the tutorial that is open first.','tutm-is-on':'Tours open by themselves the first time you touch each place.','tutm-is-off':'Tours are off: they only play from here.','tutm-turn-on':'Turn on tours','tutm-turn-off':'Turn off tours','tut1-ex1n':'Drink a glass of water','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Go for a run','tut1-rep':'It repeats every day: it comes back by itself tomorrow.','tour-quad-1':'Four boxes: do it now, schedule it, delegate it, postpone it. Tasks land by their quadrant. Press Next.','tour-quad-2':'Make a task with a quadrant. Tap ＋.','tour-quad-3':'Your task is in its box. ✏️ changes its quadrant any time. Try the other buttons.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
   'tut1-hi':'Welcome to Stoic 🏛️\nYour day = a list of tasks and a colour.\nThe essentials take 2 minutes.',
   'tut1-howto':'In a hurry?\n⏸ Pause: use the app, continue later.\nSkip: jump this.\n← Back: read again.',
   'tut1-plus':'Let\'s make your list. Tap ＋.',
@@ -2744,7 +2744,7 @@ en:{
   'goal-earned':'earned from goals','goal-daily':'Goals to annihilate','flags-today':'Goals of the day','goal-none-for':'No goal scheduled for:','goal-daily-none':'No goals flagged for today.',
   'cap-note':'Your positive runs pay by square root — 100 days is ×{n} — so they never stop growing. Reward runs too: ×{p} at 7 days, and still growing.',
   'src-title':'Where your points come from','src-tasks':'Tasks','src-morning':'Morning','src-flags':'Goals',
-  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','vac-lbl':'🏖️ Vacation','src-vac':'Vacation','vac-title':'🏖️ Day off','vac-what':'Pay points and a day does not count as a bad one. Your runs pause: they neither break nor grow.','vac-today':'Today','vac-yday':'Yesterday','vac-buy':'Buy · {n}','vac-undo':'Remove','vac-have':'🏖️ Bought · {n}','vac-short':'Not enough points: you saved {n} in 30 days.','vac-rule':'A week costs what you saved in your last 30 days. Each day in a row costs 50% more.','vac-ok':'🏖️ Day off for {d}: it costs {n} points. Buy it?','rem-search':'🔍 Search tasks','rem-nohit':'No open tasks with that.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
+  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','vac-lbl':'🏖️ Vacation','src-vac':'Vacation','vac-title':'🏖️ Vacation','vac-what':'Pay points and a day does not count as a bad one. Your runs pause: they neither break nor grow.','vac-today':'Today','vac-yday':'Yesterday','vac-buy':'Buy · {n}','vac-undo':'Remove','vac-have':'🏖️ Bought · {n}','vac-short':'Not enough points: you saved {n} in 30 days.','vac-rule':'A week costs what you saved in your last 30 days. Each day in a row costs 50% more. For older days: Edit history.','vac-ok':'🏖️ Vacation for {d}: it costs {n} points. Buy it?','rem-search':'🔍 Search tasks','rem-nohit':'No open tasks with that.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
   'src-rewards':'Rewards','src-late':'Late nights','src-gaps':'Days not logged','src-none':'Log a few days first.',
   'goal-nudge':'Your biggest goals are your compass',
   'goal-week-none':'No weekly goal right now',
@@ -2930,7 +2930,7 @@ es:{
   'rem-title':'Recordatorios','rem-new':'Nuevo recordatorio','rem-what':'¿Qué hay que hacer?',
   'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-part':'Parte {n} de {of}','tut-skip-q':'¿Qué prefieres?','tut-skip-part':'Saltar esta parte','tut-skip-all':'Ya sé usar Stoic: mostrar todo','tut-back':'Volver al tutorial','tut-skipped':'Ya está todo abierto. El tutorial está en 🏛️ Stoic.','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: Siguiente avanza sin crear nada.','tut-done-replay':'Listo. Puedes repetirlo en 🏛️ Stoic.','tut-done-real':'Listo. Puedes repetirlo en 🏛️ Stoic.','tut-paused':'En pausa. Vuelve desde 🏛️ Stoic.','tut-prev':'← Atrás','tut-got-it':'Entendido',
   'tut-later':'Mañana','tut-go-on':'Seguir','tut-later-toast':'Hasta mañana. ¿No aguantas? Toca 🏛️ Stoic y 🎓.','tut-wait':'Hay más en Stoic: mañana, o ahorita.','tut-wait-all':'Mostrar todo',
-  'tut-p1':'Lo esencial','tut3-balance':'Tu balanza: lo que suma contra lo que resta. Tócala.','tutm-title':'Tutorial','tutm-sub':'Las partes del tutorial y cuáles ya viste. Toca una para verla otra vez.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-score':'Al abrir Puntaje','tutm-vac':'Al tocar el comodín','tour-vac':'Comodín','tour-vac-note':'Comodín: pagas puntos y un día no cuenta como malo.\nTus rachas se pausan: no se rompen, pero tampoco suben.\nUna semana cuesta lo que ahorraste en 30 días.','tutm-pomo':'Al tocar el Pomodoro','tutm-sw':'Al tocar el Cronómetro','tutm-stats':'Al abrir Estadísticas','tutm-goals':'Al abrir tus Metas','tutm-diary':'Al abrir la pestaña Diario','tutm-week':'Al abrir 📊 Tu semana','tutm-quad':'Al elegir cuadrantes ✜','tutm-form':'Al abrir el formulario ＋ (después de la primera parte)','tutm-cal':'Al abrir el 📅 calendario del día','tutm-tags':'Al tocar una etiqueta','tutm-select':'Al activar ☑ elegir varias','tutm-list':'Al tocar los botones de la lista','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tutm-is-on':'Los tours salen solos la primera vez que tocas cada lugar.','tutm-is-off':'Los tours están apagados: solo salen desde aquí.','tutm-turn-on':'Prender tours','tutm-turn-off':'Apagar tours','tut1-ex1n':'Tomar un vaso de agua','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Salir a correr','tut1-rep':'Se repite cada día: mañana vuelve sola.','tour-quad-1':'Cuatro cajas: hazla ya, agéndala, delégala o postérgala. Tus tareas caen según su cuadrante. Dale Siguiente.','tour-quad-2':'Crea una tarea con cuadrante. Toca ＋.','tour-quad-3':'Tu tarea ya está en su caja. ✏️ le cambia el cuadrante cuando quieras. Prueba los demás botones.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
+  'tut-p1':'Lo esencial','tut3-balance':'Tu balanza: lo que suma contra lo que resta. Tócala.','tutm-title':'Tutorial','tutm-sub':'Las partes del tutorial y cuáles ya viste. Toca una para verla otra vez.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-score':'Al abrir Puntaje','tutm-vac':'Al tocar 🏖️ Vacaciones','tour-vac':'Vacaciones','tour-vac-note':'Vacaciones: pagas puntos y un día no cuenta como malo.\nTus rachas se pausan: no se rompen, pero tampoco suben.\nUna semana cuesta lo que ahorraste en 30 días.','tutm-pomo':'Al tocar el Pomodoro','tutm-sw':'Al tocar el Cronómetro','tutm-stats':'Al abrir Estadísticas','tutm-goals':'Al abrir tus Metas','tutm-diary':'Al abrir la pestaña Diario','tutm-week':'Al abrir 📊 Tu semana','tutm-quad':'Al elegir cuadrantes ✜','tutm-form':'Al abrir el formulario ＋ (después de la primera parte)','tutm-cal':'Al abrir el 📅 calendario del día','tutm-tags':'Al tocar una etiqueta','tutm-select':'Al activar ☑ elegir varias','tutm-list':'Al tocar los botones de la lista','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tutm-is-on':'Los tours salen solos la primera vez que tocas cada lugar.','tutm-is-off':'Los tours están apagados: solo salen desde aquí.','tutm-turn-on':'Prender tours','tutm-turn-off':'Apagar tours','tut1-ex1n':'Tomar un vaso de agua','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Salir a correr','tut1-rep':'Se repite cada día: mañana vuelve sola.','tour-quad-1':'Cuatro cajas: hazla ya, agéndala, delégala o postérgala. Tus tareas caen según su cuadrante. Dale Siguiente.','tour-quad-2':'Crea una tarea con cuadrante. Toca ＋.','tour-quad-3':'Tu tarea ya está en su caja. ✏️ le cambia el cuadrante cuando quieras. Prueba los demás botones.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
   'tut1-hi':'Te damos la bienvenida a Stoic 🏛️\nTu día = una lista de tareas y un color.\nLo esencial toma 2 minutos.',
   'tut1-howto':'¿Con prisa?\n⏸ Pausar: usa la app y sigue después.\nSaltar: brinca esto.\n← Atrás: vuelve a leer.',
   'tut1-plus':'Hagamos tu lista. Toca ＋.',
@@ -3127,7 +3127,7 @@ es:{
   'goal-earned':'ganados en metas','goal-daily':'Metas por exterminar','flags-today':'Metas del día','goal-none-for':'Sin meta programada para:','goal-daily-none':'No hay metas del día marcadas.',
   'cap-note':'Tus rachas positivas pagan por raíz cuadrada — 100 días valen ×{n} — así que nunca dejan de crecer. Las de recompensa también: ×{p} a los 7 días, y siguen subiendo.',
   'src-title':'De dónde salen tus puntos','src-tasks':'Tareas','src-morning':'Mañanas','src-flags':'Metas',
-  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','vac-lbl':'🏖️ Vacaciones','src-vac':'Vacaciones','vac-title':'🏖️ Comodín','vac-what':'Paga puntos y un día no cuenta como malo. Tus rachas se pausan: no se rompen ni suben.','vac-today':'Hoy','vac-yday':'Ayer','vac-buy':'Comprar · {n}','vac-undo':'Quitar','vac-have':'🏖️ Comprado · {n}','vac-short':'Te faltan puntos: ahorraste {n} en 30 días.','vac-rule':'Una semana cuesta lo que ahorraste en tus últimos 30 días. Cada día seguido, 50% más caro.','vac-ok':'🏖️ Comodín para {d}: cuesta {n} puntos. ¿Lo compras?','rem-search':'🔍 Buscar pendiente','rem-nohit':'No hay pendientes con eso.','src-colred':'Días rojos','src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
+  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','vac-lbl':'🏖️ Vacaciones','src-vac':'Vacaciones','vac-title':'🏖️ Vacaciones','vac-what':'Paga puntos y un día no cuenta como malo. Tus rachas se pausan: no se rompen ni suben.','vac-today':'Hoy','vac-yday':'Ayer','vac-buy':'Comprar · {n}','vac-undo':'Quitar','vac-have':'🏖️ Comprado · {n}','vac-short':'Te faltan puntos: ahorraste {n} en 30 días.','vac-rule':'Una semana cuesta lo que ahorraste en tus últimos 30 días. Cada día seguido, 50% más caro. Para días más atrás: Editar historial.','vac-ok':'🏖️ Vacaciones para {d}: cuesta {n} puntos. ¿Las compras?','rem-search':'🔍 Buscar pendiente','rem-nohit':'No hay pendientes con eso.','src-colred':'Días rojos','src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
   'src-rewards':'Recompensas','src-late':'Trasnoches','src-gaps':'Días sin registrar','src-none':'Registra unos días primero.',
   'goal-nudge':'Tus metas más grandes son tu brújula',
   'goal-week-none':'Sin meta semanal',
@@ -4498,7 +4498,7 @@ function isEditing(){
      unfinished action held entirely on screen — a redraw underneath it is the
      same interruption an overlay blinking out would be. */
   return ['taskTree','histDay','restoreList','showTZ','showRules','showSyncPanel','showGoals','showFlags',
-          'showAddForm','showRewards','selecting','showWeek','showTagMgr','showCal','swPick','swMove','showDelAcct','showDebug']
+          'showAddForm','showRewards','selecting','showWeek','showTagMgr','showCal','swPick','swMove','showDelAcct','showDebug','showVac']
     .some(k=>STATE[k]);
 }
 /* The sync itself never waits — only the redraw does. What the cloud brought
@@ -11487,6 +11487,7 @@ function renderApp(){
   /* The rules open over whichever tab you are on. They sit here, above the
      tabs, because the planner returns early below and would never reach them. */
   if(STATE.showRules)wrap.appendChild(renderRulesModal());
+  if(STATE.showVac)wrap.appendChild(renderVacModal());
   if(STATE.showDelAcct)wrap.appendChild(renderDelAcctModal());
   if(STATE.showDebug&&debugAllowed())wrap.appendChild(renderDebugModal());
   if(STATE.showTZ)wrap.appendChild(renderTZModal());
@@ -11579,7 +11580,6 @@ function renderApp(){
   grid.appendChild(gate(renderPomCard(sk_,sc.status),'pomodoro'));
   grid.appendChild(gate(renderWorkCard(sk_,sc.status),'work'));
   grid.appendChild(gate(renderPenCard(sk_,sc.status),'rewards'));
-  grid.appendChild(gate(renderVacCard(sc),'rewards'));
   wrap.appendChild(grid);
   wrap.appendChild(gate(renderStreaks(sk_),'streaks'));
   if(STATE.dayDetail)wrap.appendChild(renderDayDetailModal(STATE.dayDetail));
@@ -11769,7 +11769,13 @@ function renderDangerZone(){
 /* ═══ SCORE CARD ═══ */
 function renderScoreCard(total,sc,sk_,nav){
   const card=dv('card s12');card.dataset.tut='score-card';
-  const tr=dv('rowb mb4');tr.appendChild(sp('ctit',t('score')));tr.appendChild(sbadge(sc.status));card.appendChild(tr);
+  const tr=dv('rowb mb4');tr.appendChild(sp('ctit',t('score')));
+  // 🏖️ opens the vacation pop-up; it is filled in while today is one.
+  const trR=dv('row gap6');trR.style.alignItems='center';
+  const vacBtn=bt(STATE.today.vac?'btn-ac btn-xs':'btn-ghost btn-xs','🏖️',()=>{STATE.showVac=true;render();});
+  vacBtn.title=t('vac-lbl');vacBtn.dataset.tut='vac-btn';
+  trR.appendChild(gate(vacBtn,'rewards'));trR.appendChild(sbadge(sc.status));
+  tr.appendChild(trR);card.appendChild(tr);
   /* The big number used to be everything you had ever done, added up. It
      browses one month at a time now — see the note in renderApp — with the
      month it is showing named right above it, and arrows either side. Next is
@@ -11945,12 +11951,18 @@ function renderPomCard(sk_,todayStatus){
    other device or survive a reload. */
 let _rwLogOpen={};
 /* ═══ PENALTY CARD — #3 keep type, #4 enter = add ═══ */
+/* The scale's "good day" for today's numbers: the floor of what a vacation costs. */
+function vacGood(){return balanceData(CALC.score(STATE.today,applyStreakOverrides(CALC.streaks(STATE.history,STATE.today)))).day;}
 /* 🏖️ Today and the VAC_BACK days before it, each with its price or what it was bought for. */
-function renderVacCard(sc){
-  const card=dv('card');card.dataset.tut='vac-card';
-  card.appendChild(dv('ctit mb6',t('vac-title')));
+function renderVacModal(){
+  const close=()=>{STATE.showVac=false;render();};
+  const ov=dv('fi');ov.classList.add('ovl');closeOnBackdrop(ov,close);
+  const card=dv('card');card.style.cssText='max-width:460px;width:100%;margin:auto';card.dataset.tut='vac-card';
+  const hd=dv('rowb mb6');hd.appendChild(sp('ctit',t('vac-title')));hd.appendChild(bt('btn-icon','✕',close));
+  card.appendChild(hd);
   card.appendChild(dv('xs dim mb10',t('vac-what')));
-  const tk=todayKey(),good=balanceData(sc).day;
+  ov.appendChild(card);
+  const tk=todayKey(),good=vacGood();
   const lang=STATE.lang==='es'?'es-MX':'en-US';
   const name=k=>k===tk?t('vac-today'):k===dayAdd(tk,-1)?t('vac-yday')
     :capFirst(new Date(k+'T12:00:00').toLocaleDateString(lang,{weekday:'short',day:'numeric',month:'short'}));
@@ -11981,7 +11993,7 @@ function renderVacCard(sc){
   }
   card.appendChild(list);
   card.appendChild(dv('xs dimmer mt8',t('vac-rule')));
-  return card;
+  return ov;
 }
 function renderPenCard(sk_,todayStatus){
   const card=dv('card');card.dataset.tut='rew-card';
@@ -12891,6 +12903,31 @@ function renderHistForm(key){
   const cks=dv('row gap16 mb10');cks.style.flexWrap='wrap';
   function ck(label,val,onChange){const w=dv('row gap6');w.style.cursor='pointer';const c=ip('checkbox','');c.checked=val;c.onchange=()=>onChange(c.checked);w.appendChild(c);w.appendChild(sp('sm',label));w.onclick=ev=>{if(ev.target!==c){c.checked=!c.checked;c.dispatchEvent(new Event('change'));}};return w;}
   cks.appendChild(ck(t('morning-routine'),fst.morningCompleted,v=>fst.morningCompleted=v));cks.appendChild(ck(t('goals-ann'),fst.flagCompleted,v=>fst.flagCompleted=v));cks.appendChild(ck(t('early-bed'),fst.sleptEarly,v=>fst.sleptEarly=v));cks.appendChild(ck(t('late-bed'),fst.sleptLate,v=>fst.sleptLate=v));form.appendChild(cks);
+  /* 🏖️ for this day, any day: the price it would have today for that date, or what it was bought for.
+     Bought or removed right away; the numbers typed above are kept as they are. */
+  if(key<=todayKey()){
+    const vr=dv('rowb mb10');vr.style.alignItems='center';vr.style.flexWrap='wrap';vr.style.gap='6px';
+    vr.appendChild(sp('sm',t('vac-lbl')));
+    const done=()=>refresh();
+    if(vacOn(key)){
+      const cost=key===todayKey()?(STATE.today.vacCost||0):((STATE.history.find(h=>h.date===key)||{}).vacCost||0);
+      const r=dv('row gap8');r.style.alignItems='center';
+      r.appendChild(sp('xs mo ng',t('vac-have').replace('{n}','−'+cost.toLocaleString())));
+      r.appendChild(bt('btn-ghost btn-xs',t('vac-undo'),()=>{vacUndo(key);done();}));
+      vr.appendChild(r);
+    }else{
+      const{price,saved}=vacPrice(key,vacGood());
+      if(saved>=price){
+        vr.appendChild(bt('btn-ghost btn-xs',t('vac-buy').replace('{n}',price.toLocaleString()),()=>{
+          if(!confirm(t('vac-ok').replace('{d}',key).replace('{n}',price.toLocaleString())))return;
+          vacBuy(key,price);done();
+        }));
+      }else{
+        const s=sp('xs dimmer',t('vac-short').replace('{n}',saved.toLocaleString()));s.style.textAlign='right';vr.appendChild(s);
+      }
+    }
+    form.appendChild(vr);
+  }
   const sb=bt('btn-ac btn-sm',t('save-btn'),()=>{
     const pens=[];
     if(fst.substances>0)pens.push({type:'drugs',count:fst.substances,points:CALC.penBase({type:'drugs',details:{substances:fst.substances}}),streak:1});
@@ -15003,7 +15040,7 @@ function renderRules(onClose){
     ['🎨 Tu color','',['<span class="cr w6">🔴 menos de 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> de tus tareas','Termina todas tus 🏁: subes un color.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Cada color tiene su racha: 🟡 días sin rojo · 🟢 días en verde o más · 🟣 días en morado · 🔴 días rojos seguidos (resta más).']],
     ['🔥 Rachas','',['Días seguidos haciendo algo. Multiplican tus puntos.',`9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))} · 400 días ${n('×'+multAt(400))}`,'Se rompen si un día no lo haces.']],
     ['🤤 Restas','ng',[rw,`Mientras más seguido, más caro: 7 días ${n('×7')} · 28 días ${n('×14')} · 100 días ${n('×'+Math.round(capPenStreak(100)))}.`,'Desvelarte resta.',`Día sin registrar: <span class="cr w6">−1,000</span>.`,'Un buen día cobra a precio normal: 🟡 lo ligero · 🟢 lo medio · 🟣 lo grande.']],
-    ['🏖️ Comodín','',['Pagas puntos y un día no cuenta como malo: ni rojo ni "sin registrar".','Tus rachas buenas se pausan: no se rompen, pero tampoco suben.','Tus recompensas de ese día se cobran normal.',`Una semana cuesta lo que ahorraste en 30 días. Cada día seguido, 50% más.`,`Se compra hoy o hasta ${VAC_BACK} días atrás. Está en Puntaje.`]],
+    ['🏖️ Vacaciones','',['Pagas puntos y un día no cuenta como malo: ni rojo ni "sin registrar".','Tus rachas buenas se pausan: no se rompen, pero tampoco suben.','Tus recompensas de ese día se cobran normal.',`Una semana cuesta lo que ahorraste en 30 días. Cada día seguido, 50% más.`,`Botón 🏖️ en Puntaje: hoy y ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
     ['🌐 Redes gratis','',['Tus pomodoros te dan minutos.','Máximo según tu mejor color: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Lo que pases, resta.']],
     ['🍅 Pomodoro','',['Con un cronómetro prendido, sigue solo y sin descansos.','Con 🔁, sigue solo y con descansos.','Los que arrancan solos suman puntos, pero no suben su racha.','Los que pones a mano tampoco.']],
     ['⚖️ Balanza','',['En Estadísticas: lo que suma contra lo que resta.','Pesa más Recompensas: a enfocarse. Pesa más Disciplina: date un gusto.']]
@@ -15014,7 +15051,7 @@ function renderRules(onClose){
     ['🎨 Your colour','',['<span class="cr w6">🔴 under 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> of your tasks','Finish all your 🏁: up one colour.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Each colour has its own run: 🟡 days without red · 🟢 days green or better · 🟣 purple days · 🔴 red days in a row (costs more).']],
     ['🔥 Runs','',['Days in a row doing something. They multiply your points.',`9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))} · 400 days ${n('×'+multAt(400))}`,'Skip a day and the run ends.']],
     ['🤤 You lose','ng',[rw,`The more often, the dearer: 7 days ${n('×7')} · 28 days ${n('×14')} · 100 days ${n('×'+Math.round(capPenStreak(100)))}.`,'Staying up late costs.',`A day not logged: <span class="cr w6">−1,000</span>.`,'A good day charges normal price: 🟡 light · 🟢 medium · 🟣 big.']],
-    ['🏖️ Day off','',['Pay points and a day does not count as a bad one: not red, not "not logged".','Your good runs pause: they do not break, but they do not grow.','Your rewards that day are charged as usual.',`A week costs what you saved in 30 days. Each day in a row, 50% more.`,`Buy it for today or up to ${VAC_BACK} days back. It is in Score.`]],
+    ['🏖️ Vacation','',['Pay points and a day does not count as a bad one: not red, not "not logged".','Your good runs pause: they do not break, but they do not grow.','Your rewards that day are charged as usual.',`A week costs what you saved in 30 days. Each day in a row, 50% more.`,`🏖️ button in Score: today and ${VAC_BACK} days back. Older days: Edit history.`]],
     ['🌐 Free social media','',['Your pomodoros give you minutes.','Cap by your best colour: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Anything past it costs.']],
     ['🍅 Pomodoro','',['With a stopwatch running, it carries on by itself, with no breaks.','With 🔁, it carries on by itself, with breaks.','Ones that start by themselves earn points but do not raise their run.','Neither do hand-typed ones.']],
     ['⚖️ Scale','',['In Stats: what adds against what takes away.','Rewards heavier: time to focus. Discipline heavier: treat yourself.']]
