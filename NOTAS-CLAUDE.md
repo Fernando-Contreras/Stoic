@@ -38,7 +38,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
   - Ya hubo un bug por mezclar las dos cosas.
 - **Pomodoro.** Al iniciar el ⏱ de una tarea también arranca un pomodoro, y ese pomodoro sigue corriendo cuando la tarea se detiene. Es a propósito: Juan lo confirmó.
 - **La semana va de lunes a domingo** (`periodBounds`).
-- **Tags especiales** (desde 2026-12-11): 🏁🏆🏁 (meta del día), 🌞🌻 (mañana), 💼🧑‍💼 (trabajo) y 🚨1️⃣ 👑2️⃣ 🤖3️⃣ 🤏🏼4️⃣ (cuadrantes).
+- **Tags especiales** (desde 2026-12-11): 🏁🏆🏁 (meta del día), 🌞🌻 (mañana), 💼👔 (trabajo) y 🚨1️⃣ 👑2️⃣ 🤖3️⃣ 🤏🏼4️⃣ (cuadrantes).
   - El tag es la marca. `flagged`, `morning` y `priority` se derivan del tag en un solo lugar: `syncSpecial`, que se llama desde `addReminder` y `updateReminder`.
   - `reconcileSpecialTags` corre en cada `render`, después del pull. Solo **agrega**: una marca sin su tag gana el tag, y un tag sin su marca prende la marca. Así nada se pierde, ni con aparatos que tengan la versión vieja.
   - Las subtareas no heredan los especiales, salvo 💼.
@@ -88,7 +88,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Las burbujas flotantes (cronómetro y pomodoro) dan espacio extra al final de la página.
 
 ### Trabajo automático (2026-12-11)
-- Tag de arranque `💼🧑‍💼` (`WORK_STARTER`). `isWorkTask(rid)` (también por el padre) y `workAutoMin(día)` suman el `timeLog` de esas tareas.
+- Tag de arranque `💼👔` (`WORK_STARTER`). `isWorkTask(rid)` (también por el padre) y `workAutoMin(día)` suman el `timeLog` de esas tareas.
 - `STATE.today.work = {workDuration, ents:[{id,min,at}], auto}`; `syncPlannerToToday` deja `workDuration = suma(ents) + auto`. Lo viejo (un solo número) pasa a ser la primera entrada.
 - La tarjeta de Trabajo AGREGA (antes sobrescribía) y cada entrada se quita con ✕. Editar Historial de días cerrados sigue usando un solo total.
 - Limitación: si se edita el cronómetro de un día ya cerrado, su Trabajo no se recalcula.
