@@ -1235,6 +1235,7 @@ document.addEventListener('click',e=>{
   if(el.closest('[data-tut="sw-card"]'))TUT.poked.sw=true;
   if(el.closest('[data-tut="tag-bar"]'))TUT.poked.tags=true;
   if(el.closest('[data-tut="view-ctrl"]'))TUT.poked.list=true;
+  if(el.closest('[data-tut="vac-card"]'))TUT.poked.vac=true;
 },true);
 /* After the first part everything is open, and what is new is explained when it is
    touched for the first time, not before: a short tour per place, started by the first
@@ -1247,6 +1248,8 @@ const TOURS={
   pomo:{custom:[{id:'pomoNote',tab:'plan',target:'[data-tut="pomo-card"]',manual:true,free:true,text:'tour-pomo-note'}],
         when:()=>!!TUT.poked.pomo},
   sw:{ids:['swGo','swStop','swAdd','swPick'],when:()=>!!TUT.poked.sw},
+  vac:{custom:[{id:'vacNote',tab:'score',target:'[data-tut="vac-card"]',manual:true,free:true,text:'tour-vac-note'}],
+       when:()=>!!TUT.poked.vac},
   stats:{ids:['balance','stats','tlCard','tlRow','tlEntry','statsIn'],when:()=>STATE.tab==='stats'},
   goals:{ids:['goalAdd','goalGo','stepPlus','stepType','stepGo','goalBack','goalLink','goalPick','goalDone','goalHow'],when:()=>!!STATE.showGoals},
   diary:{ids:['month','diary','dTitle','dTpl','dSaved','dHist','dHistIn'],when:()=>STATE.tab==='diary'},
@@ -1839,7 +1842,7 @@ function tutReplay(){
 /* The list of parts: what has been seen and what has not, each one a press away. The first
    part is the written-out walk; the rest are the tours that open the first time a place is
    touched, and this is where they can be seen again (or switched off, or back on). */
-const TUT_WHEN={score:'tutm-score',pomo:'tutm-pomo',sw:'tutm-sw',stats:'tutm-stats',goals:'tutm-goals',diary:'tutm-diary',week:'tutm-week',
+const TUT_WHEN={score:'tutm-score',pomo:'tutm-pomo',sw:'tutm-sw',vac:'tutm-vac',stats:'tutm-stats',goals:'tutm-goals',diary:'tutm-diary',week:'tutm-week',
   list:'tutm-list',quad:'tutm-quad',form:'tutm-form',cal:'tutm-cal',tags:'tutm-tags',select:'tutm-select'};
 function renderTutMenu(){
   const close=()=>{STATE.showTutMenu=false;render();};
@@ -2544,7 +2547,7 @@ en:{
   'rem-title':'Reminders','rem-new':'New reminder','rem-what':'What needs doing?',
   'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-part':'Part {n} of {of}','tut-skip-q':'What would you like?','tut-skip-part':'Skip this part','tut-skip-all':'I already know Stoic: show everything','tut-back':'Back to the tutorial','tut-skipped':'Everything is open. The tutorial is under 🏛️ Stoic.','tut-replay':'Tutorial','tut-replay-note':'This is a replay: Next moves on without creating anything.','tut-done-replay':'Done. Replay it under 🏛️ Stoic.','tut-done-real':'Done. Replay it under 🏛️ Stoic.','tut-paused':'Paused. Come back from 🏛️ Stoic.','tut-prev':'← Back','tut-got-it':'Got it',
   'tut-later':'Tomorrow','tut-go-on':'Go on','tut-later-toast':'Until tomorrow. Cannot wait? Tap 🏛️ Stoic, then 🎓.','tut-wait':'There is more in Stoic: tomorrow, or now.','tut-wait-all':'Show everything',
-  'tut-p1':'The essentials','tut3-balance':'Your scale: what adds against what takes away. Tap it.','tutm-title':'Tutorial','tutm-sub':'The parts of the tutorial and which ones you have seen. Tap one to see it again.','tutm-see':'See','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-score':'When you open Score','tutm-pomo':'When you touch the Pomodoro','tutm-sw':'When you touch the Stopwatch','tutm-stats':'When you open Stats','tutm-goals':'When you open your Goals','tutm-diary':'When you open the Diary tab','tutm-week':'When you open 📊 Your week','tutm-quad':'When you pick quadrants ✜','tutm-form':'When you open the ＋ form (after the first part)','tutm-cal':'When you open the 📅 day calendar','tutm-tags':'When you touch a tag','tutm-select':'When you turn on ☑ select','tutm-list':'When you touch the list buttons','tutm-busy':'Finish or pause the tutorial that is open first.','tutm-is-on':'Tours open by themselves the first time you touch each place.','tutm-is-off':'Tours are off: they only play from here.','tutm-turn-on':'Turn on tours','tutm-turn-off':'Turn off tours','tut1-ex1n':'Drink a glass of water','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Go for a run','tut1-rep':'It repeats every day: it comes back by itself tomorrow.','tour-quad-1':'Four boxes: do it now, schedule it, delegate it, postpone it. Tasks land by their quadrant. Press Next.','tour-quad-2':'Make a task with a quadrant. Tap ＋.','tour-quad-3':'Your task is in its box. ✏️ changes its quadrant any time. Try the other buttons.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
+  'tut-p1':'The essentials','tut3-balance':'Your scale: what adds against what takes away. Tap it.','tutm-title':'Tutorial','tutm-sub':'The parts of the tutorial and which ones you have seen. Tap one to see it again.','tutm-see':'See','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-score':'When you open Score','tutm-vac':'When you touch the day off','tour-vac':'Day off','tour-vac-note':'Day off: pay points and a day does not count as a bad one.\nYour runs pause: they do not break, but they do not grow.\nA week costs what you saved in 30 days.','tutm-pomo':'When you touch the Pomodoro','tutm-sw':'When you touch the Stopwatch','tutm-stats':'When you open Stats','tutm-goals':'When you open your Goals','tutm-diary':'When you open the Diary tab','tutm-week':'When you open 📊 Your week','tutm-quad':'When you pick quadrants ✜','tutm-form':'When you open the ＋ form (after the first part)','tutm-cal':'When you open the 📅 day calendar','tutm-tags':'When you touch a tag','tutm-select':'When you turn on ☑ select','tutm-list':'When you touch the list buttons','tutm-busy':'Finish or pause the tutorial that is open first.','tutm-is-on':'Tours open by themselves the first time you touch each place.','tutm-is-off':'Tours are off: they only play from here.','tutm-turn-on':'Turn on tours','tutm-turn-off':'Turn off tours','tut1-ex1n':'Drink a glass of water','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Go for a run','tut1-rep':'It repeats every day: it comes back by itself tomorrow.','tour-quad-1':'Four boxes: do it now, schedule it, delegate it, postpone it. Tasks land by their quadrant. Press Next.','tour-quad-2':'Make a task with a quadrant. Tap ＋.','tour-quad-3':'Your task is in its box. ✏️ changes its quadrant any time. Try the other buttons.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
   'tut1-hi':'Welcome to Stoic 🏛️\nYour day = a list of tasks and a colour.\nThe essentials take 2 minutes.',
   'tut1-howto':'In a hurry?\n⏸ Pause: use the app, continue later.\nSkip: jump this.\n← Back: read again.',
   'tut1-plus':'Let\'s make your list. Tap ＋.',
@@ -2739,9 +2742,9 @@ en:{
   'goals-title':'Goals','goal-week':'📅 Weekly','goal-quarter':'📈 Quarterly','goal-year':'🏆 Yearly',
   'goal-new':'A measurable goal','goal-idea':'💡 Your Stoic numbers work as goals: more 🍅, earlier bedtime, less social media.','goal-add':'+ Add goal','goal-day':'day left','goal-days':'days left',
   'goal-earned':'earned from goals','goal-daily':'Goals to annihilate','flags-today':'Goals of the day','goal-none-for':'No goal scheduled for:','goal-daily-none':'No goals flagged for today.',
-  'cap-note':'Your positive runs pay by square root — 100 days is ×{n} — so they never stop growing. Reward runs reach ×{p}.',
+  'cap-note':'Your positive runs pay by square root — 100 days is ×{n} — so they never stop growing. Reward runs too: ×{p} at 7 days, and still growing.',
   'src-title':'Where your points come from','src-tasks':'Tasks','src-morning':'Morning','src-flags':'Goals',
-  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','rem-search':'🔍 Search tasks','rem-nohit':'No open tasks with that.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
+  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','vac-lbl':'🏖️ Vacation','src-vac':'Vacation','vac-title':'🏖️ Day off','vac-what':'Pay points and a day does not count as a bad one. Your runs pause: they neither break nor grow.','vac-today':'Today','vac-yday':'Yesterday','vac-buy':'Buy · {n}','vac-undo':'Remove','vac-have':'🏖️ Bought · {n}','vac-short':'Not enough points: you saved {n} in 30 days.','vac-rule':'A week costs what you saved in your last 30 days. Each day in a row costs 50% more.','vac-ok':'🏖️ Day off for {d}: it costs {n} points. Buy it?','rem-search':'🔍 Search tasks','rem-nohit':'No open tasks with that.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
   'src-rewards':'Rewards','src-late':'Late nights','src-gaps':'Days not logged','src-none':'Log a few days first.',
   'goal-nudge':'Your biggest goals are your compass',
   'goal-week-none':'No weekly goal right now',
@@ -2927,7 +2930,7 @@ es:{
   'rem-title':'Recordatorios','rem-new':'Nuevo recordatorio','rem-what':'¿Qué hay que hacer?',
   'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-part':'Parte {n} de {of}','tut-skip-q':'¿Qué prefieres?','tut-skip-part':'Saltar esta parte','tut-skip-all':'Ya sé usar Stoic: mostrar todo','tut-back':'Volver al tutorial','tut-skipped':'Ya está todo abierto. El tutorial está en 🏛️ Stoic.','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: Siguiente avanza sin crear nada.','tut-done-replay':'Listo. Puedes repetirlo en 🏛️ Stoic.','tut-done-real':'Listo. Puedes repetirlo en 🏛️ Stoic.','tut-paused':'En pausa. Vuelve desde 🏛️ Stoic.','tut-prev':'← Atrás','tut-got-it':'Entendido',
   'tut-later':'Mañana','tut-go-on':'Seguir','tut-later-toast':'Hasta mañana. ¿No aguantas? Toca 🏛️ Stoic y 🎓.','tut-wait':'Hay más en Stoic: mañana, o ahorita.','tut-wait-all':'Mostrar todo',
-  'tut-p1':'Lo esencial','tut3-balance':'Tu balanza: lo que suma contra lo que resta. Tócala.','tutm-title':'Tutorial','tutm-sub':'Las partes del tutorial y cuáles ya viste. Toca una para verla otra vez.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-score':'Al abrir Puntaje','tutm-pomo':'Al tocar el Pomodoro','tutm-sw':'Al tocar el Cronómetro','tutm-stats':'Al abrir Estadísticas','tutm-goals':'Al abrir tus Metas','tutm-diary':'Al abrir la pestaña Diario','tutm-week':'Al abrir 📊 Tu semana','tutm-quad':'Al elegir cuadrantes ✜','tutm-form':'Al abrir el formulario ＋ (después de la primera parte)','tutm-cal':'Al abrir el 📅 calendario del día','tutm-tags':'Al tocar una etiqueta','tutm-select':'Al activar ☑ elegir varias','tutm-list':'Al tocar los botones de la lista','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tutm-is-on':'Los tours salen solos la primera vez que tocas cada lugar.','tutm-is-off':'Los tours están apagados: solo salen desde aquí.','tutm-turn-on':'Prender tours','tutm-turn-off':'Apagar tours','tut1-ex1n':'Tomar un vaso de agua','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Salir a correr','tut1-rep':'Se repite cada día: mañana vuelve sola.','tour-quad-1':'Cuatro cajas: hazla ya, agéndala, delégala o postérgala. Tus tareas caen según su cuadrante. Dale Siguiente.','tour-quad-2':'Crea una tarea con cuadrante. Toca ＋.','tour-quad-3':'Tu tarea ya está en su caja. ✏️ le cambia el cuadrante cuando quieras. Prueba los demás botones.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
+  'tut-p1':'Lo esencial','tut3-balance':'Tu balanza: lo que suma contra lo que resta. Tócala.','tutm-title':'Tutorial','tutm-sub':'Las partes del tutorial y cuáles ya viste. Toca una para verla otra vez.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-score':'Al abrir Puntaje','tutm-vac':'Al tocar el comodín','tour-vac':'Comodín','tour-vac-note':'Comodín: pagas puntos y un día no cuenta como malo.\nTus rachas se pausan: no se rompen, pero tampoco suben.\nUna semana cuesta lo que ahorraste en 30 días.','tutm-pomo':'Al tocar el Pomodoro','tutm-sw':'Al tocar el Cronómetro','tutm-stats':'Al abrir Estadísticas','tutm-goals':'Al abrir tus Metas','tutm-diary':'Al abrir la pestaña Diario','tutm-week':'Al abrir 📊 Tu semana','tutm-quad':'Al elegir cuadrantes ✜','tutm-form':'Al abrir el formulario ＋ (después de la primera parte)','tutm-cal':'Al abrir el 📅 calendario del día','tutm-tags':'Al tocar una etiqueta','tutm-select':'Al activar ☑ elegir varias','tutm-list':'Al tocar los botones de la lista','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tutm-is-on':'Los tours salen solos la primera vez que tocas cada lugar.','tutm-is-off':'Los tours están apagados: solo salen desde aquí.','tutm-turn-on':'Prender tours','tutm-turn-off':'Apagar tours','tut1-ex1n':'Tomar un vaso de agua','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Salir a correr','tut1-rep':'Se repite cada día: mañana vuelve sola.','tour-quad-1':'Cuatro cajas: hazla ya, agéndala, delégala o postérgala. Tus tareas caen según su cuadrante. Dale Siguiente.','tour-quad-2':'Crea una tarea con cuadrante. Toca ＋.','tour-quad-3':'Tu tarea ya está en su caja. ✏️ le cambia el cuadrante cuando quieras. Prueba los demás botones.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
   'tut1-hi':'Te damos la bienvenida a Stoic 🏛️\nTu día = una lista de tareas y un color.\nLo esencial toma 2 minutos.',
   'tut1-howto':'¿Con prisa?\n⏸ Pausar: usa la app y sigue después.\nSaltar: brinca esto.\n← Atrás: vuelve a leer.',
   'tut1-plus':'Hagamos tu lista. Toca ＋.',
@@ -3122,9 +3125,9 @@ es:{
   'goals-title':'Metas','goal-week':'📅 Semanales','goal-quarter':'📈 Trimestrales','goal-year':'🏆 Anuales',
   'goal-new':'Una meta medible','goal-idea':'💡 Tus números de Stoic sirven de meta: más 🍅, dormir temprano, menos redes.','goal-add':'+ Agregar meta','goal-day':'día restante','goal-days':'días restantes',
   'goal-earned':'ganados en metas','goal-daily':'Metas por exterminar','flags-today':'Metas del día','goal-none-for':'Sin meta programada para:','goal-daily-none':'No hay metas del día marcadas.',
-  'cap-note':'Tus rachas positivas pagan por raíz cuadrada — 100 días valen ×{n} — así que nunca dejan de crecer. Las de recompensa llegan hasta ×{p}.',
+  'cap-note':'Tus rachas positivas pagan por raíz cuadrada — 100 días valen ×{n} — así que nunca dejan de crecer. Las de recompensa también: ×{p} a los 7 días, y siguen subiendo.',
   'src-title':'De dónde salen tus puntos','src-tasks':'Tareas','src-morning':'Mañanas','src-flags':'Metas',
-  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','rem-search':'🔍 Buscar pendiente','rem-nohit':'No hay pendientes con eso.','src-colred':'Días rojos','src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
+  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','vac-lbl':'🏖️ Vacaciones','src-vac':'Vacaciones','vac-title':'🏖️ Comodín','vac-what':'Paga puntos y un día no cuenta como malo. Tus rachas se pausan: no se rompen ni suben.','vac-today':'Hoy','vac-yday':'Ayer','vac-buy':'Comprar · {n}','vac-undo':'Quitar','vac-have':'🏖️ Comprado · {n}','vac-short':'Te faltan puntos: ahorraste {n} en 30 días.','vac-rule':'Una semana cuesta lo que ahorraste en tus últimos 30 días. Cada día seguido, 50% más caro.','vac-ok':'🏖️ Comodín para {d}: cuesta {n} puntos. ¿Lo compras?','rem-search':'🔍 Buscar pendiente','rem-nohit':'No hay pendientes con eso.','src-colred':'Días rojos','src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
   'src-rewards':'Recompensas','src-late':'Trasnoches','src-gaps':'Días sin registrar','src-none':'Registra unos días primero.',
   'goal-nudge':'Tus metas más grandes son tu brújula',
   'goal-week-none':'Sin meta semanal',
@@ -3206,7 +3209,7 @@ function capFirst(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
    broke this in the first place. It is also sayable out loud, which a cap at
    least had going for it: a hundred days pays ten, four hundred pays twenty. */
 const CURVE_K=1;      // day 100 pays ×10, day 400 pays ×20 — see streakMult
-const PEN_CAP=7;      // the most a penalty run may ever multiply by
+const PEN_CAP=7;      // a reward run grows by its days up to here, then by the square root (capPenStreak)
 const PEN_RATE=5;     // what a reward costs
 // What a positive run of n days multiplies by. Never below 1.
 function streakMult(n){return Math.max(1,CURVE_K*Math.sqrt(Math.max(1,n||1)));}
@@ -3236,6 +3239,49 @@ function colorTier(st,d){
   const s=d&&d.status;
   return st==='purple'?s==='purple':st==='green'?(s==='green'||s==='purple'):st==='yellow'?(s!=='red'&&!d._gap):s==='red';
 }
+/* ── 🏖️ The vacation day ──
+   Bought with points, it keeps a day from counting as a bad one: not red, not a
+   −1,000 day never logged. The good runs pause over it — they neither break nor
+   grow — and whatever was done or had that day is paid and charged as usual.
+   A week costs what you saved in your last 30 days, so it costs everyone the
+   same effort whatever their numbers; each day in a row costs half again more
+   than the one before. Paid out of those 30 days, not the lifetime total. */
+const VAC_BACK=3;        // days back one can still be bought
+const VAC_WEEK=17.5;     // 1 + 1.5 + … + 4: a week in a row, in first-day prices
+function dayAdd(k,n){const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return isoDate(d);}
+function vacOn(k){return k===todayKey()?!!STATE.today.vac:!!(STATE.history.find(h=>h.date===k)||{}).vac;}
+// What the 30 days before k added up to; vacations already bought count, they were spending.
+function vacSaved(k){
+  const from=dayAdd(k,-30),tk=todayKey();let s=0;
+  histMap().forEach(d=>{if(d.date>=from&&d.date<k&&d.date!==tk)s+=CALC.liveScore(d,STATE.history);});
+  return s;
+}
+// `good` is the scale's "good day" (balanceData): passed in, since it costs a pass over the whole history.
+function vacPrice(k,good){
+  const saved=vacSaved(k);
+  let run=0;for(let d=dayAdd(k,-1);vacOn(d);d=dayAdd(d,-1))run++;
+  return{price:Math.round(Math.max(good,saved/VAC_WEEK)*(1+0.5*run)),saved,run};
+}
+function vacBuy(k,price){
+  const tk=todayKey();
+  if(k===tk){STATE.today.vac=true;STATE.today.vacCost=price;commit();return;}
+  const e=STATE.history.find(h=>h.date===k);
+  const blank={status:'red',todayPoints:0,completedTasks:0,totalTasks:0,pomodoros:0,penalties:[],streaks:[],
+    workDuration:0,sleepDuration:0,napDuration:0,sleptEarly:false,sleptLate:false};
+  // A day never logged becomes a real, empty one — and remembers it was a gap, so undoing it brings the −1,000 back.
+  upsertHist({...(!e||e._gap?blank:{}),date:k,vac:true,vacCost:price,...(!e||e._gap?{_gap:false,vacGap:true}:{}),_ts:CLOCK.now()},k);
+  SB.push(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});
+}
+function vacUndo(k){
+  const tk=todayKey();
+  // Written as false/0 rather than deleted, so the sync merge reads it as a change and not as nothing.
+  if(k===tk){STATE.today.vac=false;STATE.today.vacCost=0;commit();return;}
+  const i=STATE.history.findIndex(h=>h.date===k);if(i<0)return;
+  const e={...STATE.history[i],_ts:CLOCK.now(),vac:false,vacCost:0};
+  if(e.vacGap){e._gap=true;e.todayPoints=-1000;e.vacGap=false;}
+  STATE.history[i]=e;S.set(K.HIST,STATE.history);
+  SB.push(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});
+}
 /* What one pomodoro pays. It was 25 — one point per focused minute — which is
    exactly what Work already pays for the very same minutes: run a pomodoro
    inside a logged work session and those 25 minutes were paid twice, by two
@@ -3252,7 +3298,10 @@ const POM_PTS=10;
 const TASK_PTS=5;
 // What that run pays at n days — the number the rules quote.
 function multAt(n){return Math.round(streakMult(n)*10)/10;}
-function capPenStreak(n){return Math.min(PEN_CAP,Math.max(1,n||1));}
+/* A reward run multiplies by its days up to PEN_CAP, and past it keeps growing by
+   the square root, the same curve the good runs pay by: day 7 ×7, day 28 ×14,
+   day 100 ×26. A cap made a long habit cost the same on day 7 and day 70. */
+function capPenStreak(n){n=Math.max(1,n||1);return n<=PEN_CAP?n:PEN_CAP*Math.sqrt(n/PEN_CAP);}
 /* ── The daily allowance on anything measured in minutes ──
    A reward counted in units is binary: you had one or you did not. Time is
    not. Nobody reaches zero minutes on a phone they answer their family on,
@@ -3485,11 +3534,12 @@ const CALC={
        on the days it counted, so it read the same as the non-red run and paid
        for days you had not worked. It asks the question its name promises
        now, which is also what the historical recompute always asked.) */
-    function sStrk(type){let c=0;for(let i=hist.length-1;i>=0;i--){if(!hasSt(hist[i],type))break;c++;}return c;}
-    function wStrk(){let c=0;for(let i=hist.length-1;i>=0;i--){if(!((hist[i].workDuration||0)>0))break;c++;}return c;}
-    function pomStrk(){let c=0;for(let i=hist.length-1;i>=0;i--){if(!pomRunDay(hist[i]))break;c++;}return c;}
-    function eStrk(){let c=0;for(let i=hist.length-1;i>=0;i--){if(!hist[i].sleptEarly)break;c++;}return c;}
-    function cStrk(st){let c=0;for(let i=hist.length-1;i>=0;i--){if(hist[i]._gap&&st==='red')break;if(!colorTier(st,hist[i]))break;c++;}return c;}
+    // A 🏖️ day is stepped over by the good runs: it neither breaks them nor adds a day.
+    function sStrk(type){let c=0;for(let i=hist.length-1;i>=0;i--){if(hist[i].vac)continue;if(!hasSt(hist[i],type))break;c++;}return c;}
+    function wStrk(){let c=0;for(let i=hist.length-1;i>=0;i--){if(hist[i].vac)continue;if(!((hist[i].workDuration||0)>0))break;c++;}return c;}
+    function pomStrk(){let c=0;for(let i=hist.length-1;i>=0;i--){if(hist[i].vac)continue;if(!pomRunDay(hist[i]))break;c++;}return c;}
+    function eStrk(){let c=0;for(let i=hist.length-1;i>=0;i--){if(hist[i].vac)continue;if(!hist[i].sleptEarly)break;c++;}return c;}
+    function cStrk(st){let c=0;for(let i=hist.length-1;i>=0;i--){if(hist[i].vac)continue;if(hist[i]._gap&&st==='red')break;if(!colorTier(st,hist[i]))break;c++;}return c;}
     function lStrk(resetOn){let c=0;for(let i=hist.length-1;i>=0;i--){if(!hist[i].sleptLate||(resetOn||[]).includes(hist[i].status))break;c++;}return c;}
     // Today asked the same way, allowance included.
     const tD=dayHasReward(today,'drugs');
@@ -3511,11 +3561,12 @@ const CALC={
       substancesStreak:tD?0:aStrk('drugs'),
       procrastinationStreak:tN?0:aStrk('internet'),
       macanazoStreak:tM?0:aStrk('macanazo'),
-      morningStreak:sStrk('morning')+(today.morningCompleted?1:0),
-      flagStreak:sStrk('flags')+(today.flagCompleted?1:0),
-      workStreak:wStrk()+(today.work?.workDuration>0?1:0),
-      pomoStreak:pomStrk()+(pomRunDay(today)?1:0),
-      earlyBedStreak:eStrk()+(today.sleep?.sleptEarly?1:0),
+      // …and today, if it is one, does not add itself either.
+      morningStreak:sStrk('morning')+(today.morningCompleted&&!today.vac?1:0),
+      flagStreak:sStrk('flags')+(today.flagCompleted&&!today.vac?1:0),
+      workStreak:wStrk()+(today.work?.workDuration>0&&!today.vac?1:0),
+      pomoStreak:pomStrk()+(pomRunDay(today)&&!today.vac?1:0),
+      earlyBedStreak:eStrk()+(today.sleep?.sleptEarly&&!today.vac?1:0),
       colorStreak:cStrk('yellow'),
       colorRuns:{yellow:cStrk('yellow'),green:cStrk('green'),purple:cStrk('purple'),red:cStrk('red')},
       /* Anything you added to the list gets the same pair of runs the three
@@ -3557,7 +3608,7 @@ const CALC={
     const slp=Math.round((sleep.sleepDuration||0)+(sleep.napDuration||0)+(sleep.sleptEarly?(sleep.sleepDuration||0)*earlyBedStreak:0));
     const freeToday=kind=>builtinForgives(kind).includes(status);
     const latePen=sleep.sleptLate
-      ?-100*this.penMult()*(freeToday('late')?1:capPenStreak(s.lateStreak)):0;
+      ?Math.round(-100*this.penMult()*(freeToday('late')?1:capPenStreak(s.lateStreak))):0;
     const procMins=penalties.filter(p=>p.type==='internet').reduce((a,p)=>a+(p.details?.minutes||0),0);
     // A run never shrinks; a good day only stops it being charged for today.
     const penBy={};   // by reward, so the stats can break the total down
@@ -3580,11 +3631,13 @@ const CALC={
       return sum+v;
     },0);
     const colRun=(s.colorRuns&&s.colorRuns[status])||0;
-    const col=Math.round(this.colorBonus(status)*streakMult(colRun));
+    // A 🏖️ day has no colour to be paid or charged for; what it costs is its price.
+    const col=day.vac?0:Math.round(this.colorBonus(status)*streakMult(colRun));
+    const vac=day.vac?-(day.vacCost||0):0;
     // A goal closed today is paid today, the same as in liveParts.
     const goalsPts=(typeof goalPointsOn==='function')?goalPointsOn(day._date||todayKey()):0;
-    const total=base+mB+fB+pom+wrk+slp+pen+col+goalsPts+latePen;
-    return{total,base,status,pct,mB,fB,pom,wrk,slp,pen,penBy,col,goals:goalsPts,latePen,
+    const total=base+mB+fB+pom+wrk+slp+pen+col+goalsPts+latePen+vac;
+    return{total,base,status,pct,mB,fB,pom,wrk,slp,pen,penBy,col,vac,goals:goalsPts,latePen,
       runs:{flagStreak:s.flagStreak,morningStreak:s.morningStreak,pomoStreak:s.pomoStreak,
         workStreak:s.workStreak,earlyBedStreak:s.earlyBedStreak,lateStreak:s.lateStreak,colorMult:colRun}};
   },
@@ -3622,10 +3675,12 @@ const CALC={
   // Count consecutive qualifying REGISTERED days ending at idx (inclusive).
   // Only looks at real, registered history entries — never invents or assumes anything
   // about unregistered days. resetStatuses = day colors that break the chain.
-  streakAtDay(sortedHist, idx, checkFn, resetStatuses){
+  // skipVac: a good run steps over 🏖️ days (see vacBuy) instead of counting or breaking on them.
+  streakAtDay(sortedHist, idx, checkFn, resetStatuses, skipVac){
     let count=0;
     for(let i=idx;i>=0;i--){
       const d=sortedHist[i];
+      if(skipVac&&d.vac)continue;
       if(resetStatuses && resetStatuses.includes(d.status)) break;
       if(!checkFn(d)) break;
       count++;
@@ -3637,7 +3692,7 @@ const CALC={
      day — and the stats can finally say which of these is the number that
      grew, instead of leaving you to guess from a single total. */
   liveParts(e, allHistory){
-    const zero={base:0,mB:0,fB:0,pom:0,wrk:0,slp:0,col:0,clean:0,goals:0,latePen:0,pen:0};
+    const zero={base:0,mB:0,fB:0,pom:0,wrk:0,slp:0,col:0,vac:0,clean:0,goals:0,latePen:0,pen:0};
     if(e._gap)return{...zero,gap:e.todayPoints||-1000};
     /* Whether this day was good enough to be charged at base — it never
        shortens the run, only this one day's bill. See TIER_FORGIVES. */
@@ -3674,11 +3729,11 @@ const CALC={
         /* No colour breaks any run, positive or otherwise — each counts days
            you did the thing, and the day's colour only changes what it is
            worth or charged on that day. See posMult and TIER_FORGIVES. */
-        morningStreak=this.streakAtDay(sorted,idx,d=>d.streaks?.some(s=>s.type==='morning'&&s.active))||1;
-        flagStreak=this.streakAtDay(sorted,idx,d=>d.streaks?.some(s=>s.type==='flags'&&s.active))||1;
-        workStreak=this.streakAtDay(sorted,idx,d=>(d.workDuration||0)>0)||1;
-        pomoStreak=this.streakAtDay(sorted,idx,d=>pomRunDay(d))||1;
-        earlyBedStreak=this.streakAtDay(sorted,idx,d=>d.sleptEarly)||1;
+        morningStreak=this.streakAtDay(sorted,idx,d=>d.streaks?.some(s=>s.type==='morning'&&s.active),null,true)||1;
+        flagStreak=this.streakAtDay(sorted,idx,d=>d.streaks?.some(s=>s.type==='flags'&&s.active),null,true)||1;
+        workStreak=this.streakAtDay(sorted,idx,d=>(d.workDuration||0)>0,null,true)||1;
+        pomoStreak=this.streakAtDay(sorted,idx,d=>pomRunDay(d),null,true)||1;
+        earlyBedStreak=this.streakAtDay(sorted,idx,d=>d.sleptEarly,null,true)||1;
         lateStreak=this.streakAtDay(sorted,idx,d=>d.sleptLate)||1;
         // Same question the live streaks ask, allowance and all.
         subsStreak=this.streakAtDay(sorted,idx,d=>dayHasReward(d,'drugs'))||1;
@@ -3686,7 +3741,7 @@ const CALC={
         macStreak=this.streakAtDay(sorted,idx,d=>dayHasReward(d,'macanazo'))||1;
         // Consecutive non-red days BEFORE this one — gaps are already excluded
         // from `sorted`, and the day itself never counts toward its own streak.
-        colorMult=Math.max(1,this.streakAtDay(sorted,idx-1,d=>colorTier(st,d)));
+        colorMult=Math.max(1,this.streakAtDay(sorted,idx-1,d=>colorTier(st,d),null,true));
         // Apply streakOverrides offset so historical days reflect the real streak
         // e.g. if user set goals=8 (offset=4), yesterday shows ×8 not ×4.
         // IMPORTANT: once a streak breaks it is RETIRED with a date (see
@@ -3733,7 +3788,8 @@ const CALC={
       pom:Math.round((e.pomodoros||0)*POM_PTS*pm(pomoStreak)),
       wrk:Math.round((e.workDuration||0)*pm(workStreak)),
       slp:Math.round((e.sleepDuration||0)+(e.napDuration||0)+(e.sleptEarly?(e.sleepDuration||0)*pm(earlyBedStreak):0)),
-      col:Math.round(this.colorBonus(e.status)*streakMult(colorMult)),
+      col:e.vac?0:Math.round(this.colorBonus(e.status)*streakMult(colorMult)),
+      vac:e.vac?-(e.vacCost||0):0,   // what the 🏖️ cost, kept as it was paid
       /* A period goal is paid on the day it was finished. It used to be paid
          by the month instead, which kept one enormous number out of "best
          day" — but it also meant the calendar and the total could never be
@@ -3745,7 +3801,7 @@ const CALC={
       goals:goalPointsOn(e.date),
       /* A good enough night still costs the base — it used to cost nothing at
          all, which is not what "charged at base" means. */
-      latePen:(e.sleptLate?-100*this.penMult()*(lateFree?1:capPenStreak(lateStreak)):0),
+      latePen:(e.sleptLate?Math.round(-100*this.penMult()*(lateFree?1:capPenStreak(lateStreak))):0),
       pen:0,
       // The run behind each line above, in days — so the day-detail popup can
       // say not just what a line paid but what it paid it FOR.
@@ -3800,7 +3856,7 @@ const CALC={
   liveScore(e, allHistory){
     const p=this.liveParts(e,allHistory);
     if(p.gap!==undefined)return p.gap;
-    return p.base+p.mB+p.fB+p.pom+p.wrk+p.slp+p.col+p.clean+p.goals+p.latePen+p.pen;
+    return p.base+p.mB+p.fB+p.pom+p.wrk+p.slp+p.col+(p.vac||0)+p.clean+p.goals+p.latePen+p.pen;
   },
   buildEntry(today,streaks,date){
     const sc=this.score(today,streaks);
@@ -3811,6 +3867,7 @@ const CALC={
       ...(today.flagCompleted&&today.flagAt?{flagAt:today.flagAt}:{}),   // the minute the flags went down
       pomoCfg:today._pomoCfg||pomoCfgFrom(STATE.pomo),
       ...(bestOf(today)?{best:bestOf(today)}:{}),   // the ceiling this day was lived under
+      ...(today.vac?{vac:true,vacCost:today.vacCost||0}:{}),   // a 🏖️ day, and what it was bought for
       penalties:today.penalties.map(p=>({type:p.type,count:p.count,points:this.penBase(p),streak:1})),
       streaks:[{type:'morning',count:today.morningCompleted?1:0,active:today.morningCompleted},{type:'flags',count:today.flagCompleted?1:0,active:today.flagCompleted}],
       sleepDuration:today.sleep?.sleepDuration||0,napDuration:today.sleep?.napDuration||0,
@@ -10628,6 +10685,8 @@ function medalsByDate(){
   dates.forEach(d=>{
     const isToday=d===tk;
     const e=map.get(d);
+    // A 🏖️ day is stepped over: the medal runs neither break nor grow on it.
+    if(isToday?STATE.today.vac:(e&&e.vac))return;
     if(!isToday&&(!e||e._gap)){MEDAL_KINDS.forEach(m=>run[m.k]=0);return;}
     const f=dayFacts(e,isToday);
     MEDAL_KINDS.forEach(m=>{
@@ -11520,6 +11579,7 @@ function renderApp(){
   grid.appendChild(gate(renderPomCard(sk_,sc.status),'pomodoro'));
   grid.appendChild(gate(renderWorkCard(sk_,sc.status),'work'));
   grid.appendChild(gate(renderPenCard(sk_,sc.status),'rewards'));
+  grid.appendChild(gate(renderVacCard(sc),'rewards'));
   wrap.appendChild(grid);
   wrap.appendChild(gate(renderStreaks(sk_),'streaks'));
   if(STATE.dayDetail)wrap.appendChild(renderDayDetailModal(STATE.dayDetail));
@@ -11745,7 +11805,7 @@ function renderScoreCard(total,sc,sk_,nav){
   // Goals sit in this list like anything else the day paid for, so the number
   // above can be checked against the lines under it without leaving the card.
   const posRows=[[t('daily-tasks'),sc.base],[t('morning-lbl'),sc.mB],[t('flags-lbl'),sc.fB],[t('pom-lbl'),sc.pom],[t('work-lbl'),sc.wrk],[t('sleep-lbl'),sc.slp],[t('color-lbl'),sc.col],[t('src-goals'),sc.goals||0]].filter(r=>r[1]>0);
-  const negRows=[[t('rewards-lbl'),sc.pen],[t('late-night-lbl'),sc.latePen||0],[t('color-lbl'),Math.min(0,sc.col)]].filter(r=>r[1]!==0);
+  const negRows=[[t('rewards-lbl'),sc.pen],[t('late-night-lbl'),sc.latePen||0],[t('color-lbl'),Math.min(0,sc.col)],[t('vac-lbl'),sc.vac||0]].filter(r=>r[1]!==0);
   if(posRows.length||negRows.length){
     const bd=dv('s4 mt10');
     posRows.forEach(([l,v])=>{const r=dv('rowb');r.innerHTML=`<span class="xs dim">${l}</span><span class="xs mo w6 ac">+${v}</span>`;bd.appendChild(r);});
@@ -11885,6 +11945,44 @@ function renderPomCard(sk_,todayStatus){
    other device or survive a reload. */
 let _rwLogOpen={};
 /* ═══ PENALTY CARD — #3 keep type, #4 enter = add ═══ */
+/* 🏖️ Today and the VAC_BACK days before it, each with its price or what it was bought for. */
+function renderVacCard(sc){
+  const card=dv('card');card.dataset.tut='vac-card';
+  card.appendChild(dv('ctit mb6',t('vac-title')));
+  card.appendChild(dv('xs dim mb10',t('vac-what')));
+  const tk=todayKey(),good=balanceData(sc).day;
+  const lang=STATE.lang==='es'?'es-MX':'en-US';
+  const name=k=>k===tk?t('vac-today'):k===dayAdd(tk,-1)?t('vac-yday')
+    :capFirst(new Date(k+'T12:00:00').toLocaleDateString(lang,{weekday:'short',day:'numeric',month:'short'}));
+  const list=dv('s6');
+  for(let i=0;i<=VAC_BACK;i++){
+    const k=dayAdd(tk,-i);
+    const row=dv('rowb');row.style.alignItems='center';
+    row.appendChild(sp('sm',name(k)));
+    if(vacOn(k)){
+      const cost=k===tk?(STATE.today.vacCost||0):((STATE.history.find(h=>h.date===k)||{}).vacCost||0);
+      const r=dv('row gap8');r.style.alignItems='center';
+      r.appendChild(sp('xs mo ng',t('vac-have').replace('{n}','−'+cost.toLocaleString())));
+      r.appendChild(bt('btn-ghost btn-xs',t('vac-undo'),()=>{vacUndo(k);refresh();}));
+      row.appendChild(r);
+    }else{
+      const{price,saved}=vacPrice(k,good);
+      if(saved>=price){
+        row.appendChild(bt('btn-ghost btn-xs',t('vac-buy').replace('{n}',price.toLocaleString()),()=>{
+          if(!confirm(t('vac-ok').replace('{d}',name(k).toLowerCase()).replace('{n}',price.toLocaleString())))return;
+          vacBuy(k,price);refresh();
+        }));
+      }else{
+        const s=sp('xs dimmer',t('vac-short').replace('{n}',saved.toLocaleString()));s.style.textAlign='right';s.style.maxWidth='60%';
+        row.appendChild(s);
+      }
+    }
+    list.appendChild(row);
+  }
+  card.appendChild(list);
+  card.appendChild(dv('xs dimmer mt8',t('vac-rule')));
+  return card;
+}
 function renderPenCard(sk_,todayStatus){
   const card=dv('card');card.dataset.tut='rew-card';
   card.style.borderColor='var(--ngb)';
@@ -12091,10 +12189,10 @@ function renderSleepCard(sk_,todayStatus){
   // Read through the same cap CALC.score pays it by, not a raw Math.max(1,n).
   // Discounted to base on a good enough day, exactly as CALC.score charges it.
   const lateMult=builtinForgives('late').includes(todayStatus)?1:capPenStreak(lateStreak);
-  const latePenShow=sl.sleptLate?-100*CALC.penMult()*lateMult:0;
+  const latePenShow=sl.sleptLate?Math.round(-100*CALC.penMult()*lateMult):0;
   const ltt=dv(`tog ${sl.sleptLate?'on':''} mt8`);if(sl.sleptLate){ltt.style.borderColor='var(--ng)';ltt.style.background='var(--ngd)';}
   const ltc=ip('checkbox','');ltc.checked=sl.sleptLate;ltc.readOnly=true;ltc.style.accentColor='var(--ng)';
-  const lti=dv('f1');lti.innerHTML=`<div class="tt" style="color:${sl.sleptLate?'var(--ng)':'var(--t2)'}">${t('slept-late')}</div>${sl.sleptLate?`<div class="ts">${latePenShow} pts · ×${lateMult} ${t('streak-lbl')}</div>`:''}`;
+  const lti=dv('f1');lti.innerHTML=`<div class="tt" style="color:${sl.sleptLate?'var(--ng)':'var(--t2)'}">${t('slept-late')}</div>${sl.sleptLate?`<div class="ts">${latePenShow} pts · ×${Math.round(lateMult*10)/10} ${t('streak-lbl')}</div>`:''}`;
   ltt.appendChild(ltc);ltt.appendChild(lti);
   ltt.onclick=()=>{
     STATE.today.sleep.sleptLate=!sl.sleptLate;
@@ -12366,6 +12464,7 @@ function renderCalendar(onPick){
         const pts=sp('cal-pts',String(val));pts.style.color=bg.txt;cell.appendChild(pts);
       }
       if((STATE.diary[key]||'').trim()){const nt=sp('cal-note','📓');nt.title=t('diary-has');cell.appendChild(nt);}
+      if(isToday?STATE.today.vac:(entry&&entry.vac)){const vc=sp('cal-note','🏖️');vc.title=t('vac-lbl');cell.appendChild(vc);}
       cell.onclick=()=>{STATE.calSel=key===STATE.calSel?null:key;build();if(onPick)onPick();};
       cg.appendChild(cell);
     }
@@ -12676,7 +12775,8 @@ function renderDayDetailModal(date){
     const negRows=[
       [t('rewards-lbl'),sc.pen,''],
       [t('late-night-lbl'),sc.latePen||0,runD(sc.runs?.lateStreak)],
-      [t('color-lbl'),Math.min(0,sc.col),runD(sc.runs?.colorMult)]
+      [t('color-lbl'),Math.min(0,sc.col),runD(sc.runs?.colorMult)],
+      [t('vac-lbl'),sc.vac||0,'']
     ].filter(r=>r[1]!==0);
     if(posRows.length||negRows.length){
       const bd=dv('s6');
@@ -13773,7 +13873,7 @@ let _statsTop=null;
    a week of them is the most it leans. */
 const BAL_MAX_DEG=16,BAL_FULL_DAYS=7;
 function balanceData(sc){
-  const KEYS=['base','mB','fB','pom','wrk','slp','col','colRed','clean','goals','pen','latePen'];
+  const KEYS=['base','mB','fB','pom','wrk','slp','col','colRed','vac','clean','goals','pen','latePen'];
   const by={gap:0};KEYS.forEach(k=>by[k]=0);
   // A red day's colour charges: it goes to the left pan, apart from what the colours paid.
   const split=o=>({...o,col:Math.max(0,o.col||0),colRed:Math.min(0,o.col||0)});
@@ -13997,7 +14097,7 @@ function renderBalance(sc){
     const row=dv('rowb gap8');row.appendChild(sp('xs dimmer bal-k',lbl));row.appendChild(sp('xs mo bal-v',n(Math.abs(v))));c.appendChild(row);});return c;};
   const rewRows=Object.keys(b.rew).filter(id=>b.rew[id]<0).sort((x,y)=>b.rew[x]-b.rew[y])
     .map(id=>{const r=rewardById(id);return[r?rewardLabel(r):t('bal-left'),b.rew[id]];});
-  const lists=[side('bal-l',[...rewRows,['🌙 '+t('bal-late'),b.by.latePen],['🔴 '+t('color-lbl'),b.by.colRed],['🕳️ '+t('bal-gap'),b.by.gap]]),
+  const lists=[side('bal-l',[...rewRows,['🌙 '+t('bal-late'),b.by.latePen],['🔴 '+t('color-lbl'),b.by.colRed],[t('vac-lbl'),b.by.vac],['🕳️ '+t('bal-gap'),b.by.gap]]),
     side('bal-r',[['✅ '+t('daily-tasks'),b.by.base],['🍅 '+t('pom-lbl'),b.by.pom],['💼 '+t('work-lbl'),b.by.wrk],['😴 '+t('sleep-lbl'),b.by.slp],
     ['🎨 '+t('color-lbl'),b.by.col],['🌅 '+t('morning-lbl'),b.by.mB],['🏁 '+t('flags-lbl'),b.by.fB],['✨ '+t('src-clean'),b.by.clean],['🏆 '+t('src-goals'),b.by.goals]])];
   lists.forEach(l=>wrap.appendChild(l));
@@ -14077,7 +14177,7 @@ function renderStats(total,sc){
     : 0;
 
   // Streaks — each remembers the day its best run ended, so it can be dated.
-  let bStrk=0,curStrk=0,bStrkEnd='';sortedH.forEach(d=>{if(d.status!=='red'&&!d._gap){curStrk++;if(curStrk>bStrk){bStrk=curStrk;bStrkEnd=d.date;}}else curStrk=0;});
+  let bStrk=0,curStrk=0,bStrkEnd='';sortedH.forEach(d=>{if(d.vac)return;if(d.status!=='red'&&!d._gap){curStrk++;if(curStrk>bStrk){bStrk=curStrk;bStrkEnd=d.date;}}else curStrk=0;});
   let pfStrk=0;for(let k=0;k<sortedH.length;k++){if(!sortedH[sortedH.length-1-k].penalties?.length&&!sortedH[sortedH.length-1-k]._gap)pfStrk++;else break;}
   /* A logged day records the morning routine inside its streaks, never as a
      morningCompleted field — that name belongs to today alone. This read the
@@ -14354,7 +14454,7 @@ function renderStats(total,sc){
   const SRC=[['src-work','💼','wrk'],['src-sleep','😴','slp'],['src-flags','🏁','fB'],
              ['src-morning','🌞','mB'],['src-pom','🍅','pom'],['src-color','🎨','col'],
              ['src-tasks','✅','base'],['src-goals','🏆','goals'],['src-clean','✨','clean'],
-             ['src-rewards','🤤','pen'],['src-late','🌙','latePen'],['src-colred','🔴','colRed']];
+             ['src-rewards','🤤','pen'],['src-late','🌙','latePen'],['src-colred','🔴','colRed'],['src-vac','🏖️','vac']];
   const srcTot={};SRC.forEach(([,,k])=>srcTot[k]=0);
   // A red day's colour charges: it is listed apart from what the colours paid.
   const colSplit=o=>({...o,col:Math.max(0,o.col||0),colRed:Math.min(0,o.col||0)});
@@ -14635,9 +14735,9 @@ function renderStats(total,sc){
     const daysDid=realDays.filter(a.did).length;
     const pct=totalTracked?Math.round(daysDid/totalTracked*100):0;
     let best=0,cur=0,end='';
-    sortedH.forEach(d=>{if(!d._gap&&a.did(d)){cur++;if(cur>best){best=cur;end=d.date;}}else cur=0;});
+    sortedH.forEach(d=>{if(d.vac)return;if(!d._gap&&a.did(d)){cur++;if(cur>best){best=cur;end=d.date;}}else cur=0;});
     let now=0;
-    for(let k=sortedH.length-1;k>=0;k--){const d=sortedH[k];if(d._gap||!a.did(d))break;now++;}
+    for(let k=sortedH.length-1;k>=0;k--){const d=sortedH[k];if(d.vac)continue;if(d._gap||!a.did(d))break;now++;}
     // Tagged on the first tile of the row only — scrolling it into view
     // brings the whole row with it, same height, same grid line.
     const firstTile=statCard(nm,a.total(realDays),
@@ -14902,7 +15002,8 @@ function renderRules(onClose){
       `🏁 Todas las metas del día ${n('+100')} (antes de las 10:30, hasta ${n('+'+FLAG_EXTRA_MAX)} más)`,`🏆 Meta larga ${n('+1,000')} por cada día que te sobre`,`✨ Un día sin: ${cl}. Se suman al día siguiente.`]],
     ['🎨 Tu color','',['<span class="cr w6">🔴 menos de 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> de tus tareas','Termina todas tus 🏁: subes un color.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Cada color tiene su racha: 🟡 días sin rojo · 🟢 días en verde o más · 🟣 días en morado · 🔴 días rojos seguidos (resta más).']],
     ['🔥 Rachas','',['Días seguidos haciendo algo. Multiplican tus puntos.',`9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))} · 400 días ${n('×'+multAt(400))}`,'Se rompen si un día no lo haces.']],
-    ['🤤 Restas','ng',[rw,`Mientras más seguido, más caro (hasta ${n('×'+PEN_CAP)}).`,'Desvelarte resta.',`Día sin registrar: <span class="cr w6">−1,000</span>.`,'Un buen día cobra a precio normal: 🟡 lo ligero · 🟢 lo medio · 🟣 lo grande.']],
+    ['🤤 Restas','ng',[rw,`Mientras más seguido, más caro: 7 días ${n('×7')} · 28 días ${n('×14')} · 100 días ${n('×'+Math.round(capPenStreak(100)))}.`,'Desvelarte resta.',`Día sin registrar: <span class="cr w6">−1,000</span>.`,'Un buen día cobra a precio normal: 🟡 lo ligero · 🟢 lo medio · 🟣 lo grande.']],
+    ['🏖️ Comodín','',['Pagas puntos y un día no cuenta como malo: ni rojo ni "sin registrar".','Tus rachas buenas se pausan: no se rompen, pero tampoco suben.','Tus recompensas de ese día se cobran normal.',`Una semana cuesta lo que ahorraste en 30 días. Cada día seguido, 50% más.`,`Se compra hoy o hasta ${VAC_BACK} días atrás. Está en Puntaje.`]],
     ['🌐 Redes gratis','',['Tus pomodoros te dan minutos.','Máximo según tu mejor color: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Lo que pases, resta.']],
     ['🍅 Pomodoro','',['Con un cronómetro prendido, sigue solo y sin descansos.','Con 🔁, sigue solo y con descansos.','Los que arrancan solos suman puntos, pero no suben su racha.','Los que pones a mano tampoco.']],
     ['⚖️ Balanza','',['En Estadísticas: lo que suma contra lo que resta.','Pesa más Recompensas: a enfocarse. Pesa más Disciplina: date un gusto.']]
@@ -14912,7 +15013,8 @@ function renderRules(onClose){
       `🏁 All goals of the day ${n('+100')} (before 10:30, up to ${n('+'+FLAG_EXTRA_MAX)} more)`,`🏆 Long goal ${n('+1,000')} for each day left over`,`✨ A day without: ${cl}. Added the next day.`]],
     ['🎨 Your colour','',['<span class="cr w6">🔴 under 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> of your tasks','Finish all your 🏁: up one colour.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Each colour has its own run: 🟡 days without red · 🟢 days green or better · 🟣 purple days · 🔴 red days in a row (costs more).']],
     ['🔥 Runs','',['Days in a row doing something. They multiply your points.',`9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))} · 400 days ${n('×'+multAt(400))}`,'Skip a day and the run ends.']],
-    ['🤤 You lose','ng',[rw,`The more often, the dearer (up to ${n('×'+PEN_CAP)}).`,'Staying up late costs.',`A day not logged: <span class="cr w6">−1,000</span>.`,'A good day charges normal price: 🟡 light · 🟢 medium · 🟣 big.']],
+    ['🤤 You lose','ng',[rw,`The more often, the dearer: 7 days ${n('×7')} · 28 days ${n('×14')} · 100 days ${n('×'+Math.round(capPenStreak(100)))}.`,'Staying up late costs.',`A day not logged: <span class="cr w6">−1,000</span>.`,'A good day charges normal price: 🟡 light · 🟢 medium · 🟣 big.']],
+    ['🏖️ Day off','',['Pay points and a day does not count as a bad one: not red, not "not logged".','Your good runs pause: they do not break, but they do not grow.','Your rewards that day are charged as usual.',`A week costs what you saved in 30 days. Each day in a row, 50% more.`,`Buy it for today or up to ${VAC_BACK} days back. It is in Score.`]],
     ['🌐 Free social media','',['Your pomodoros give you minutes.','Cap by your best colour: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Anything past it costs.']],
     ['🍅 Pomodoro','',['With a stopwatch running, it carries on by itself, with no breaks.','With 🔁, it carries on by itself, with breaks.','Ones that start by themselves earn points but do not raise their run.','Neither do hand-typed ones.']],
     ['⚖️ Scale','',['In Stats: what adds against what takes away.','Rewards heavier: time to focus. Discipline heavier: treat yourself.']]

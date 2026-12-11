@@ -52,6 +52,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 | Puntaje `score` | Al abrir Puntaje | points, streak, sleep, work, rewards, rewards2, rewGear, rewIn |
 | Pomodoro `pomo` | Al tocar algo dentro de la tarjeta del Pomodoro | pomoNote |
 | Cronómetro `sw` | Al tocar algo dentro de la tarjeta del Cronómetro | swGo, swStop, swAdd, swPick |
+| Comodín `vac` | Al tocar algo dentro de la tarjeta 🏖️ Comodín (Puntaje) | vacNote: «Pagas puntos y un día no cuenta como malo. Tus rachas se pausan… Una semana cuesta lo que ahorraste en 30 días.» (un solo paso) |
 | Estadísticas `stats` | Al abrir Estadísticas | balance, stats, tlCard, tlRow, tlEntry, statsIn |
 | Metas `goals` | Al abrir tus Metas (goalBack: «Toca un cuadrito para volver a tus metas.») | goalAdd, goalGo, stepPlus, stepType, stepGo, goalBack, goalLink, goalPick, goalDone, goalHow |
 | Diario `diary` | Al abrir la pestaña Diario | month, diary, dTitle, dTpl, dSaved, dHist, dHistIn |
@@ -67,6 +68,8 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 
 ## Reglas (pop-up de 🏛️ Stoic)
 - El color paga con una racha por nivel (`colorTier`): 🟡 días sin rojo · 🟢 verde o más · 🟣 solo morado · 🔴 rojos seguidos. Base: 🟣 +100 · 🟢 +40 · 🟡 +10 · 🔴 −10, por la raíz de su racha.
+- Las recompensas suben ×1…×7 en 7 días y después siguen con raíz (`capPenStreak`): 28 días ×14 · 100 días ×26.
+- 🏖️ Comodín (`vacBuy`, tarjeta en Puntaje): un día pagado no es rojo ni "sin registrar"; las rachas buenas se pausan (no rompen ni suben); las recompensas de ese día se cobran normal. Precio del primer día = lo que ahorraste en 30 días ÷ 17.5 (mínimo, un día bueno); cada día seguido +50%. Se compra con lo ahorrado en esos 30 días, no con el total. Hoy o hasta 3 días atrás. Se puede quitar.
 - Viven en `renderRules` en `index.html`. Cada cambio de puntos, restas, pomodoro o balanza se actualiza ahí: corto, simple y para dummies.
 
 ## Pendiente / por revisar juntos
