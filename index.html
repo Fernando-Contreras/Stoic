@@ -12317,15 +12317,33 @@ function renderWorkCard(sk_,todayStatus){
   card.appendChild(sp('xs dim mb8',ptsLine(STATE.today.work.workDuration,sk_.workStreak,todayStatus)));
   // What made it up: the timers on work-tagged tasks, and each thing typed, each with its ✕.
   const w=STATE.today.work;
-  const parts=dv('s4 mb6');
-  if(w.auto>0)parts.appendChild(dv('xs dim','⏱ '+t('work-auto').replace('{n}',fmtDur(w.auto))));
-  (w.ents||[]).forEach(en=>{
-    const r=dv('rowb');r.style.alignItems='center';
-    r.appendChild(sp('xs dim','✍️ '+fmtDur(en.min)));
-    const x=bt('btn-icon','✕',()=>{w.ents=w.ents.filter(z=>z.id!==en.id);w.workDuration=w.ents.reduce((a,z)=>a+(z.min||0),0)+(w.auto||0);commitAndRefresh();});
-    x.title=t('work-del');r.appendChild(x);parts.appendChild(r);
-  });
-  if(parts.childNodes.length)card.appendChild(parts);
+  /* Folded like a reward's entries: a count until tapped, then each one — the timed ones
+     (by task, read from the time log: fix them there) and the typed ones, each with its ✕. */
+  const timed=timeLog().filter(e=>e.date===todayKey()&&e.sec>0&&isWorkTask(e.rid));
+  const nEnt=timed.length+(w.ents||[]).length;
+  if(nEnt){
+    const es=STATE.lang==='es',open=!!_rwLogOpen.work,one=nEnt===1;
+    const word=one?(es?'registro':'entry'):(es?'registros':'entries');
+    const sumRow=bt('','',()=>{_rwLogOpen.work=!open;render();});
+    sumRow.style.cssText='display:flex;gap:6px;align-items:center;width:100%;background:none;border:0;padding:0 0 6px;color:var(--t3);cursor:pointer;font:inherit;text-align:left';
+    sumRow.appendChild(sp('xs',`${open?'▾':'▸'} ${nEnt} ${word} · ${fmtDur(w.workDuration||0)}`));
+    card.appendChild(sumRow);
+    if(open){
+      const list=dv('s4 mb6');
+      timed.forEach(e=>{
+        const it=dv('rowb');it.style.alignItems='center';
+        const lbl=sp('xs dim','⏱ '+(e.title||'').slice(0,28)+' · '+fmtSecs(e.sec));lbl.title=t('work-auto').replace('{n}','');
+        it.appendChild(lbl);list.appendChild(it);
+      });
+      (w.ents||[]).forEach(en=>{
+        const it=dv('rowb');it.style.alignItems='center';
+        it.appendChild(sp('xs dim','✍️ '+fmtDur(en.min)));
+        const x=bt('btn-icon xs','🗑',()=>{w.ents=w.ents.filter(z=>z.id!==en.id);w.workDuration=w.ents.reduce((a,z)=>a+(z.min||0),0)+(w.auto||0);commitAndRefresh();});
+        x.title=t('work-del');it.appendChild(x);list.appendChild(it);
+      });
+      card.appendChild(list);
+    }
+  }
   const errD=dv('xs ng mt4');
   const wi=ip('text','','',t('eg-work'));
   function doSet(){
