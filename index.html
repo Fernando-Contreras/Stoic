@@ -9609,8 +9609,7 @@ function remChip(r,tk,redraw,peeking){
     if(r.flagged)top.appendChild(sp('xs','🏁'));
     if(r.morning)top.appendChild(sp('xs','🌅'));
     // Emoji only — the words live in the tooltip, not on the row.
-    // In the quadrant view the column already says which one it is: the badge would only repeat it.
-    if(quadOf(r)&&STATE.view.layout!=='quad'){const p=sp('xs',quadEmoji(quadOf(r)));p.title=quadName(quadOf(r));top.appendChild(p);}
+    // No quadrant badge: it is a tag now (filter by it), and the badge threw the squares out of line.
     const ttl=sp('sm rem-chip-t',r.title);
     if(doneToday){ttl.style.textDecoration='line-through';ttl.style.color='var(--t3)';}
     top.appendChild(ttl);
