@@ -12334,7 +12334,7 @@ function renderWorkCard(sk_,todayStatus){
       });
       (w.ents||[]).forEach(en=>{
         const it=dv('rowb');it.style.alignItems='center';
-        it.appendChild(sp('xs dim','✍️ '+fmtDur(en.min)));
+        it.appendChild(sp('xs dim','💼 '+fmtDur(en.min)));
         const x=bt('btn-icon xs','🗑',()=>{w.ents=w.ents.filter(z=>z.id!==en.id);w.workDuration=w.ents.reduce((a,z)=>a+(z.min||0),0)+(w.auto||0);commitAndRefresh();});
         x.title=t('work-del');it.appendChild(x);list.appendChild(it);
       });
